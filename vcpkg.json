@@ -1,0 +1,11 @@
+{
+  "name": "docx-to-pdf-converter",
+  "version-string": "1.0.0",
+  "dependencies": [
+    "freetype",
+    "harfbuzz",
+    "miniz",
+    "podofo",
+    "pugixml"
+  ]
+}

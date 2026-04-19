@@ -1,0 +1,45 @@
+Giai đoạn 1: Lên đồ (Setup kiến trúc dự án)
+Đừng cắm đầu gõ code liền. Mày phải tạo bộ khung trước.
+
+Tạo thư mục project: Tạo thư mục DocxToPdfConverter. Bên trong chia ra src/ (chứa code của mày), include/ (chứa file header), và libs/ (chứa thư viện ngoài).
+
+Gom hàng (Dependencies): Tải sẵn 5 thằng thư viện cốt lõi này bỏ vô libs/:
+
+miniz: Để giải nén DOCX.
+
+pugixml: Để đọc hiểu thẻ XML.
+
+FreeType: Để đọc mớ font chữ .ttf.
+
+HarfBuzz: Để canh dấu tiếng Việt cho chuẩn.
+
+PoDoFo: Để vẽ file PDF.
+
+Cấu hình build: Viết một cái file CMakeLists.txt hoặc Makefile để liên kết đống thư viện này lại với nhau cho nó dịch ra được file .exe. Làm xong bước này là móng nhà vững rồi đó.
+
+Giai đoạn 2: Phẫu thuật Word (Giải nén & Bóc tách dữ liệu)
+Đây là khúc lôi ruột gan thằng Word ra.
+
+Bước 2.1 (Giải nén): Dùng cái đoạn code miniz tao đưa hôm trước. Đọc file HoSoBenhNhan.docx, lôi cái file word/document.xml vào RAM.
+
+Bước 2.2 (Phân tích XML): Khởi tạo pugixml. Quét qua cái chuỗi XML đó. Mục tiêu của mày ở bước này là chuyển đống thẻ tag rối rắm thành các object C++ cực kỳ đơn giản. Ví dụ: Tạo class VanBan, bên trong có chứa text "Chuẩn đoán: Viêm họng", font "Arial", size 12, in đậm.
+
+Giai đoạn 3: Lõi tính toán (Layout Engine) - Khúc xương xẩu nhất
+Đây là phần ăn tiền nhất của cái tool, quyết định mày ghi vô CV được hay không.
+
+Bước 3.1 (Tải Font): Dùng FreeType load cái file font mà hệ thống y tế mày đang xài.
+
+Bước 3.2 (Đo kích thước chữ): Quăng chuỗi text vào HarfBuzz. Nó sẽ trả về cho mày biết nguyên cái dòng "Chuẩn đoán: Viêm họng" đó chiếm chính xác bao nhiêu pixel chiều ngang và chiều dọc.
+
+Bước 3.3 (Chia dòng, ngắt trang): Toán học bắt đầu ở đây. Cứ cộng dồn chiều rộng pixel lại, đụng tới sát lề phải của tờ giấy (khoảng 800 pixel chẳng hạn) thì cắt dòng, đẩy tọa độ y xuống dưới. Xuống tới đáy tờ giấy thì tạo trang số 2. Sau bước này, mày phải có một danh sách tọa độ: "Chữ X nằm ở vị trí x=50, y=100, trang 1".
+
+Giai đoạn 4: Vẽ ra giấy (Render PDF)
+Khúc này nhẹ nhàng tình cảm nè.
+
+Mở thư viện PoDoFo lên, tạo một file PDF trắng tinh.
+
+Viết một vòng lặp chạy qua cái danh sách tọa độ mày vừa tính ở Giai đoạn 3.
+
+Lấy đúng font đó, dập từng chữ, từng dòng lên cái canvas của PDF.
+
+Lưu file KetQua.pdf và dọn dẹp bộ nhớ (nhớ xài Smart Pointers của C++11 để khỏi bị tràn RAM nhen mạy).

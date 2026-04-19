@@ -1,0 +1,14 @@
+# Bỏ qua thư mục chứa kết quả biên dịch
+build/
+out/
+
+# Bỏ qua thư mục cấu hình cá nhân của VS Code
+.vscode/
+
+# Bỏ qua thư mục thư viện do vcpkg tự động tải về
+vcpkg_installed/
+
+# Bỏ qua các tệp tin thực thi và gỡ lỗi
+*.exe
+*.pdb
+*.ilk

@@ -1,0 +1,22 @@
+Folder PATH listing for volume New Volume
+Volume serial number is 90B5-1190
+D:.
+│   CMakeLists.txt
+│   main.cpp
+│   structur.txt
+│   
+├───.vscode
+│       settings.json
+│       
+├───include
+├───libs
+│       miniz.c
+│       miniz.h
+│       pugiconfig.hpp
+│       pugixml.cpp
+│       pugixml.hpp
+│       
+├───script-project
+│       script.txt
+│       
+└───src

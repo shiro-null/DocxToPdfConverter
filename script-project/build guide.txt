@@ -1,0 +1,13 @@
+Cài đặt vcpkg cơ bản (Chỉ thực hiện 1 lần): Yêu cầu các thành viên clone kho lưu trữ vcpkg của 
+Microsoft về máy và chạy tệp bootstrap-vcpkg.bat để khởi tạo. Tuyệt đối không cần chạy lệnh vcpkg 
+install.
+
+Kéo mã nguồn: Clone kho lưu trữ chứa dự án (đã có sẵn CMakeLists.txt và vcpkg.json) từ GitHub 
+về.
+
+Cấu hình đường dẫn: Mở dự án bằng Visual Studio Code, tạo tệp .vscode/settings.json và trỏ đường 
+dẫn CMAKE_TOOLCHAIN_FILE đến thư mục vcpkg trên máy cá nhân của họ.
+
+Biên dịch tự động: Nhấn Ctrl + Shift + P, chọn lệnh CMake: Configure. Lúc này, hệ thống CMake sẽ 
+tự động phát hiện tệp vcpkg.json, tiến hành tải về và biên dịch ngầm toàn bộ 5 thư viện mà không 
+cần yêu cầu thêm bất kỳ thao tác thủ công nào.
