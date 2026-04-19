@@ -1,22 +1,210 @@
 Folder PATH listing for volume New Volume
 Volume serial number is 90B5-1190
 D:.
+│   .gitignore
 │   CMakeLists.txt
 │   main.cpp
+│   readme.md
 │   structur.txt
+│   vcpkg.json
 │   
 ├───.vscode
 │       settings.json
 │       
+├───build
+│   │   ALL_BUILD.vcxproj
+│   │   ALL_BUILD.vcxproj.filters
+│   │   CMakeCache.txt
+│   │   cmake_install.cmake
+│   │   DocxToPdfConverter.sln
+│   │   DocxToPdfConverter.vcxproj
+│   │   DocxToPdfConverter.vcxproj.filters
+│   │   linkerrors.txt
+│   │   ZERO_CHECK.vcxproj
+│   │   ZERO_CHECK.vcxproj.filters
+│   │   
+│   ├───.cmake
+│   │   └───api
+│   │       └───v1
+│   │           ├───query
+│   │           │   └───client-vscode
+│   │           │           query.json
+│   │           │           
+│   │           └───reply
+│   │                   cache-v2-4ff32907c7f7a0099269.json
+│   │                   cmakeFiles-v1-a63e914a6c7c6c33dc77.json
+│   │                   codemodel-v2-20cc576e67267780ea65.json
+│   │                   directory-.-Debug-d0094a50bb2071803777.json
+│   │                   directory-.-MinSizeRel-d0094a50bb2071803777.json
+│   │                   directory-.-Release-d0094a50bb2071803777.json
+│   │                   directory-.-RelWithDebInfo-d0094a50bb2071803777.json
+│   │                   index-2026-04-19T01-29-49-0278.json
+│   │                   target-ALL_BUILD-Debug-b7ae9777879ece42ea3d.json
+│   │                   target-ALL_BUILD-MinSizeRel-b7ae9777879ece42ea3d.json
+│   │                   target-ALL_BUILD-Release-b7ae9777879ece42ea3d.json
+│   │                   target-ALL_BUILD-RelWithDebInfo-b7ae9777879ece42ea3d.json
+│   │                   target-DocxToPdfConverter-Debug-536e1f2dbf11051b527c.json
+│   │                   target-DocxToPdfConverter-MinSizeRel-bc8da08f59d9af0fb3ab.json
+│   │                   target-DocxToPdfConverter-Release-b4cea936047e0dd546d4.json
+│   │                   target-DocxToPdfConverter-RelWithDebInfo-0f32a7fa2cd1b2ff1e8f.json
+│   │                   target-ZERO_CHECK-Debug-005d4a50113f19f11109.json
+│   │                   target-ZERO_CHECK-MinSizeRel-005d4a50113f19f11109.json
+│   │                   target-ZERO_CHECK-Release-005d4a50113f19f11109.json
+│   │                   target-ZERO_CHECK-RelWithDebInfo-005d4a50113f19f11109.json
+│   │                   toolchains-v1-a763c19e6ae5a4878159.json
+│   │                   
+│   ├───CMakeFiles
+│   │   │   cmake.check_cache
+│   │   │   CMakeConfigureLog.yaml
+│   │   │   generate.stamp
+│   │   │   generate.stamp.depend
+│   │   │   generate.stamp.list
+│   │   │   TargetDirectories.txt
+│   │   │   
+│   │   ├───1a4c2ec021866e991dfa68a29da6b2e2
+│   │   │       generate.stamp.rule
+│   │   │       
+│   │   ├───3.31.6-msvc6
+│   │   │   │   CMakeCCompiler.cmake
+│   │   │   │   CMakeCXXCompiler.cmake
+│   │   │   │   CMakeDetermineCompilerABI_C.bin
+│   │   │   │   CMakeDetermineCompilerABI_CXX.bin
+│   │   │   │   CMakeRCCompiler.cmake
+│   │   │   │   CMakeSystem.cmake
+│   │   │   │   VCTargetsPath.txt
+│   │   │   │   VCTargetsPath.vcxproj
+│   │   │   │   
+│   │   │   ├───CompilerIdC
+│   │   │   │   │   CMakeCCompilerId.c
+│   │   │   │   │   CompilerIdC.exe
+│   │   │   │   │   CompilerIdC.vcxproj
+│   │   │   │   │   
+│   │   │   │   ├───Debug
+│   │   │   │   │   │   CMakeCCompilerId.obj
+│   │   │   │   │   │   CompilerIdC.exe.recipe
+│   │   │   │   │   │   vcpkg.applocal.log
+│   │   │   │   │   │   
+│   │   │   │   │   └───CompilerIdC.tlog
+│   │   │   │   │           CL.command.1.tlog
+│   │   │   │   │           Cl.items.tlog
+│   │   │   │   │           CL.read.1.tlog
+│   │   │   │   │           CL.write.1.tlog
+│   │   │   │   │           CompilerIdC.lastbuildstate
+│   │   │   │   │           link.command.1.tlog
+│   │   │   │   │           link.read.1.tlog
+│   │   │   │   │           link.secondary.1.tlog
+│   │   │   │   │           link.write.1.tlog
+│   │   │   │   │           
+│   │   │   │   └───tmp
+│   │   │   ├───CompilerIdCXX
+│   │   │   │   │   CMakeCXXCompilerId.cpp
+│   │   │   │   │   CompilerIdCXX.exe
+│   │   │   │   │   CompilerIdCXX.vcxproj
+│   │   │   │   │   
+│   │   │   │   ├───Debug
+│   │   │   │   │   │   CMakeCXXCompilerId.obj
+│   │   │   │   │   │   CompilerIdCXX.exe.recipe
+│   │   │   │   │   │   vcpkg.applocal.log
+│   │   │   │   │   │   
+│   │   │   │   │   └───CompilerIdCXX.tlog
+│   │   │   │   │           CL.command.1.tlog
+│   │   │   │   │           Cl.items.tlog
+│   │   │   │   │           CL.read.1.tlog
+│   │   │   │   │           CL.write.1.tlog
+│   │   │   │   │           CompilerIdCXX.lastbuildstate
+│   │   │   │   │           link.command.1.tlog
+│   │   │   │   │           link.read.1.tlog
+│   │   │   │   │           link.secondary.1.tlog
+│   │   │   │   │           link.write.1.tlog
+│   │   │   │   │           
+│   │   │   │   └───tmp
+│   │   │   ├───VCTargetsPath
+│   │   │   │   └───x64
+│   │   │   │       └───Debug
+│   │   │   │           │   VCTargetsPath.recipe
+│   │   │   │           │   
+│   │   │   │           └───VCTargetsPath.tlog
+│   │   │   │                   VCTargetsPath.lastbuildstate
+│   │   │   │                   
+│   │   │   └───x64
+│   │   │       └───Debug
+│   │   └───pkgRedirects
+│   ├───Debug
+│   │       brotlicommon.dll
+│   │       brotlidec.dll
+│   │       bz2d.dll
+│   │       DocxToPdfConverter.exe
+│   │       DocxToPdfConverter.pdb
+│   │       freetyped.dll
+│   │       iconv-2.dll
+│   │       jpeg62.dll
+│   │       libcrypto-3-x64.dll
+│   │       liblzma.dll
+│   │       libpng16d.dll
+│   │       libxml2.dll
+│   │       podofo.dll
+│   │       pugixml.dll
+│   │       tiffd.dll
+│   │       utf8proc.dll
+│   │       zlibd1.dll
+│   │       
+│   ├───DocxToPdfConverter.dir
+│   │   └───Debug
+│   │       │   DocxToPdfConverter.exe.recipe
+│   │       │   DocxToPdfConverter.ilk
+│   │       │   main.obj
+│   │       │   vc143.pdb
+│   │       │   
+│   │       └───DocxToPd.A8A7AA36.tlog
+│   │               CL.command.1.tlog
+│   │               Cl.items.tlog
+│   │               CL.read.1.tlog
+│   │               CL.write.1.tlog
+│   │               CustomBuild.command.1.tlog
+│   │               CustomBuild.read.1.tlog
+│   │               CustomBuild.write.1.tlog
+│   │               DocxToPdfConverter.lastbuildstate
+│   │               link.command.1.tlog
+│   │               link.read.1.tlog
+│   │               link.secondary.1.tlog
+│   │               link.write.1.tlog
+│   │               
+│   └───x64
+│       └───Debug
+│           ├───ALL_BUILD
+│           │   │   ALL_BUILD.recipe
+│           │   │   
+│           │   └───ALL_BUILD.tlog
+│           │           ALL_BUILD.lastbuildstate
+│           │           CustomBuild.command.1.tlog
+│           │           CustomBuild.read.1.tlog
+│           │           CustomBuild.write.1.tlog
+│           │           
+│           └───ZERO_CHECK
+│               │   ZERO_CHECK.recipe
+│               │   
+│               └───ZERO_CHECK.tlog
+│                       CustomBuild.command.1.tlog
+│                       CustomBuild.read.1.tlog
+│                       CustomBuild.write.1.tlog
+│                       ZERO_CHECK.lastbuildstate
+│                       
 ├───include
-├───libs
-│       miniz.c
-│       miniz.h
-│       pugiconfig.hpp
-│       pugixml.cpp
-│       pugixml.hpp
+│       DocumentData.h
 │       
 ├───script-project
+│       build guide.txt
+│       Ecma Office Open XML Part 1 - Fundamentals And Markup Language Reference.pdf
+│       Ecma Office Open XML Part 2 - Open Packaging Conventions.pdf
 │       script.txt
+│       structur.txt
 │       
-└───src
+├───src
+└───test_data
+        BM.01-QT.XN.202-Carcinoma nguyên phát ở CTC trên mẫu khoét chóp CTC.docx
+        BM.01-QT.XN.203-Carcinoma nguyên phát ở CTC trên bệnh phẩm cắt tử cung.docx
+        BM.01-QT.XN.204-Bệnh phẩm phẫu thuật sarcoma ở tử cung (1).docx
+        BM.01-QT.XN.205-Bệnh phẩm phẫu thuật u ác tính của nguyên bào nuôi thai kì.docx
+        BM.01-QT.XN.206-Bệnh phẩm phẫu thuật của carcinoma và carcinosarcoma ở NMTC.docx
+        BM.01-QT.XN.208-Bệnh phẩm phẫu thuật bệnh lí ác tính nguyên phát ở ODT, BT, PM.docx
+        

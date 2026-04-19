@@ -1,0 +1,45 @@
+1. Ma trận đơn vị (The Units from Hell)
+Mày tưởng Twips là xong rồi hả? Đéo nhé. Microsoft dùng một đống đơn vị "ma đạo" khác nhau tùy vào 
+mày đang làm gì:
+Twips: Cho lề, cỡ chữ, bảng biểu ($1 \text{ pt} = 20 \text{ twips}$).
+EMUs (English Metric Units): Dùng cho hình ảnh và vector. Công thức "hại não" nè:
+$$1 \text{ inch} = 914,400 \text{ EMUs}$$
+$$1 \text{ mm} = 36,000 \text{ EMUs}$$
+Hệ quả: Code của mày sẽ ngập tràn những con số hàng triệu, hàng tỷ. Chỉ cần mày làm tròn sai một 
+con số lẻ là cái ảnh của mày nó sẽ "bay" khỏi trang giấy ngay lập tức.
+2. Thuật toán "Dàn trang" (Line Breaking Algorithm)
+Mày nghĩ cứ hết chiều ngang trang giấy là xuống dòng? Sai bét! * Word nó có một quy tắc ngầm về 
+việc ngắt dòng (Word Wrapping) cực kỳ bảo thủ. Nó liên quan đến kerning (khoảng cách giữa các chữ 
+cái), hyphenation (gạch nối), và một đống flag "Legacy" từ thời Word 95.Thử thách: Làm sao 
+để cái PDF mày xuất ra có số dòng y hệt Word? Chỉ cần cái Font mày dùng có độ rộng (Width) 
+lệch đi $0.01 \text{ pt}$, toàn bộ văn bản phía sau sẽ bị đẩy xuống, làm cái form y tế của mày 
+biến thành một đống xà bần.
+3. "Dị giáo" Bảng biểu (Table Row/Cell Spanning)
+Cái này mới gọi là đỉnh cao của sự trầm cảm nè:
+
+vMerge (Gộp dòng): Word đéo quản lý theo kiểu "ô này cao 3 dòng". Nó đánh dấu ô đầu tiên là restart,
+mấy ô sau là continue. Mày phải tự nhớ trạng thái của từng cột để biết khi nào thì dừng vẽ biên 
+giới (border).
+
+gridSpan (Gộp cột): Mày phải cộng dồn độ rộng của các cột trong tblGrid để tính ra chiều ngang thực 
+tế.
+
+Borders: Đường viền của Word có thể đè lên nhau, có thể cách nhau bởi cellSpacing. Vẽ được cái bảng 
+mà đường kẻ nó khít rịt, đéo bị hở hay chồng chéo là mày đã đủ trình đi xin việc ở Adobe rồi đó.
+
+4. Đối tượng "Trôi nổi" (Floating Objects)
+Trong 6 cái form y tế của mày, nếu có cái ảnh hay cái khung chữ (Text Box) nào nằm chéo hay đè 
+lên chữ thì... chúc mừng mày:Word dùng Anchor (Neo). Một cái ảnh có thể nằm ở trang 2 nhưng 
+cái "neo" của nó lại nằm ở trang 1.Mày phải tính toán tọa độ tương đối so với trang giấy, 
+so với lề, hay so với đoạn văn. Chỉ cần một cái w:positionH (vị trí ngang) hay w:positionV 
+(vị trí dọc) bị tính sai là cái ảnh nó biến mất vào hư không luôn.
+5. Sự "Phản bội" của Font chữ
+Đây là thứ mà ngay cả những thằng Pro nhất cũng phải khóc:
+Máy mày có font "Times New Roman", nhưng máy bà chị mày có thể là một phiên bản khác.PDF yêu cầu 
+phải Embed Font (nhúng font) vô file thì nó mới hiển thị đúng mọi nơi. Mày có biết cách đọc 
+file .ttf binary để nhét vô PDF mà đéo làm cái file nó phình to lên vài chục MB không? 
+Đây chính là lúc cái trình C++ của mày được thử thách đó.Chốt lại: Tại sao tụi mày sẽ trầm cảm?
+Vì tụi mày sẽ nhận ra rằng XML của Word đéo mô tả cái "Kết quả" (Hình ảnh), nó mô tả cái "Ý định".
+Nó nói: "Tao muốn cái bảng này rộng ngần này, nhưng nếu chữ dài quá thì mày tự liệu mà bóp lại nhé".
+Nhiệm vụ của mày là phải đóng vai một cái "Máy Render" của Microsoft để biến cái ý định mơ hồ đó 
+thành từng pixel chính xác trên PDF.

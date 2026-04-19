@@ -11,3 +11,40 @@ dẫn CMAKE_TOOLCHAIN_FILE đến thư mục vcpkg trên máy cá nhân của h�
 Biên dịch tự động: Nhấn Ctrl + Shift + P, chọn lệnh CMake: Configure. Lúc này, hệ thống CMake sẽ 
 tự động phát hiện tệp vcpkg.json, tiến hành tải về và biên dịch ngầm toàn bộ 5 thư viện mà không 
 cần yêu cầu thêm bất kỳ thao tác thủ công nào.
+
+
+step 1: điều tra word
+Bước 1: Lột xác thằng Word
+Lấy 1 trong 6 cái form đó (cái form Carcinoma gì đó cũng được), copy ra ngoài Desktop vọc cho an toàn. Xong mày click chuột phải, đổi cái đuôi .docx thành .zip.
+(Mày học IT chắc cũng thừa biết bản chất cái file .docx hiện đại của Microsoft thực ra chỉ là một cục nén Zip chứa một nùi file XML trong đó đúng không?)
+
+Bước 2: Mổ bụng moi gan
+Giải nén cái cục .zip đó ra. Mày chui vô thư mục vừa giải nén, mở tiếp cái thư mục có tên là word/. Mày sẽ thấy một đống file, nhưng con trùm cuối mày cần tìm chính là cái file document.xml. Toàn bộ text, bảng biểu, chữ nghĩa của tờ bệnh án nằm hết trong cái file chó chết này.
+
+Bước 3: Chống mù mắt
+Kéo cái file document.xml thả vô VS Code của mày.
+Cảnh báo chí mạng: Mở lên mày sẽ muốn đui cmn mắt, vì Microsoft nó nén sạch khoảng trắng, nguyên cái file dài thòong lòong dính chùm vào nhau thành đúng 1 dòng duy nhất.
+Mày bắt buộc phải cài cái Extension tên là XML Tools hoặc XML Format trong VS Code, xong bấm Shift + Alt + F (hoặc chuột phải chọn Format Document) để nó bung xòe cái cây XML ra cho có thụt lề thụt lùi đàng hoàng.
+
+Bước 4: Tra cứu (Đi săn)
+Giờ cái file đã gọn gàng, mày xài chiêu Ctrl + F. Mày gõ thử mấy cái chữ cố định trong form, ví dụ "Họ và tên", "Tuổi", "Carcinoma"... Mày dòm coi cái chữ đó nó bị nhốt trong cái lồng nào.
+
+Thường thì cấu trúc khốn nạn của thằng Word nó sẽ bọc như vầy:
+<w:p> (Đoạn văn) -> <w:r> (Khối định dạng chữ) -> <w:t> (Chữ thật sự).
+
+step 2: điều tra vẽ pdf
+Thằng này ôm mớ podofo, freetype, harfbuzz. Nhiệm vụ của nó là nằm há mồm chờ lấy cái struct data 
+từ thằng số 1, xong tính toán tọa độ (x, y) nã code vẽ chữ lên cái file PDF. Dặn nó xử lý cái vụ 
+font tiếng Việt cho kỹ.
+
+step 3: kết nối
+Mày là Leader, tụi nó là thợ xây thì mày là thằng kiến trúc sư kiêm cai thầu.
+
+Mày ôm cái khung sườn: Quản lý repo Git, xử lý cái file CMakeLists.txt và vcpkg.json để tụi nó 
+clone về là chạy đéo bị lỗi đỏ lè như mày mấy hôm nay.
+
+Mày phải thiết kế cái trạm trung chuyển (cái struct DocumentData) để 2 thằng kia có chuẩn chung 
+mà code.
+
+Mày kiêm luôn Tester: Lấy mấy cái form ung thư ra làm chuột bạch. Ép nó chạy, sập ở đâu thì chửi vô 
+mặt bắt 2 thằng kia fix.

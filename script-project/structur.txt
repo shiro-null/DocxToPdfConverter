@@ -1,0 +1,83 @@
+1. Khúc Ruột Lõi (Core IR) - Lãnh địa của Mày
+Mày phải là thằng cầm trịch thiết kế cái lõi này. Nó đéo chứa bất kỳ thư viện XML hay thư viện PDF 
+nào cả. Nó thuần túy là C++ chuẩn, nhẹ hều.
+
+Mày định nghĩa một cái cây cấu trúc (AST - Abstract Syntax Tree) chứa các thành phần cơ bản của 
+một văn bản:
+
+C++
+// Trạm trung chuyển dữ liệu thuần khiết
+struct TextRun {
+    std::string text;
+    bool isBold;
+    bool isItalic;
+    // ... rảnh thì thêm font size, color
+};
+
+struct Paragraph {
+    std::vector<TextRun> runs; // Một đoạn văn chứa nhiều mẩu chữ
+    int alignment; // Trái, phải, giữa
+};
+
+// ... Thêm struct Table, Image nếu cần
+
+struct DocumentData {
+    std::vector<Paragraph> paragraphs;
+    // ...
+};
+Cái DocumentData này chính là thánh chỉ. Có cái này rồi thì 2 thằng cốt mày mạnh thằng nào thằng 
+nấy code, đéo bao giờ dẫm chân lên nhau.
+
+2. Mặt Tiền (Front-end / Parsers) - Task của Thằng cốt 1
+Đây là nơi mấy thằng đọc file hoạt động. Mày tạo ra một cái Interface (Lớp ảo) ép tụi nó phải tuân 
+theo.
+
+C++
+class IDocumentReader {
+public:
+    // Nhét file vô, nôn ra cái DocumentData
+    virtual DocumentData Parse(const std::string& filePath) = 0; 
+    virtual ~IDocumentReader() {}
+};
+Giờ thằng cốt 1 ôm thư viện pugixml viết class DocxReader kế thừa từ cái thằng IDocumentReader kia. 
+Sau này tụi mày muốn đọc file .txt, thì viết thêm TxtReader. Muốn đọc .xlsx thì viết ExcelReader. 
+Thêm 100 cái định dạng mới thì cứ viết thêm class mới, đéo bao giờ phải sửa lại code cũ. Tư bản 
+khóc thét là ở cái tính mở rộng này nè!
+
+3. Hậu Cung (Back-end / Renderers) - Task của Thằng cốt 2
+Tương tự, mày ép thằng họa sĩ vẽ PDF vô một cái khung:
+
+C++
+class IDocumentWriter {
+public:
+    // Nhét cái DocumentData vô, nôn ra file PDF
+    virtual void Export(const DocumentData& data, const std::string& outPath) = 0;
+    virtual ~IDocumentWriter() {}
+};
+Thằng cốt 2 lôi podofo ra viết cái PdfWriter bòn rút dữ liệu từ DocumentData để vẽ. Đéo cần biết dữ 
+liệu này bới từ Word hay TXT ra, cứ có DocumentData là nó vẽ. Mốt cái app quản lý y tế PySide6 
+của mày có chán PDF, đòi xuất mẹ ra file Ảnh PNG, thì mày viết thêm ImageWriter gọi thư viện đồ 
+họa ra đắp vô. Mọi thứ vận hành trơn tru như một dây chuyền vắt sữa.
+
+D:.
+├───.vscode
+├───include                 <-- Chỉ chứa khai báo Header (.h, .hpp)
+│   ├───core                <-- Lãnh địa của mày (IR - Trạm trung chuyển)
+│   │       DocumentData.h
+│   ├───readers             <-- Mặt tiền (Thằng cốt 1 làm)
+│   │       IDocumentReader.h
+│   │       DocxReader.h
+│   └───writers             <-- Hậu cung (Thằng cốt 2 làm)
+│           IDocumentWriter.h
+│           PdfWriter.h
+├───src                     <-- Chứa code thực thi (.cpp)
+│   ├───readers             <-- Code móc ruột Word
+│   │       DocxReader.cpp
+│   └───writers             <-- Code vẽ PDF
+│           PdfWriter.cpp
+├───script-project
+│       ...
+├───CMakeLists.txt
+├───vcpkg.json
+├───main.cpp
+└───libs                    <-- ❌ [QUAN TRỌNG] XÓA MẸ CÁI THƯ MỤC NÀY ĐI!

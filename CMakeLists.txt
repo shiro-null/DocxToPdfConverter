@@ -12,7 +12,9 @@ find_package(miniz CONFIG REQUIRED)
 find_package(pugixml CONFIG REQUIRED)
 
 # File chạy chỉ còn đúng 1 mình main.cpp
-add_executable(DocxToPdfConverter main.cpp)
+add_executable(DocxToPdfConverter main.cpp
+    include/readers/IDocumentReader.h
+    include/writers/PdfWriter.h)
 
 # Nối dây mạng nhện
 target_link_libraries(DocxToPdfConverter PRIVATE
