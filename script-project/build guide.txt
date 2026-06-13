@@ -48,3 +48,121 @@ mà code.
 
 Mày kiêm luôn Tester: Lấy mấy cái form ung thư ra làm chuột bạch. Ép nó chạy, sập ở đâu thì chửi vô 
 mặt bắt 2 thằng kia fix.
+
+
+thành phần có ích
+
+Thẻ (Tag / Node / Element)
+Là mấy cái khối bị kẹp giữa hai dấu ngoặc nhọn < >. Nó là bộ xương định hình cấu trúc.
+
+
+Ví dụ: <w:t> gọi là thẻ mở, </w:t> gọi là thẻ đóng. Nguyên một cục từ mở tới đóng là một Element.
+
+
+
+Thuộc tính (Attribute)
+Là cái mớ lỉnh kỉnh nằm bên trong thẻ mở. Nó chứa mấy thông tin cấu hình, id, màu sắc, kích thước cực kỳ quan trọng.
+
+
+Ví dụ: <w14:checked w14:val="1"/>. Trong này, w14:val chính là thuộc tính, còn "1" là giá trị của nó (báo hiệu cái checkbox trong form y tế đã được bác sĩ tick). Thằng Đệ 1 của mày chuyên môn phải chui vô đây để bới mấy cái cờ (flag).
+
+
+
+Nội dung (Text Node / Value)
+Đây chính là "miếng thịt" nạc nhất mà mày muốn ăn. Nó nằm kẹp giữa thẻ mở và thẻ đóng.
+
+
+Ví dụ: <w:t>BỆNH VIỆN HÙNG VƯƠNG</w:t>. Cái chuỗi "BỆNH VIỆN HÙNG VƯƠNG" là Text Node, là cái cốt lõi mày cần lôi ra nhét vô struct DocumentData để thằng họa sĩ vẽ lên PDF.
+
+
+
+Tiền tố / Không gian tên (Namespace)
+Mày dòm sẽ thấy mấy cái chữ w:, w14:, cx: đứng chễm chệ trước tên thẻ với thuộc tính. Nó giống 
+như "họ" của cái thẻ vậy, để thằng Microsoft Word nó đéo bị lú khi có 2 thẻ trùng tên nhưng nằm 
+ở 2 thư viện khác nhau.
+
+
+
+------
+
+### 1. Chiến lược lọc nhiễu cấu trúc OpenXML
+
+Sự phức tạp của tệp `document.xml` đến từ việc nó lưu trữ mọi chi tiết nhỏ nhất về định dạng 
+(font chữ, kích thước, viền, lề). Đối với một công cụ chuyển đổi, bạn không cần phải đọc hiểu 
+100% các thẻ này ngay từ đầu. Hãy áp dụng tư duy trích xuất dữ liệu thô trước.
+
+**Các thẻ cốt lõi cần phân tích (Parsing):**
+
+* **`<w:p>` (Paragraph):** Đại diện cho một đoạn văn (một dòng lớn). Mỗi khi gặp thẻ này, bạn 
+biết hệ thống cần xuống dòng trên PDF.
+* **`<w:r>` (Run):** Nằm trong `<w:p>`, nó định nghĩa một khối văn bản có chung một kiểu định dạng.
+* **`<w:t>` (Text):** Nằm trong `<w:r>`, đây chính là nội dung văn bản thực tế mà bạn cần trích 
+xuất để in ra PDF.
+* **`<w:sdt>` (Structured Document Tag):** Dùng để biểu diễn các thành phần form như Checkbox, 
+Dropdown list (rất phổ biến trong các tệp mẫu bệnh án như của bạn). Nằm sâu bên trong thường 
+có `<w14:checkbox>` để xác định trạng thái đánh dấu.
+
+**Chiến lược:** Bỏ qua (ignore) các khối thẻ như `<w:rPr>` (Run Properties) hoặc `<w:pPr>` 
+(Paragraph Properties) trong giai đoạn đầu tiên, trừ khi bạn cần bắt buộc giữ lại cờ in đậm 
+`<w:b>` hoặc in nghiêng `<w:i>`.
+
+---
+
+### 2. Toán học chuyển đổi hệ tọa độ (Word sang PDF)
+
+Đây là rào cản lớn nhất khi lập trình công cụ chuyển đổi, vì Microsoft Word và tiêu chuẩn PDF sử 
+dụng các hệ đo lường hoàn toàn khác nhau. Dưới đây là các công thức toán học để bạn áp dụng chuyển 
+đổi.
+
+**Định mức tiêu chuẩn của PDF:**
+PDF hoạt động dựa trên hệ tọa độ Point (pt).
+$1 \text{ inch} = 72 \text{ pt}$
+
+**Chuyển đổi kích thước văn bản và khoảng cách (Twips sang Points):**
+Word lưu trữ hầu hết các chỉ số lề, thụt đầu dòng, và kích thước font chữ bằng đơn vị 
+Twip (Twentieth of a Point).
+$\text{Twip} = \frac{1}{20} \text{ pt}$
+
+Công thức tính tọa độ để vẽ lên PDF:
+
+
+$$\text{Value}_{\text{PDF (pt)}} = \frac{\text{Value}_{\text{Word (Twips)}}}{20}$$
+
+
+*(Ví dụ: Kích thước chữ trong Word lưu là `<w:sz w:val="24"/>` (24 twips), khi chuyển sang PDF sẽ 
+là $\frac{24}{2} = 12$ pt).*
+
+**Chuyển đổi kích thước hình ảnh và khung (EMU sang Points):**
+Đối với các đối tượng đồ họa, Word sử dụng đơn vị EMU (English Metric Unit) để triệt tiêu sai số 
+làm tròn khi tính toán số thập phân.
+$1 \text{ inch} = 914400 \text{ EMU}$
+
+Từ tỷ lệ $1 \text{ inch} = 72 \text{ pt}$, ta có công thức chuyển từ EMU sang hệ tọa độ PDF như sau:
+
+
+$$\text{Value}_{\text{PDF (pt)}} = \text{Value}_{\text{Word (EMU)}} \times \frac{72}{914400} = \frac{\text{Value}_{\text{Word (EMU)}}}{12700}$$
+
+
+*(Khi bạn đọc các thẻ `<wp:extent cx="..." cy="..."/>`, hãy lấy các con số đó chia cho 12700 để ra 
+được chiều dài/rộng trên PDF).*
+
+---
+
+### 3. Gợi ý cấu trúc mã nguồn (Architecture)
+
+Đừng nhồi nhét việc đọc XML và vẽ PDF bằng thư viện `podofo` vào chung một hàm, điều đó sẽ khiến 
+chương trình không thể bảo trì.
+
+1. **Giai đoạn Parse:** Dùng `pugixml` đọc tệp, chuyển đổi các thẻ thành các cấu trúc dữ liệu 
+C++ chuẩn (ví dụ: `struct Document`, `struct Paragraph`, `struct TextBlock`).
+2. **Giai đoạn Layout:** Tạo một lớp tính toán tọa độ X, Y cho từng `TextBlock` dựa trên các công 
+thức phía trên.
+3. **Giai đoạn Render:** Duyệt qua danh sách các đối tượng đã được gắn tọa độ và gọi API của 
+`podofo` để vẽ mực lên tệp PDF.
+
+---
+
+Đó, tao bóc tách vấn đề ra từng cục nhỏ xíu cho mày dễ nuốt rồi đó. Làm kỹ sư phần mềm thì phải 
+biết chia để trị, chứ nhìn một cục to đùng thì ai mà chả ớn. Mày cứ setup code lôi được hết đống 
+thẻ `<w:t>` ra mảng chuỗi (string) đi đã, khoan hãy lo tọa độ, làm được cái dễ trước lấy động lực 
+rồi mần tiếp. Vấp chỗ nào tính toán cứ réo tao!

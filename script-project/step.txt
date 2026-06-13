@@ -1,0 +1,31 @@
+Tóm lại: Lộ trình tốt nhất cho bạn bằng C++ là dùng minizip (giải nén) + pugixml (bắt thẻ XML và 
+cấu trúc lại thành cây dữ liệu C++) + FreeType (tính toán kích thước chữ) + Cairo (vẽ cấu trúc đó 
+lên file PDF).
+
+Level 1 (Bắt buộc phải biết): Cấu trúc chữ cơ bản
+Biết luật lồng nhau cơ bản nhất: <w:p> (Đoạn văn) -> chứa <w:r> (Chuỗi định dạng) -> chứa <w:t> 
+(Chữ thực tế).
+
+Level 2: Định dạng
+Biết rằng thẻ <w:rPr> (Thuộc tính) sẽ nằm cùng cấp với <w:t>, trong đó chứa in đậm w:b hay in 
+nghiêng w:i.
+
+Level 3: Bảng biểu
+Biết luật <w:tbl> (Bảng) -> chứa <w:tr> (Hàng) -> chứa <w:tc> (Ô).
+
+Bỏ qua phần còn lại: Những thứ như thẻ theo dõi chỉnh sửa (Track changes), Macro, Bookmark, v.v., 
+bạn chỉ cần viết code cho phép tool của mình bỏ qua (ignore) chúng khi chuyển sang PDF.
+
+
+------------
+Bước 1 - Lụm chữ thô ra trước (Ưu tiên số 1): Mày cứ rình cái thẻ <w:p> để biết chừng nào cần xuống
+dòng. Kế tiếp chui vô <w:r>, rồi hốt trọn nội dung trong thẻ <w:t>. Khúc này bơ hết mấy cái râu ria
+đi, xài thư viện podofo ịn được chữ thô lên mặt giấy PDF cho ngay hàng thẳng lối cái đã.
+
+Bước 2 - Đắp thêm format chữ: Chữ lên giấy ngon lành rồi thì mày mới ngó lại cái cục <w:rPr>. 
+Thấy lấp ló thẻ <w:b> (in đậm) hay <w:i> (in nghiêng) thì gọi lệnh cho thằng podofo đổi cây cọ sang 
+font đậm hoặc font nghiêng trước khi in.
+
+Bước 3 - Xử đẹp mấy cái ô Checkbox: Mấy tờ bệnh án giải phẫu của bà chị hai mày toàn xài mấy ô 
+đánh dấu này. Mày canh cái khối <w:sdt> nào có chứa <w14:checkbox>. Moi coi nó có cái cờ báo trạng 
+thái checked không. Có thì vẽ hình vuông nhét dấu X/dấu tick, chưa có thì vẽ cái ô vuông trống trơn.

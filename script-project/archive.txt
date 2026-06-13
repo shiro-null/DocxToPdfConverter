@@ -1,0 +1,65 @@
+Rất tiếc phải đính chính với bạn rằng bộ tiêu chuẩn ECMA-376 (Office Open XML) dài tới hàng ngàn trang (chỉ riêng phần 1 đã hơn 5000 trang),. Việc liệt kê tuyệt đối 100% toàn bộ từ điển XML của chuẩn này là không thể thực hiện được trong một câu trả lời. 
+
+Tuy nhiên, dựa trên toàn bộ dữ liệu từ **tập tài liệu bạn vừa cung cấp**, tôi đã rà soát và trích xuất **tất cả** các thẻ, thuộc tính, không gian tên và dữ liệu nội dung được nhắc đến. Dưới đây là danh sách toàn diện nhất:
+
+### 1. Tất cả các Tiền tố & Không gian tên (Namespaces)
+*   **w:** `http://purl.oclc.org/ooxml/wordprocessingml/main` (WordprocessingML).
+*   **p:** `http://purl.oclc.org/ooxml/presentationml/main` (PresentationML).
+*   **a:** `http://purl.oclc.org/ooxml/drawingml/main` (DrawingML).
+*   **c:** `http://purl.oclc.org/ooxml/drawingml/chart` (Chart).
+*   **r / rel:** `http://schemas.openxmlformats.org/package/2006/relationships` hoặc `http://purl.oclc.org/ooxml/officeDocument/relationships/...` (Các liên kết gói),.
+*   **mml:** `http://www.w3.org/1998/Math/MathML` (Toán học MathML).
+*   **dc:** `http://purl.org/dc/elements/1.1/` (Thuộc tính lõi Dublin Core).
+*   **dcterms:** `http://purl.org/dc/terms/`.
+*   **ax:** `http://schemas.microsoft.com/office/2006/activeX` (Điều khiển ActiveX).
+*   **Không gian tên cho Content Types:** `http://schemas.openxmlformats.org/package/2006/content-types`.
+
+### 2. Tất cả các Thẻ (Tag / Node / Element)
+**Khối Đóng gói (OPC):**
+*   `<Types>`, `<Default>`, `<Override>`, `<Relationships>`, `<Relationship>`.
+
+**WordprocessingML (Word):**
+*   **Khung gốc:** `<w:document>`, `<w:body>`, `<w:settings>`, `<w:endnotes>`, `<w:endnote>`, `<w:glossaryDocument>`, `<w:docParts>`, `<w:docPart>`.
+*   **Văn bản:** `<w:p>` (đoạn văn), `<w:r>` (run), `<w:t>` (text), `<w:fldSimple>` (trường dữ liệu).
+*   **Bảng biểu:** `<w:tbl>`, `<w:tr>` (hàng), `<w:tc>` (ô).
+*   **Thuộc tính định dạng:** `<w:pPr>` (của đoạn văn), `<w:rPr>` (của run), `<w:tcPr>` (của ô), `<w:tblPr>` (của bảng), `<w:sectPr>` (của session),,.
+*   **Khung viền:** `<w:pBdr>`, `<w:top>`, `<w:bottom>`, `<w:left>`, `<w:right>`, `<w:between>`.
+*   **Kiểu dáng & Số thứ tự:** `<w:style>`, `<w:docDefaults>`, `<w:pPrDefault>`, `<w:rPrDefault>`,, `<w:abstractNum>`, `<w:multiLevelType>`, `<w:numPr>`, `<w:ilvl>`, `<w:numId>`.
+*   **Header/Footer:** `<w:headerReference>`, `<w:footerReference>`.
+*   **Dữ liệu nâng cao:** `<w:customXml>`, `<w:sdt>`, `<w:sdtPr>`, `<w:sdtContent>`, `<w:dataBinding>`, `<w:alias>`, `<w:docPartList>`, `<w:docPartGallery>`, `<w:docPartCategory>`,,.
+*   **Hình ảnh/Đối tượng:** `<w:object>`, `<w:drawing>`, `<w:control>`, `<w:objectEmbed>`.
+*   **Mail Merge:** `<w:odso>`, `<w:udl>`, `<w:table>`, `<w:src>`, `<w:colDelim>`, `<w:fHdr>`, `<w:fieldMapData>`, `<w:recipientData>`.
+
+**SpreadsheetML (Excel):**
+*   **Khung gốc:** `<workbook>`, `<sheets>`, `<sheet>`, `<workbookPr>`, `<bookViews>`, `<workbookView>`, `<calcPr>`, `<webPublishing>`.
+*   **Khung dữ liệu:** `<worksheet>`, `<sheetPr>`, `<dimension>`, `<sheetData>`, `<row>`.
+*   **Ô tính:** `<c>` (cell), `<v>` (value), `<f>` (formula).
+*   **Thẻ chức năng khác:** `<styleSheet>`, `<numFmts>`, `<numFmt>`, `<connections>`, `<connection>`, `<dbPr>`, `<MapInfo>`, `<Schema>`, `<pivotCacheDefinition>`, `<cacheSource>`, `<cacheHierarchies>`, `<kpis>`, `<tupleCache>`, `<queryCache>`, `<query>`, `<tpls>`, `<tpl>`, `<users>`, `<usrinfo>`, `<queryTable>`, `<queryTableRefresh>`, `<queryTableFields>`, `<queryTableField>`.
+
+**PresentationML (PowerPoint):**
+*   **Khung gốc:** `<p:presentation>`, `<p:sldMasterIdLst>`, `<p:notesMasterIdLst>`, `<p:handoutMasterIdLst>`, `<p:sldIdLst>`, `<p:sldId>`, `<p:sldSz>`, `<p:notesSz>`.
+*   **Bình luận & Tag:** `<p:cmLst>`, `<p:cm>`, `<p:pos>`, `<p:text>`, `<p:tagLst>`, `<p:tag>`.
+*   **View:** `<p:viewPr>`, `<p:outlineViewPr>`, `<p:notesTextViewPr>`, `<p:gridSpacing>`.
+
+**DrawingML, Math & Shared Core Properties:**
+*   **DrawingML:** `<a:theme>`, `<a:themeElements>`, `<a:clrScheme>`, `<a:fontScheme>`, `<a:fmtScheme>`, `<a:objectDefaults>`, `<a:accent2>`, `<a:srgbClr>`,.
+*   **Biểu đồ (Chart):** `<c:chartSpace>`, `<c:chart>`, `<c:title>`, `<c:plotArea>`, `<c:layout>`, `<c:barChart>`, `<c:legend>`.
+*   **Toán học (Math):** `<math>`, `<oMath>`, `<oMathPara>`, `<mml:math>`, `<mml:msup>`, `<mml:mfenced>`, `<mml:mrow>`, `<mml:mfrac>`, `<mml:mn>`, `<mml:mi>`,.
+*   **Metadata:** `<Properties>`, `<dc:creator>`, `<dcterms:created>`, `<dc:title>`, `<dc:description>`, `<dc:language>`, `<category>`, `<contentStatus>`, `<keywords>`, `<value>`, `<lastModifiedBy>`, `<Template>`, `<TotalTime>`, `<Pages>`, `<Words>`, `<Characters>`, `<Application>`, `<DocSecurity>`, `<Lines>`, `<Paragraphs>`, `<AppVersion>`, `<HeadingPairs>`, `<TitlesOfParts>`, `<Company>`, `<PresentationFormat>`, `<Slides>`, `<Notes>`,,,,,,,.
+
+### 3. Tất cả các Thuộc tính (Attribute)
+*   **Định danh & Liên kết (Packaging):** `Id`, `Target`, `Type`, `ContentType`, `PartName`, `Extension`, `TargetMode`,.
+*   **Giá trị cốt lõi:** `w:val`, `val`, `ax:value`,,.
+*   **Định dạng văn bản/Bảng biểu:** `w:sz` (kích thước), `w:space` (khoảng cách), `w:color` (màu sắc hex), `w:themeColor`, `w:themeTint`, `w:themeShade`, `w:w` (chiều rộng), `w:hRule`, `w:type`,.
+*   **Cấu trúc Lưới/Tọa độ:** `sheetId`, `spans`, `r` (tọa độ ô/hàng), `s` (style), `t` (kiểu dữ liệu ô), `xWindow`, `yWindow`, `windowWidth`, `windowHeight`, `cx`, `cy`,,,.
+*   **Tham chiếu ID (OPC trong XML):** `r:id`, `w:id`, `w:styleId`, `w:abstractNumId`, `w:numId`, `id`, `shapeId`,,,.
+*   **Thông tin Tên/Tác giả/Ngày tháng:** `w:name`, `name`, `w:author`, `w:date`, `ax:name`, `authorId`, `dt`,,.
+*   **Các thuộc tính chuyên biệt khác:** `formatCode` (định dạng số Excel), `xml:lang` (ngôn ngữ), `xml:space` (khoảng trắng), `guid`, `SelectionNamespaces`, `measureFilter`, `sortType`, `subtotal`, `baseField`, `baseItem`, `fld`, `w:instr`, `w:xpath`,,,,,.
+
+### 4. Tất cả các Dữ liệu Nội dung (Text Node / Value)
+Nội dung thô nằm kẹp giữa các thẻ được liệt kê trong ví dụ gồm:
+*   Văn bản thuần: `"Text"`, `"Author Name"`, `"Hello, world"`, `"This is text"`, `"The colors of the rainbow are red, orange, yellow, green, blue, indigo, and violet."`, `"The kinds of fruit needed are:"`, `"Apples"`, `"Oranges"`, `"First paragraph."`, `"A"`, `"C"`,,,,.
+*   Dữ liệu số (Excel / Thuộc tính): `2280.5299999999997`, `1251.31`, `1029.2199999999998`, `0`, `3`, `4`, `1`, `22`,,.
+*   Công thức Excel: `SUM(D5:D7)`, `SUM(E5:E7)`, `D8-E8`.
+*   Dữ liệu siêu văn bản (Metadata): `"Alan Shen"`, `"2005-06-12"`, `"OPC Core Properties"`, `"Specification"`, `"Reviewed"`, `"colour"`, `"couleur"`, `"Sample Producer"`, `"Consultant"`,,,,,.
+*   Mã (Code): Các truy vấn MDX như `"[product].[category]"`, `"[Account].[All Account]"`.
