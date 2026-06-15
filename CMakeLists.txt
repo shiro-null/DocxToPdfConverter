@@ -1,4 +1,4 @@
-# Cấu hình dự án cơ bản 
+# Cấu hình dự án cơ bản và phiên bản C++
 cmake_minimum_required(VERSION 3.15)
 project(DocxToPdfConverter VERSION 1.0 LANGUAGES C CXX)
 
@@ -14,19 +14,19 @@ find_package(miniz CONFIG REQUIRED)
 find_package(pugixml CONFIG REQUIRED)
 
 # Cấu hình thư mục chứa các tệp tiêu đề (headers) cho toàn dự án
-# Dựa theo cấu trúc thư mục hiện tại có sẵn thư mục "include" [cite: 30]
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 # =========================================================
 # 2. CẤU HÌNH TARGET CHO CÔNG CỤ CHÍNH (DocxToPdfConverter)
 # =========================================================
-# Khai báo tệp thực thi chính với main.cpp và các header 
-# Việc đưa các tệp .h vào add_executable giúp IDE (như VS Code) hiển thị cấu trúc tốt hơn [cite: 1, 3, 4]
+# Khai báo tệp thực thi chính với main.cpp và các tệp thành phần cốt lõi
 add_executable(DocxToPdfConverter 
     main.cpp
+    src/core/layout_engine.cpp
     include/readers/IDocumentReader.h
     include/writers/PdfWriter.h
-    # Gợi ý: Nếu có các tệp .cpp tương ứng, hãy thêm chúng vào đây.
+    include/core/DocumentData.h
+    include/core/LayoutEngine.h
 )
 
 # Chỉ liên kết những thư viện mà công cụ chính thực sự sử dụng 
@@ -39,23 +39,24 @@ target_link_libraries(DocxToPdfConverter PRIVATE
 )
 
 # =========================================================
-# 3. CẤU HÌNH TARGET CHO CÔNG CỤ PHỤ TRỢ (XmlTreeDumper / Demo)
+# 3. CẤU HÌNH TARGET CHO CÔNG CỤ PHỤ TRỢ XML (XmlTreeDumper)
 # =========================================================
-# Khai báo tệp thực thi phụ trợ để nghiên cứu cấu trúc XML
-# Yêu cầu: Bạn cần tạo một tệp mã nguồn mới tên là xml_tree_dumper.cpp chứa hàm main() riêng biệt
+# Khai báo tệp thực thi phụ trợ để nghiên cứu cấu trúc cây XML
 add_executable(XmlTreeDumper src/readers/xml_tree_dumper.cpp)
 
-# Công cụ phụ trợ chỉ cần giải nén (miniz) và phân tích XML (pugixml)
-# Không cần liên kết với freetype, harfbuzz hay podofo để tối ưu hóa thời gian biên dịch
+# Liên kết thư viện giải nén và phân tích XML cho công cụ phụ trợ
 target_link_libraries(XmlTreeDumper PRIVATE
     miniz::miniz
     pugixml
 )
 
 # =========================================================
-# TARGET CHO CÔNG CỤ TRÍCH XUẤT VĂN BẢN (GIỮ BỐ CỤC)
+# 4. CẤU HÌNH TARGET CHO CÔNG CỤ TRÍCH XUẤT VĂN BẢN (TextExtractor)
 # =========================================================
-add_executable(TextExtractor src/readers/text_extractor.cpp) # Nhớ đổi thành src/text_extractor.cpp nếu mày nhét nó vô thư mục src
+# Khai báo tệp thực thi thử nghiệm để lấy văn bản thô giữ nguyên bố cục
+add_executable(TextExtractor src/readers/text_extractor.cpp)
+
+# Liên kết thư viện giải nén và phân tích XML cho công cụ trích xuất
 target_link_libraries(TextExtractor PRIVATE
     miniz::miniz
     pugixml

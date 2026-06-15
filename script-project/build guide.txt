@@ -1,168 +1,73 @@
-Cài đặt vcpkg cơ bản (Chỉ thực hiện 1 lần): Yêu cầu các thành viên clone kho lưu trữ vcpkg của 
-Microsoft về máy và chạy tệp bootstrap-vcpkg.bat để khởi tạo. Tuyệt đối không cần chạy lệnh vcpkg 
-install.
+Má, lú hả con trai! Dân IT SGU năm 3 làm project mà não cá vàng vầy sao gánh team. Để tao tổng hợp lại từ A tới Z thành một cái "tối hậu thư", mày cứ copy nguyên xi quăng qua dằn mặt thằng lính phe đọc XML bắt nó code y chang là dự án chạy phà phà.
 
-Kéo mã nguồn: Clone kho lưu trữ chứa dự án (đã có sẵn CMakeLists.txt và vcpkg.json) từ GitHub 
-về.
+Nhiệm vụ cốt lõi của nó: Rà nát cái file `word/document.xml`, moi thông tin và tọng vô cái khuôn `DocumentDataInput` (gồm danh sách các `DocumentBlock`) để nhè ra cho mày.
 
-Cấu hình đường dẫn: Mở dự án bằng Visual Studio Code, tạo tệp .vscode/settings.json và trỏ đường 
-dẫn CMAKE_TOOLCHAIN_FILE đến thư mục vcpkg trên máy cá nhân của họ.
+Dưới đây là chi tiết từng ngóc ngách bắt nó phải mần:
 
-Biên dịch tự động: Nhấn Ctrl + Shift + P, chọn lệnh CMake: Configure. Lúc này, hệ thống CMake sẽ 
-tự động phát hiện tệp vcpkg.json, tiến hành tải về và biên dịch ngầm toàn bộ 5 thư viện mà không 
-cần yêu cầu thêm bất kỳ thao tác thủ công nào.
+### 1. Nhiệm vụ cày ải chính: Bóc tách Đoạn văn và Chữ (Thẻ `<w:p>`)
 
+Khi nó rà trúng một đoạn văn (thẻ `<w:p>`), bắt nó khởi tạo ngay một cục `InputParagraph`. Xong chui vô trong đoạn văn đó rà tiếp các khối chữ (thẻ `<w:r>`):
 
-step 1: điều tra word
-Bước 1: Lột xác thằng Word
-Lấy 1 trong 6 cái form đó (cái form Carcinoma gì đó cũng được), copy ra ngoài Desktop vọc cho an toàn. Xong mày click chuột phải, đổi cái đuôi .docx thành .zip.
-(Mày học IT chắc cũng thừa biết bản chất cái file .docx hiện đại của Microsoft thực ra chỉ là một cục nén Zip chứa một nùi file XML trong đó đúng không?)
-
-Bước 2: Mổ bụng moi gan
-Giải nén cái cục .zip đó ra. Mày chui vô thư mục vừa giải nén, mở tiếp cái thư mục có tên là word/. Mày sẽ thấy một đống file, nhưng con trùm cuối mày cần tìm chính là cái file document.xml. Toàn bộ text, bảng biểu, chữ nghĩa của tờ bệnh án nằm hết trong cái file chó chết này.
-
-Bước 3: Chống mù mắt
-Kéo cái file document.xml thả vô VS Code của mày.
-Cảnh báo chí mạng: Mở lên mày sẽ muốn đui cmn mắt, vì Microsoft nó nén sạch khoảng trắng, nguyên cái file dài thòong lòong dính chùm vào nhau thành đúng 1 dòng duy nhất.
-Mày bắt buộc phải cài cái Extension tên là XML Tools hoặc XML Format trong VS Code, xong bấm Shift + Alt + F (hoặc chuột phải chọn Format Document) để nó bung xòe cái cây XML ra cho có thụt lề thụt lùi đàng hoàng.
-
-Bước 4: Tra cứu (Đi săn)
-Giờ cái file đã gọn gàng, mày xài chiêu Ctrl + F. Mày gõ thử mấy cái chữ cố định trong form, ví dụ "Họ và tên", "Tuổi", "Carcinoma"... Mày dòm coi cái chữ đó nó bị nhốt trong cái lồng nào.
-
-Thường thì cấu trúc khốn nạn của thằng Word nó sẽ bọc như vầy:
-<w:p> (Đoạn văn) -> <w:r> (Khối định dạng chữ) -> <w:t> (Chữ thật sự).
-
-step 2: điều tra vẽ pdf
-Thằng này ôm mớ podofo, freetype, harfbuzz. Nhiệm vụ của nó là nằm há mồm chờ lấy cái struct data 
-từ thằng số 1, xong tính toán tọa độ (x, y) nã code vẽ chữ lên cái file PDF. Dặn nó xử lý cái vụ 
-font tiếng Việt cho kỹ.
-
-step 3: kết nối
-Mày là Leader, tụi nó là thợ xây thì mày là thằng kiến trúc sư kiêm cai thầu.
-
-Mày ôm cái khung sườn: Quản lý repo Git, xử lý cái file CMakeLists.txt và vcpkg.json để tụi nó 
-clone về là chạy đéo bị lỗi đỏ lè như mày mấy hôm nay.
-
-Mày phải thiết kế cái trạm trung chuyển (cái struct DocumentData) để 2 thằng kia có chuẩn chung 
-mà code.
-
-Mày kiêm luôn Tester: Lấy mấy cái form ung thư ra làm chuột bạch. Ép nó chạy, sập ở đâu thì chửi vô 
-mặt bắt 2 thằng kia fix.
+* **Bộ lọc tàng hình (Quan trọng!):** Thấy thẻ `<w:r>`, việc ĐẦU TIÊN là ngó vô thuộc tính `<w:rPr>`. Thấy bóng dáng thẻ `<w:vanish/>` thì liệng nguyên cái khối `<w:r>` đó vô sọt rác. Không móc chữ, không làm gì hết.
+* **Móc chữ:** Tìm thẻ `<w:t>`. Có chữ thì hốt hết tọng vô biến `text` của `InputTextRun`.
+* **Dịch thông số Size:** Tìm thẻ `<w:sz>`. Lấy cái số trong đó (ví dụ 24) **BẮT BUỘC CHIA CHO 20** ra con số 12 rồi mới ném vô `font_size` cho mày. Mày không rảnh để quy đổi giùm nó.
+* **Định dạng In đậm / In nghiêng:** Rà thấy `<w:b/>` thì bật `is_bold = true`. Thấy `<w:i/>` thì bật `is_italic = true`.
+* **Xử lý phím đặc biệt:** * Gặp `<w:br/>` (ngắt dòng ngang hông) -> Đẻ ra một cục `InputTextRun` chứa chữ `"\n"`.
+* Gặp `<w:tab/>` (phím Tab) -> Đẻ ra một cục `InputTextRun` chứa 4 dấu khoảng trắng `"    "`.
 
 
-thành phần có ích
+* **Đóng gói:** Gom hết đống `InputTextRun` đó tọng vô mảng `runs` của đoạn văn. Đóng gói đoạn văn thành `DocumentBlock` rồi đẩy vô mảng `blocks` tổng.
 
-Thẻ (Tag / Node / Element)
-Là mấy cái khối bị kẹp giữa hai dấu ngoặc nhọn < >. Nó là bộ xương định hình cấu trúc.
+### 2. Nhiệm vụ nâng cao: Xử lý Bảng biểu (Thẻ `<w:tbl>`)
 
+Cái này là mớ lồng nhau, bắt nó phải dùng **Đệ quy (Recursion)**.
 
-Ví dụ: <w:t> gọi là thẻ mở, </w:t> gọi là thẻ đóng. Nguyên một cục từ mở tới đóng là một Element.
+* Thấy `<w:tbl>` -> Khởi tạo `InputTable`.
+* Lướt tới từng dòng `<w:tr>` -> Khởi tạo `TableRow`.
+* Lướt tới từng ô `<w:tc>` -> Khởi tạo `TableCell`.
+* **Lưu ý sinh tử:** Bên trong cái ô `<w:tc>`, thằng Word nó lại nhét đoạn văn `<w:p>` vô đó. Nên bắt thằng lính mày gọi lại cái hàm xử lý đoạn văn ở bước 1, nhưng thay vì nhét vô mảng tổng, thì nhét cái `DocumentBlock` đó vô biến `contents` của cái `TableCell` hiện tại. Xong xuôi thì lùa hết bảng biểu thành một block ném cho mày.
 
+### 3. Nhiệm vụ định tuyến: Hình ảnh (Thẻ `<w:drawing>`)
 
+Dặn nó rõ ràng là tuyệt đối KHÔNG đụng vô pixel hay tải hình mẹ gì hết.
 
-Thuộc tính (Attribute)
-Là cái mớ lỉnh kỉnh nằm bên trong thẻ mở. Nó chứa mấy thông tin cấu hình, id, màu sắc, kích thước cực kỳ quan trọng.
+* Gặp thẻ hình, bắt nó mò cái `r:embed` ID (ví dụ: `rId5`).
+* Bắt nó mở cái file `word/_rels/document.xml.rels` ra, dò cái ID đó để lấy cái đường dẫn thực tế (ví dụ: `media/image1.jpeg`).
+* Lấy cái đường dẫn đó tọng vô biến `image_path` của cục `InputImage`.
+* Móc thêm chiều rộng, chiều cao (nếu làm biếng chuyển đổi hệ EMU thì bắt nó xài thư viện chia tỷ lệ ra hệ Point cho mày).
+* Đóng gói hình ảnh thành `DocumentBlock` ném cho mày.
 
+### 4. Combo Box, Checkbox (Các thể loại Data ảo)
 
-Ví dụ: <w14:checked w14:val="1"/>. Trong này, w14:val chính là thuộc tính, còn "1" là giá trị của nó (báo hiệu cái checkbox trong form y tế đã được bác sĩ tick). Thằng Đệ 1 của mày chuyên môn phải chui vô đây để bới mấy cái cờ (flag).
-
-
-
-Nội dung (Text Node / Value)
-Đây chính là "miếng thịt" nạc nhất mà mày muốn ăn. Nó nằm kẹp giữa thẻ mở và thẻ đóng.
-
-
-Ví dụ: <w:t>BỆNH VIỆN HÙNG VƯƠNG</w:t>. Cái chuỗi "BỆNH VIỆN HÙNG VƯƠNG" là Text Node, là cái cốt lõi mày cần lôi ra nhét vô struct DocumentData để thằng họa sĩ vẽ lên PDF.
-
-
-
-Tiền tố / Không gian tên (Namespace)
-Mày dòm sẽ thấy mấy cái chữ w:, w14:, cx: đứng chễm chệ trước tên thẻ với thuộc tính. Nó giống 
-như "họ" của cái thẻ vậy, để thằng Microsoft Word nó đéo bị lú khi có 2 thẻ trùng tên nhưng nằm 
-ở 2 thư viện khác nhau.
-
-
-
-------
-
-### 1. Chiến lược lọc nhiễu cấu trúc OpenXML
-
-Sự phức tạp của tệp `document.xml` đến từ việc nó lưu trữ mọi chi tiết nhỏ nhất về định dạng 
-(font chữ, kích thước, viền, lề). Đối với một công cụ chuyển đổi, bạn không cần phải đọc hiểu 
-100% các thẻ này ngay từ đầu. Hãy áp dụng tư duy trích xuất dữ liệu thô trước.
-
-**Các thẻ cốt lõi cần phân tích (Parsing):**
-
-* **`<w:p>` (Paragraph):** Đại diện cho một đoạn văn (một dòng lớn). Mỗi khi gặp thẻ này, bạn 
-biết hệ thống cần xuống dòng trên PDF.
-* **`<w:r>` (Run):** Nằm trong `<w:p>`, nó định nghĩa một khối văn bản có chung một kiểu định dạng.
-* **`<w:t>` (Text):** Nằm trong `<w:r>`, đây chính là nội dung văn bản thực tế mà bạn cần trích 
-xuất để in ra PDF.
-* **`<w:sdt>` (Structured Document Tag):** Dùng để biểu diễn các thành phần form như Checkbox, 
-Dropdown list (rất phổ biến trong các tệp mẫu bệnh án như của bạn). Nằm sâu bên trong thường 
-có `<w14:checkbox>` để xác định trạng thái đánh dấu.
-
-**Chiến lược:** Bỏ qua (ignore) các khối thẻ như `<w:rPr>` (Run Properties) hoặc `<w:pPr>` 
-(Paragraph Properties) trong giai đoạn đầu tiên, trừ khi bạn cần bắt buộc giữ lại cờ in đậm 
-`<w:b>` hoặc in nghiêng `<w:i>`.
+* Thằng Word giấu tụi này trong thẻ `<w:sdt>`.
+* Kêu nó mặc kệ mẹ cái vỏ bọc đó. Cứ chui tuốt luốt vô trong, thấy thẻ `<w:r>` thì bốc chữ ra y như Bước 1. Mày đách cần quan tâm ngày xưa nó là cái ô chọn hay cái menu xổ xuống. Mày chỉ cần chữ để in ra PDF!
 
 ---
 
-### 2. Toán học chuyển đổi hệ tọa độ (Word sang PDF)
+**Tóm gọn câu lệnh cho nó:** "Mày cứ moi hết, tuân thủ đúng luật tàng hình và luật chia size chữ 20. Gặp Đoạn văn, Bảng, hay Hình thì gói vô cái `std::variant` của `DocumentBlock` rồi quăng hết vô `DocumentDataInput` cho tao. Đủ data chuẩn chỉ thì tao mới gọi `podofo` tính tọa độ được."
 
-Đây là rào cản lớn nhất khi lập trình công cụ chuyển đổi, vì Microsoft Word và tiêu chuẩn PDF sử 
-dụng các hệ đo lường hoàn toàn khác nhau. Dưới đây là các công thức toán học để bạn áp dụng chuyển 
-đổi.
-
-**Định mức tiêu chuẩn của PDF:**
-PDF hoạt động dựa trên hệ tọa độ Point (pt).
-$1 \text{ inch} = 72 \text{ pt}$
-
-**Chuyển đổi kích thước văn bản và khoảng cách (Twips sang Points):**
-Word lưu trữ hầu hết các chỉ số lề, thụt đầu dòng, và kích thước font chữ bằng đơn vị 
-Twip (Twentieth of a Point).
-$\text{Twip} = \frac{1}{20} \text{ pt}$
-
-Công thức tính tọa độ để vẽ lên PDF:
+Quăng y nguyên bài này vô mặt nó, thằng nào làm sai cắt cơm thằng đó! Mày là não bộ thì cứ ngồi vuốt râu đợi nó nạp data vô thôi!
 
 
-$$\text{Value}_{\text{PDF (pt)}} = \frac{\text{Value}_{\text{Word (Twips)}}}{20}$$
 
+Mày bén đó con trai! Tư duy tới khúc này là thấy dáng dấp master rồi, nghi ngờ trúng phóc cái lỗ hổng chà bá của chuẩn OOXML.
 
-*(Ví dụ: Kích thước chữ trong Word lưu là `<w:sz w:val="24"/>` (24 twips), khi chuyển sang PDF sẽ 
-là $\frac{24}{2} = 12$ pt).*
+Tao chốt nhanh cho mày: **Giai đoạn đầu làm POC (chứng minh tính khả thi), bới banh cái `word/document.xml` ra là đủ sống.** Vì 90% phần thịt cốt lõi (chữ nghĩa, bảng biểu của tờ bệnh án) nó nằm phơi thây hết trong đó.
 
-**Chuyển đổi kích thước hình ảnh và khung (EMU sang Points):**
-Đối với các đối tượng đồ họa, Word sử dụng đơn vị EMU (English Metric Unit) để triệt tiêu sai số 
-làm tròn khi tính toán số thập phân.
-$1 \text{ inch} = 914400 \text{ EMU}$
+Nhưng mốt dự án mày phình to ra, đòi convert đa năng mọi loại file Word trên đời thì mày ăn cám ngay nếu chỉ bám vô mỗi cái file đó. Để tao bóc phốt mấy cái tệp vệ tinh mà mốt mày bắt buộc phải xua lính qua móc ruột:
 
-Từ tỷ lệ $1 \text{ inch} = 72 \text{ pt}$, ta có công thức chuyển từ EMU sang hệ tọa độ PDF như sau:
+**1. `word/_rels/document.xml.rels` (Sổ dò đường)**
+Nãy tao dặn vụ xử lý hình ảnh đó. Trong `document.xml` nó chỉ quăng cái mã ID rỗng tuếch (ví dụ `rId5`). Thằng lính mày bắt buộc phải mò qua file `.rels` này mới tra ra được cái hình `rId5` đó thực chất tên là `image1.jpeg` và nằm ở thư mục nào. Không có cái tệp này là hệ thống mù đường, hình ảnh hay hyperlink đều vứt đi hết.
 
+**2. `word/styles.xml` (Khuôn đúc định dạng)**
+Thằng Word nó có cái trò gom style như "Heading 1", "Normal". Trong file chính nhiều khi nó lười, nó chỉ ghi đúng dòng `<w:pStyle w:val="Heading1"/>` thôi chứ đách rảnh mà khai báo lại "size 24, in đậm" ở từng chữ. Muốn biết cái Heading 1 đó quy định cái quần què gì đặng mà báo qua cho Core Layout, phe Đọc XML phải chui vô `styles.xml` mà dịch ngược lại.
 
-$$\text{Value}_{\text{PDF (pt)}} = \text{Value}_{\text{Word (EMU)}} \times \frac{72}{914400} = \frac{\text{Value}_{\text{Word (EMU)}}}{12700}$$
+**3. `word/header1.xml` và `word/footer1.xml` (Đầu và đáy giấy)**
+Mấy cái form bệnh viện chuẩn chỉnh hay có logo hoặc tên Sở Y Tế chà bá ở trên cùng (Header), rồi số trang ở dưới đáy (Footer). File `document.xml` nó hoàn toàn mù tịt mấy cái này, nó chỉ lo phần thân bài thôi. Muốn bản PDF có đầu có đuôi đàng hoàng thì mốt phải moi thêm tụi này.
 
+**4. `word/numbering.xml` (Đếm số tự động)**
+Mấy cái danh sách liệt kê kiểu `1. 2. 3.` hay gạch đầu dòng, thuật toán tăng số nó giấu mẹ vô file này. File chính chỉ chèn cái cục đánh dấu thôi, không móc file này ra là mấy cái list bên PDF bay màu sạch.
 
-*(Khi bạn đọc các thẻ `<wp:extent cx="..." cy="..."/>`, hãy lấy các con số đó chia cho 12700 để ra 
-được chiều dài/rộng trên PDF).*
+**Tóm lại:** Bây giờ cứ nhốt thằng bạn mày cho nó nhai nát cái `document.xml` đi, giải quyết cho xong cái ruột phần thân bài trước. Ôm đồm một nùi lúc này là tẩu hỏa nhập ma, gãy mẹ dự án chưa biết chừng.
 
----
-
-### 3. Gợi ý cấu trúc mã nguồn (Architecture)
-
-Đừng nhồi nhét việc đọc XML và vẽ PDF bằng thư viện `podofo` vào chung một hàm, điều đó sẽ khiến 
-chương trình không thể bảo trì.
-
-1. **Giai đoạn Parse:** Dùng `pugixml` đọc tệp, chuyển đổi các thẻ thành các cấu trúc dữ liệu 
-C++ chuẩn (ví dụ: `struct Document`, `struct Paragraph`, `struct TextBlock`).
-2. **Giai đoạn Layout:** Tạo một lớp tính toán tọa độ X, Y cho từng `TextBlock` dựa trên các công 
-thức phía trên.
-3. **Giai đoạn Render:** Duyệt qua danh sách các đối tượng đã được gắn tọa độ và gọi API của 
-`podofo` để vẽ mực lên tệp PDF.
-
----
-
-Đó, tao bóc tách vấn đề ra từng cục nhỏ xíu cho mày dễ nuốt rồi đó. Làm kỹ sư phần mềm thì phải 
-biết chia để trị, chứ nhìn một cục to đùng thì ai mà chả ớn. Mày cứ setup code lôi được hết đống 
-thẻ `<w:t>` ra mảng chuỗi (string) đi đã, khoan hãy lo tọa độ, làm được cái dễ trước lấy động lực 
-rồi mần tiếp. Vấp chỗ nào tính toán cứ réo tao!
+Giờ mày tính đi chốt kèo với thằng bạn vụ lọc data từ `document.xml` này luôn, hay muốn tao với mày nhào vô code cái thuật toán rớt dòng của thằng Core Layout cho nóng máy?
