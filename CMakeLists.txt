@@ -23,6 +23,7 @@ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include)
 add_executable(DocxToPdfConverter 
     main.cpp
     src/core/layout_engine.cpp
+    src/readers/docx_reader.cpp
     include/readers/IDocumentReader.h
     include/writers/PdfWriter.h
     include/core/DocumentData.h
@@ -60,4 +61,16 @@ add_executable(TextExtractor src/readers/text_extractor.cpp)
 target_link_libraries(TextExtractor PRIVATE
     miniz::miniz
     pugixml
+)
+
+# =========================================================
+# 5. CẤU HÌNH TARGET CHO CÔNG CỤ GIẢI NÉN DOCX (DocxUnzipper)
+# =========================================================
+# Khai báo tệp thực thi để giải nén các file .docx ra thư mục test/unzip
+add_executable(DocxUnzipper src/readers/docx_unzip.cpp)
+
+# Liên kết thư viện giải nén (miniz) cho công cụ
+# Lưu ý: std::filesystem đã được tích hợp sẵn trong C++17 trên MSVC nên không cần link riêng
+target_link_libraries(DocxUnzipper PRIVATE
+    miniz::miniz
 )
