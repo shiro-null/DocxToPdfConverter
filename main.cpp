@@ -3,49 +3,82 @@
 #include <sstream>
 #include <string>
 #include <variant>
+#include <filesystem>
 #include "core/DocumentData.h"
+#include "readers/IDocumentReader.h"
+#include "readers/DocxUnzipper.h" // Include the unzipper header here
 
-// Khai báo trước (Forward declaration) để main biết hàm này nằm ở file khác
-DocumentDataInput parseWordDocument(const std::string& xml_content);
+// The main function receives parameters from the outside when launching the program
+int main(int argument_count, char* argument_values[]) {
+    
+    // Check if the user forgot to provide the DOCX file path
+    if (argument_count < 2) {
+        std::cerr << "Error: You have not provided the DOCX file path to process!\n";
+        std::cerr << "Usage: DocxToPdfConverter.exe <docx_file_path>\n";
+        return 1;
+    }
 
-int main() {
-    // Point this to the EXACT path of your unzipped document.xml
-    std::string xml_path = "C:/Git_projects/tool_pdf/convert_pdf/test_data/unzip/BM.01-QT.XN.202-Carcinoma nguyên phát ở CTC trên mẫu khoét chóp CTC/word/document.xml";
+    // 1. Get the file path from the command line parameter entered by the user
+    std::filesystem::path docx_file_path = argument_values[1];
+    
+    // Check if the file provided by the user actually exists on the hard drive
+    if (std::filesystem::exists(docx_file_path) == false) {
+        std::cerr << "Error: The file does not exist at the path: " << docx_file_path << "\n";
+        return 1;
+    }
 
-    // 1. Read the XML file into a string
-    std::ifstream file(xml_path);
-    if (!file.is_open()) {
-        std::cerr << "Failed to open file: " << xml_path << "\n";
+    // Automatically analyze the path to create an extraction directory at the same level as the original file
+    std::filesystem::path parent_directory = docx_file_path.parent_path();
+    std::string file_name_without_extension = docx_file_path.stem().string();
+    
+    std::filesystem::path extracted_data_directory = parent_directory / "unzip" / file_name_without_extension;
+    std::filesystem::path xml_file_path = extracted_data_directory / "word" / "document.xml";
+
+    std::cout << "==================================================\n";
+    std::cout << "PHASE 1: EXTRACT THE DOCX FILE\n";
+    std::cout << "==================================================\n";
+    
+    // 2. Call the extraction function
+    if (extract_docx(docx_file_path, extracted_data_directory) == false) {
+        std::cerr << "Critical Error: Cannot extract the DOCX file!\n";
+        return 1;
+    }
+    std::cout << "Extraction successful to directory: " << extracted_data_directory << "\n\n";
+
+    std::cout << "==================================================\n";
+    std::cout << "PHASE 2: READ AND ANALYZE XML CODE\n";
+    std::cout << "==================================================\n";
+
+    // 3. Read the content of the newly extracted XML file into memory
+    std::ifstream xml_file_stream(xml_file_path.string());
+    if (xml_file_stream.is_open() == false) {
+        std::cerr << "Critical Error: Cannot open the XML file at path: " << xml_file_path << "\n";
         return 1;
     }
     
-    std::stringstream buffer;
-    buffer << file.rdbuf();
-    std::string xml_content = buffer.str();
-    file.close();
+    std::stringstream data_buffer;
+    data_buffer << xml_file_stream.rdbuf();
+    std::string xml_content_string = data_buffer.str();
+    xml_file_stream.close();
 
-    std::cout << "Starting to parse document.xml...\n";
-    std::cout << "--------------------------------------------------\n";
+    // 4. Run the data analyzer
+    DocumentDataInput input_document_data = parseWordDocument(xml_content_string);
 
-    // 2. Run the parser
-    DocumentDataInput data = parseWordDocument(xml_content);
+    // 5. Print the results to the screen for verification
+    int document_block_counter = 0;
+    for (const auto& current_document_block : input_document_data.blocks) {
+        document_block_counter++;
+        std::cout << "[Document Block " << document_block_counter << "]: ";
 
-    // 3. Print the results to the console to verify
-    int block_count = 0;
-    for (const auto& block : data.blocks) {
-        block_count++;
-        std::cout << "[Block " << block_count << "]: ";
-
-        // Use std::get_if to safely check the variant
-        if (auto* para = std::get_if<InputParagraph>(&block.element)) {
-            for (const auto& run : para->runs) {
-                std::cout << run.text;
+        if (auto* text_paragraph = std::get_if<InputParagraph>(&current_document_block.element)) {
+            for (const auto& text_string : text_paragraph->runs) {
+                std::cout << text_string.text;
             }
         } 
-        else if (auto* img = std::get_if<InputImage>(&block.element)) {
+        else if (auto* image_block = std::get_if<InputImage>(&current_document_block.element)) {
             std::cout << "[IMAGE]";
         } 
-        else if (auto* tbl = std::get_if<InputTable>(&block.element)) {
+        else if (auto* table_block = std::get_if<InputTable>(&current_document_block.element)) {
             std::cout << "[TABLE]";
         }
         
@@ -53,7 +86,7 @@ int main() {
     }
 
     std::cout << "--------------------------------------------------\n";
-    std::cout << "Done! Extracted " << data.blocks.size() << " blocks.\n";
+    std::cout << "Completed! Successfully extracted " << input_document_data.blocks.size() << " data blocks.\n";
 
     return 0;
 }

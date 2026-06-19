@@ -24,7 +24,10 @@ add_executable(DocxToPdfConverter
     main.cpp
     src/core/layout_engine.cpp
     src/readers/docx_reader.cpp
+    src/readers/docx_unzip.cpp
+    include/readers/DocxReader.h
     include/readers/IDocumentReader.h
+    include/writers/IDocumentWriter.h
     include/writers/PdfWriter.h
     include/core/DocumentData.h
     include/core/LayoutEngine.h
@@ -39,38 +42,5 @@ target_link_libraries(DocxToPdfConverter PRIVATE
     pugixml
 )
 
-# =========================================================
-# 3. CẤU HÌNH TARGET CHO CÔNG CỤ PHỤ TRỢ XML (XmlTreeDumper)
-# =========================================================
-# Khai báo tệp thực thi phụ trợ để nghiên cứu cấu trúc cây XML
-add_executable(XmlTreeDumper src/readers/xml_tree_dumper.cpp)
 
-# Liên kết thư viện giải nén và phân tích XML cho công cụ phụ trợ
-target_link_libraries(XmlTreeDumper PRIVATE
-    miniz::miniz
-    pugixml
-)
 
-# =========================================================
-# 4. CẤU HÌNH TARGET CHO CÔNG CỤ TRÍCH XUẤT VĂN BẢN (TextExtractor)
-# =========================================================
-# Khai báo tệp thực thi thử nghiệm để lấy văn bản thô giữ nguyên bố cục
-add_executable(TextExtractor src/readers/text_extractor.cpp)
-
-# Liên kết thư viện giải nén và phân tích XML cho công cụ trích xuất
-target_link_libraries(TextExtractor PRIVATE
-    miniz::miniz
-    pugixml
-)
-
-# =========================================================
-# 5. CẤU HÌNH TARGET CHO CÔNG CỤ GIẢI NÉN DOCX (DocxUnzipper)
-# =========================================================
-# Khai báo tệp thực thi để giải nén các file .docx ra thư mục test/unzip
-add_executable(DocxUnzipper src/readers/docx_unzip.cpp)
-
-# Liên kết thư viện giải nén (miniz) cho công cụ
-# Lưu ý: std::filesystem đã được tích hợp sẵn trong C++17 trên MSVC nên không cần link riêng
-target_link_libraries(DocxUnzipper PRIVATE
-    miniz::miniz
-)
