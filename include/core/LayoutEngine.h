@@ -1,32 +1,38 @@
 #pragma once
 #include "DocumentData.h"
 #include <podofo/podofo.h>
-#include <podofo/main/PdfDocument.h> // Bắt buộc phải thêm tệp tin này
-#include <podofo/main/PdfFont.h>     // Bắt buộc phải thêm tệp tin này
+#include <podofo/main/PdfMemDocument.h> // Sửa lại tệp tin này, bắt buộc là PdfMemDocument
+#include <podofo/main/PdfFont.h>     
 #include <podofo/main/PdfTextState.h>
-// Lớp xử lý tính toán tọa độ và bố cục cho tài liệu.
+
+// Class responsible for calculating coordinates and layout for the document.
 class LayoutEngine {
 private:
-    float current_coordinate_x;
-    float current_coordinate_y;
-    
-    float margin_left;
-    float margin_right;
-    float margin_bottom;
-    float margin_top;
+    // Explicitly initialize variables to prevent garbage values.
+    // Set standard A4 margins in PDF points (1 inch = 72 points).
+    // A4 dimensions: Width = 595 points, Height = 842 points.
+    float margin_left = 72.0f;
+    float margin_right = 523.0f; // 595.0 - 72.0
+    float margin_bottom = 72.0f;
+    float margin_top = 770.0f;   // 842.0 - 72.0
+
+    // Set the initial cursor coordinates to the top left corner of the page.
+    float current_coordinate_x = 72.0f;
+    float current_coordinate_y = 770.0f;
 
     OutputPage current_output_page;
     DocumentDataOutput total_document_output;
 
-    // Mới thêm: Khai báo cái tài liệu đo lường ở đây thằng cpp mới xài được
+    // Declare the measurement document using PdfMemDocument, NOT PdfDocument
     PoDoFo::PdfMemDocument temporary_measurement_document;
-    // Hàm phụ trợ: Lưu trữ trang làm việc hiện tại và thiết lập lại các thông số cho một trang mới.
+
+    // Helper function: Save the current working page and reset parameters for a new page.
     void process_new_page_creation();
 
 public:
-    // Phương thức khởi tạo đối tượng xử lý bố cục.
+    // Constructor to initialize the layout engine object.
     LayoutEngine();
 
-    // Phương thức tính toán tọa độ và định dạng cho toàn bộ tài liệu đầu vào.
+    // Method to calculate coordinates and formatting for the entire input document.
     DocumentDataOutput calculate_document_layout(const DocumentDataInput& input_document_data);
 };

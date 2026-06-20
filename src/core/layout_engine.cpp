@@ -1,77 +1,81 @@
-// Trong tệp tin LayoutEngine này, tôi sẽ viết các hàm nhận chuỗi văn bản thô từ Reader.
-// Sau đó, tôi áp dụng công thức chia 20 (PDF_pt = Word_Twips / 20) vào để tính ra tọa độ x, y thực tế.
-// Canh chỉnh xem chữ đã chạy tới cuối lề tờ giấy chưa, nếu chạm lề thì tự động cộng tọa độ y để dời xuống dòng.
-// Sau khi tính toán xong xuôi thì đưa vào đối tượng DocumentData.
+// In this LayoutEngine file, I will write functions to receive raw text strings from the Reader.
+// Then, I apply the division by 20 formula (PDF_pt = Word_Twips / 20) to calculate the actual x, y coordinates.
+// Align and check if the text has reached the end of the page margin, if so, automatically add to the y coordinate to move to a new line.
+// After the calculation is complete, put it into the DocumentData object.
 
 #include "../../include/core/LayoutEngine.h"
 #include <podofo/podofo.h>
 #include <iostream>
 
-// Hàm phụ trợ: Lưu trữ trang làm việc hiện tại và thiết lập lại các thông số cho một trang mới.
+// Helper function: Save the current working page and reset parameters for a new page.
 void LayoutEngine::process_new_page_creation() {
     total_document_output.pages.push_back(current_output_page);
     current_output_page.texts.clear();
     current_output_page.images.clear();
     current_output_page.lines.clear();
     
-    // Đặt lại tọa độ con trỏ về vị trí góc trên cùng bên trái của trang mới.
+    // Reset the cursor coordinates to the top left corner of the new page.
     current_coordinate_y = margin_top;
     current_coordinate_x = margin_left;
 }
 
-// Phương thức khởi tạo đối tượng xử lý bố cục.
+// Constructor to initialize the layout engine object.
 LayoutEngine::LayoutEngine() {
     current_coordinate_x = margin_left;
     current_coordinate_y = margin_top;
 }
 
-// Phương thức tính toán tọa độ và định dạng cho toàn bộ tài liệu đầu vào.
+// Method to calculate coordinates and formatting for the entire input document.
 DocumentDataOutput LayoutEngine::calculate_document_layout(const DocumentDataInput& input_document_data) {
     
-    // Duyệt qua toàn bộ các khối dữ liệu đầu vào.
+    // Iterate through all input data blocks.
     for (const auto& current_document_block : input_document_data.blocks) {
         
-        // Kiểm tra xem khối dữ liệu hiện tại có phải là một đoạn văn bản hay không.
+        // Check if the current data block is a text paragraph.
         if (auto* input_paragraph = std::get_if<InputParagraph>(&current_document_block.element)) {
             
-            // Duyệt qua từng thành phần văn bản nhỏ bên trong đoạn văn.
+            // Iterate through each small text component inside the paragraph.
             for (const auto& input_text_run : input_paragraph->runs) {
                 
-                // Xử lý trường hợp người dùng chủ động ngắt dòng bằng phím Enter.
+                // Handle the case where the user actively breaks the line with the Enter key.
                 if (input_text_run.text == "\n") {
                     current_coordinate_y = current_coordinate_y - (input_text_run.font_size * 1.5f);
                     current_coordinate_x = margin_left;
                     continue;
                 }
 
-                // Khởi tạo phông chữ từ thư viện PoDoFo để tiến hành đo lường.
-                // 1. Khởi tạo phông chữ thông qua bộ quản lý phông chữ của bản 0.10.x
+                // 1. Initialize font via PoDoFo 0.10.x font manager
                 PoDoFo::PdfFont* measurement_font = temporary_measurement_document.GetFonts().SearchFont(input_text_run.font_family);
 
-                // Đề phòng trường hợp máy tính không có phông chữ đó, bắt buộc phải lấy Arial để tránh sập chương trình
+                // Fallback to Arial if the requested font is missing to prevent system crashes
                 if (measurement_font == nullptr) {
                     measurement_font = temporary_measurement_document.GetFonts().SearchFont("Arial");
                 }
 
-                // 2. Tạo trạng thái chữ (Text State) để chứa kích thước theo đúng luật của bản mới
-                PoDoFo::PdfTextState current_text_state;
-                current_text_state.FontSize = input_text_run.font_size;
+                float text_string_width = 0.0f;
 
-                // 3. Đo chiều dài chữ bằng hàm GetStringLength kết hợp với trạng thái chữ vừa tạo
-                float text_string_width = measurement_font->GetStringLength(input_text_run.text, current_text_state);
+                // 2. Final safeguard: If still null, calculate roughly; otherwise use PoDoFo tool
+                if (measurement_font == nullptr) {
+                    // Rough calculation: Average character width is about half the font size
+                    text_string_width = input_text_run.text.length() * (input_text_run.font_size * 0.5f);
+                } else {
+                    PoDoFo::PdfTextState current_text_state;
+                    current_text_state.FontSize = input_text_run.font_size;
+                    text_string_width = measurement_font->GetStringLength(input_text_run.text, current_text_state);
+                }
                 
-                // Kiểm tra điều kiện tràn lề phải (Word Wrap).
+                // Check for right margin overflow condition (Word Wrap).
                 if (current_coordinate_x + text_string_width > margin_right) {
                     current_coordinate_y = current_coordinate_y - (input_text_run.font_size * 1.5f);
                     current_coordinate_x = margin_left;
                 }
 
-                // Kiểm tra điều kiện tràn lề dưới cùng (Page Break).
+                // Check for bottom margin overflow condition (Page Break).
                 if (current_coordinate_y < margin_bottom) {
                     process_new_page_creation();
                 }
 
-                // Khởi tạo đối tượng đầu ra cho khối văn bản đã được xác định tọa độ.
+                // Initialize the output object for the text block whose coordinates have been determined.
                 OutputTextBlock finalized_text_block;
                 finalized_text_block.text = input_text_run.text;
                 finalized_text_block.font_family = input_text_run.font_family;
@@ -84,18 +88,18 @@ DocumentDataOutput LayoutEngine::calculate_document_layout(const DocumentDataInp
 
                 current_output_page.texts.push_back(finalized_text_block);
 
-                // Di chuyển con trỏ sang bên phải để chuẩn bị cho chuỗi văn bản tiếp theo.
+                // Move the cursor to the right to prepare for the next text string.
                 current_coordinate_x = current_coordinate_x + text_string_width;
             }
             
-            // Kết thúc một đoạn văn, con trỏ cần được di chuyển xuống dòng mới.
+            // At the end of a paragraph, the cursor needs to be moved to a new line.
             current_coordinate_y = current_coordinate_y - 20.0f; 
             current_coordinate_x = margin_left;
         }
-        // Các nhánh xử lý cho InputImage và InputTable sẽ được mở rộng tại đây trong tương lai.
+        // Processing branches for InputImage and InputTable will be expanded here in the future.
     }
 
-    // Đảm bảo trang cuối cùng được thêm vào danh sách kết quả tổng thể.
+    // Ensure the last page is added to the overall result list.
     process_new_page_creation();
 
     return total_document_output;

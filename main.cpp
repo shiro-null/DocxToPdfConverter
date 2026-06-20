@@ -7,6 +7,7 @@
 #include "core/DocumentData.h"
 #include "readers/IDocumentReader.h"
 #include "readers/DocxUnzipper.h" // Include the unzipper header here
+#include "core/LayoutEngine.h"
 
 // The main function receives parameters from the outside when launching the program
 int main(int argument_count, char* argument_values[]) {
@@ -86,7 +87,40 @@ int main(int argument_count, char* argument_values[]) {
     }
 
     std::cout << "--------------------------------------------------\n";
-    std::cout << "Completed! Successfully extracted " << input_document_data.blocks.size() << " data blocks.\n";
+    std::cout << "Completed! Successfully extracted " << input_document_data.blocks.size() << " data blocks.\n\n";
+
+    std::cout << "==================================================\n";
+    std::cout << "PHASE 3: CALCULATE LAYOUT COORDINATES (CORE TEST)\n";
+    std::cout << "==================================================\n";
+
+    // Wrap the layout calculation in a try-catch block to prevent crashes
+    try {
+        LayoutEngine document_layout_calculator;
+        DocumentDataOutput final_layout_output = document_layout_calculator.calculate_document_layout(input_document_data);
+
+        // 6. Print the calculated coordinates to the screen for verification
+        int page_counter = 0;
+        for (const auto& current_page : final_layout_output.pages) {
+            page_counter = page_counter + 1;
+            std::cout << "--- PAGE NUMBER " << page_counter << " ---\n";
+            
+            for (const auto& text_block : current_page.texts) {
+                std::cout << "Coordinate (X: " << text_block.x << ", Y: " << text_block.y << ") | "
+                          << "Font Size: " << text_block.font_size << " | "
+                          << "Text: [" << text_block.text << "]\n";
+            }
+        }
+    } 
+    catch (const std::exception& error_message) {
+        // If an error occurs, print it clearly to debug instead of crashing silently
+        std::cerr << "Critical error in Phase 3: " << error_message.what() << "\n";
+    } 
+    catch (...) {
+        std::cerr << "Unknown error in Phase 3 caused the system to crash!\n";
+    }
+
+    std::cout << "--------------------------------------------------\n";
+    std::cout << "Program completed successfully!\n";
 
     return 0;
 }
