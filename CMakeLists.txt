@@ -25,6 +25,7 @@ add_executable(DocxToPdfConverter
     src/core/layout_engine.cpp
     src/readers/docx_reader.cpp
     src/readers/docx_unzip.cpp
+    src/writers/docx_writers.cpp
     include/readers/DocxReader.h
     include/readers/IDocumentReader.h
     include/writers/IDocumentWriter.h
