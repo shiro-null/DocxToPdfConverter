@@ -9,6 +9,9 @@ private:
                                      const std::string& fontFamily, 
                                      bool isBold, 
                                      bool isItalic);
+    bool isValidCoordinate(float value) const;
+    float normalizedFontSize(float value) const;
+    float normalizedThickness(float value) const;
 
 public:
     PdfWriter() = default;
