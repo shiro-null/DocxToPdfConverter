@@ -3,6 +3,7 @@
 #include <iostream>
 #include <filesystem>
 #include <cmath>
+#include <unordered_map>
 
 using namespace PoDoFo;
 
@@ -58,16 +59,38 @@ bool PdfWriter::write(const DocumentDataOutput& data, const std::string& output_
         }
 
         PdfMemDocument document;
+        std::unordered_map<std::string, PdfFont*> font_cache;
 
         if (data.pages.empty()) {
             std::cerr << "[PdfWriter] Warning: No pages to render, creating an empty PDF page.\n";
         }
+
+        const auto makeFontCacheKey = [](const OutputTextBlock& textBlock) {
+            const std::string requested_font = textBlock.font_family.empty() ? "Arial" : textBlock.font_family;
+            return requested_font + "|" + (textBlock.is_bold ? "1" : "0") + "|" + (textBlock.is_italic ? "1" : "0");
+        };
+
+        const auto getCachedFont = [&](const OutputTextBlock& textBlock) {
+            const std::string cache_key = makeFontCacheKey(textBlock);
+            const auto found_font = font_cache.find(cache_key);
+            if (found_font != font_cache.end()) {
+                return found_font->second;
+            }
+
+            PdfFont* created_font = getOrCreateFont(document, textBlock.font_family, textBlock.is_bold, textBlock.is_italic);
+            if (created_font) {
+                font_cache.emplace(cache_key, created_font);
+            }
+            return created_font;
+        };
 
         const auto renderPage = [&](const OutputPage& pageData) {
             PdfPage* page = document.CreatePage(PdfPage::CreateStandardPageSize(ePdfPageSize_A4));
             
             PdfPainter painter;
             painter.SetPage(page);
+            PdfFont* active_font = nullptr;
+            float active_font_size = -1.0f;
 
             for (const auto& textBlock : pageData.texts) {
                 if (textBlock.text.find_first_not_of(" \t\n\r") == std::string::npos) {
@@ -78,10 +101,15 @@ bool PdfWriter::write(const DocumentDataOutput& data, const std::string& output_
                     continue;
                 }
 
-                PdfFont* font = getOrCreateFont(document, textBlock.font_family, textBlock.is_bold, textBlock.is_italic);
+                PdfFont* font = getCachedFont(textBlock);
                 if (font) {
-                    font->SetFontSize(normalizedFontSize(textBlock.font_size));
-                    painter.SetFont(font);
+                    const float font_size = normalizedFontSize(textBlock.font_size);
+                    if (font != active_font || font_size != active_font_size) {
+                        font->SetFontSize(font_size);
+                        painter.SetFont(font);
+                        active_font = font;
+                        active_font_size = font_size;
+                    }
                 } else {
                     std::cerr << "[PdfWriter] Error: No usable font available.\n";
                     return false;
