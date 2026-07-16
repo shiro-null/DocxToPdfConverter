@@ -8,6 +8,7 @@
 #include "readers/IDocumentReader.h"
 #include "readers/DocxUnzipper.h" // Include the unzipper header here
 #include "core/LayoutEngine.h"
+#include "writers/PdfWriter.h"
 
 // The main function receives parameters from the outside when launching the program
 int main(int argument_count, char* argument_values[]) {
@@ -15,7 +16,7 @@ int main(int argument_count, char* argument_values[]) {
     // Check if the user forgot to provide the DOCX file path
     if (argument_count < 2) {
         std::cerr << "Error: You have not provided the DOCX file path to process!\n";
-        std::cerr << "Usage: DocxToPdfConverter.exe <docx_file_path>\n";
+        std::cerr << "Usage: DocxToPdfConverter <docx_file_path>\n";
         return 1;
     }
 
@@ -34,6 +35,7 @@ int main(int argument_count, char* argument_values[]) {
     
     std::filesystem::path extracted_data_directory = parent_directory / "unzip" / file_name_without_extension;
     std::filesystem::path xml_file_path = extracted_data_directory / "word" / "document.xml";
+    std::filesystem::path output_pdf_path = parent_directory / (file_name_without_extension + ".pdf");
 
     std::cout << "==================================================\n";
     std::cout << "PHASE 1: EXTRACT THE DOCX FILE\n";
@@ -64,6 +66,9 @@ int main(int argument_count, char* argument_values[]) {
 
     // 4. Run the data analyzer
     DocumentDataInput input_document_data = parseWordDocument(xml_content_string);
+    if (input_document_data.blocks.empty()) {
+        std::cerr << "Warning: No content blocks were parsed from the DOCX XML.\n";
+    }
 
     // 5. Print the results to the screen for verification
     int document_block_counter = 0;
@@ -110,6 +115,18 @@ int main(int argument_count, char* argument_values[]) {
                           << "Text: [" << text_block.text << "]\n";
             }
         }
+
+        std::cout << "\n==================================================\n";
+        std::cout << "PHASE 4: WRITE PDF FILE\n";
+        std::cout << "==================================================\n";
+
+        PdfWriter pdf_writer;
+        if (pdf_writer.write(final_layout_output, output_pdf_path.string()) == false) {
+            std::cerr << "Critical error in Phase 4: Failed to generate PDF output file.\n";
+            return 1;
+        }
+
+        std::cout << "PDF output saved to: " << output_pdf_path << "\n";
     } 
     catch (const std::exception& error_message) {
         // If an error occurs, print it clearly to debug instead of crashing silently
