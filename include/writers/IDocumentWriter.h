@@ -2,12 +2,16 @@
 #include <string>
 #include "../core/DocumentData.h"
 
-// Giao diện chuẩn cho tất cả các bộ kết xuất (Writers)
-class IDocumentWriter {
-public:
-    virtual ~IDocumentWriter() = default;
+namespace DocumentWriters {
 
-    // Hàm thuần ảo bắt buộc các lớp con phải triển khai
-    // Nhận vào dữ liệu đã layout (Output) và đường dẫn file cần lưu
-    virtual bool write(const DocumentDataOutput& data, const std::string& output_path) = 0;
-};
+    // Lớp giao diện cơ sở quy định tiêu chuẩn cho tất cả các bộ kết xuất tài liệu (Writers).
+    class IDocumentWriter {
+    public:
+        virtual ~IDocumentWriter() = default;
+
+        // Phương thức thuần ảo bắt buộc các lớp con phải triển khai.
+        // Nhận vào dữ liệu đã sắp xếp bố cục (Output) và đường dẫn tệp tin cần lưu.
+        virtual bool write(const CoreLogic::DocumentDataOutput& document_data_output, const std::string& output_file_path) = 0;
+    };
+
+} // Kết thúc không gian tên DocumentWriters

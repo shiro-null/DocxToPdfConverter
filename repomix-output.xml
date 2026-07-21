@@ -1,0 +1,1988 @@
+This file is a merged representation of the entire codebase, combined into a single document by Repomix.
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of the entire repository's contents.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+.gitignore
+CMakeLists.txt
+include/core/DocumentData.h
+include/core/LayoutEngine.h
+include/readers/DocxReader.h
+include/readers/DocxUnzipper.h
+include/readers/IDocumentReader.h
+include/writers/IDocumentWriter.h
+include/writers/PdfWriter.h
+main.cpp
+readme.md
+script-project/archive.txt
+script-project/build guide.txt
+script-project/challenge.txt
+script-project/core_logic.md
+script-project/Ecma Office Open XML Part 1 - Fundamentals And Markup Language Reference.pdf
+script-project/Ecma Office Open XML Part 2 - Open Packaging Conventions.pdf
+script-project/pdf_to_docx_roadmap.md
+script-project/script.txt
+script-project/step.txt
+script-project/structur.txt
+src/core/layout_engine.cpp
+src/readers/docx_reader.cpp
+src/readers/docx_unzip.cpp
+src/writers/docx_writers.cpp
+structur.txt
+test_data/BM.01-QT.XN.202-Carcinoma nguyên phát ở CTC trên mẫu khoét chóp CTC.docx
+test_data/BM.01-QT.XN.203-Carcinoma nguyên phát ở CTC trên bệnh phẩm cắt tử cung.docx
+test_data/BM.01-QT.XN.204-Bệnh phẩm phẫu thuật sarcoma ở tử cung (1).docx
+test_data/BM.01-QT.XN.205-Bệnh phẩm phẫu thuật u ác tính của nguyên bào nuôi thai kì.docx
+test_data/BM.01-QT.XN.206-Bệnh phẩm phẫu thuật của carcinoma và carcinosarcoma ở NMTC.docx
+test_data/BM.01-QT.XN.208-Bệnh phẩm phẫu thuật bệnh lí ác tính nguyên phát ở ODT, BT, PM.docx
+vcpkg.json
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path=".gitignore">
+# Bỏ qua thư mục chứa kết quả biên dịch
+build/
+out/
+
+# Bỏ qua thư mục cấu hình cá nhân của VS Code
+.vscode/
+
+# Bỏ qua thư mục thư viện do vcpkg tự động tải về
+vcpkg_installed/
+
+# Bỏ qua các tệp tin thực thi và gỡ lỗi
+*.exe
+*.pdb
+*.ilk
+test_data/unzip/
+</file>
+
+<file path="include/readers/DocxReader.h">
+
+</file>
+
+<file path="include/readers/DocxUnzipper.h">
+#pragma once
+#include <filesystem>
+
+// Khai báo hàm thực thi việc giải nén tệp tin DOCX.
+// Hàm này sẽ nhận đường dẫn tệp tin gốc và thư mục đích, trả về true nếu thành công.
+bool extract_docx(const std::filesystem::path& docx_path, const std::filesystem::path& output_dir);
+</file>
+
+<file path="script-project/archive.txt">
+Rất tiếc phải đính chính với bạn rằng bộ tiêu chuẩn ECMA-376 (Office Open XML) dài tới hàng ngàn trang (chỉ riêng phần 1 đã hơn 5000 trang),. Việc liệt kê tuyệt đối 100% toàn bộ từ điển XML của chuẩn này là không thể thực hiện được trong một câu trả lời. 
+
+Tuy nhiên, dựa trên toàn bộ dữ liệu từ **tập tài liệu bạn vừa cung cấp**, tôi đã rà soát và trích xuất **tất cả** các thẻ, thuộc tính, không gian tên và dữ liệu nội dung được nhắc đến. Dưới đây là danh sách toàn diện nhất:
+
+### 1. Tất cả các Tiền tố & Không gian tên (Namespaces)
+*   **w:** `http://purl.oclc.org/ooxml/wordprocessingml/main` (WordprocessingML).
+*   **p:** `http://purl.oclc.org/ooxml/presentationml/main` (PresentationML).
+*   **a:** `http://purl.oclc.org/ooxml/drawingml/main` (DrawingML).
+*   **c:** `http://purl.oclc.org/ooxml/drawingml/chart` (Chart).
+*   **r / rel:** `http://schemas.openxmlformats.org/package/2006/relationships` hoặc `http://purl.oclc.org/ooxml/officeDocument/relationships/...` (Các liên kết gói),.
+*   **mml:** `http://www.w3.org/1998/Math/MathML` (Toán học MathML).
+*   **dc:** `http://purl.org/dc/elements/1.1/` (Thuộc tính lõi Dublin Core).
+*   **dcterms:** `http://purl.org/dc/terms/`.
+*   **ax:** `http://schemas.microsoft.com/office/2006/activeX` (Điều khiển ActiveX).
+*   **Không gian tên cho Content Types:** `http://schemas.openxmlformats.org/package/2006/content-types`.
+
+### 2. Tất cả các Thẻ (Tag / Node / Element)
+**Khối Đóng gói (OPC):**
+*   `<Types>`, `<Default>`, `<Override>`, `<Relationships>`, `<Relationship>`.
+
+**WordprocessingML (Word):**
+*   **Khung gốc:** `<w:document>`, `<w:body>`, `<w:settings>`, `<w:endnotes>`, `<w:endnote>`, `<w:glossaryDocument>`, `<w:docParts>`, `<w:docPart>`.
+*   **Văn bản:** `<w:p>` (đoạn văn), `<w:r>` (run), `<w:t>` (text), `<w:fldSimple>` (trường dữ liệu).
+*   **Bảng biểu:** `<w:tbl>`, `<w:tr>` (hàng), `<w:tc>` (ô).
+*   **Thuộc tính định dạng:** `<w:pPr>` (của đoạn văn), `<w:rPr>` (của run), `<w:tcPr>` (của ô), `<w:tblPr>` (của bảng), `<w:sectPr>` (của session),,.
+*   **Khung viền:** `<w:pBdr>`, `<w:top>`, `<w:bottom>`, `<w:left>`, `<w:right>`, `<w:between>`.
+*   **Kiểu dáng & Số thứ tự:** `<w:style>`, `<w:docDefaults>`, `<w:pPrDefault>`, `<w:rPrDefault>`,, `<w:abstractNum>`, `<w:multiLevelType>`, `<w:numPr>`, `<w:ilvl>`, `<w:numId>`.
+*   **Header/Footer:** `<w:headerReference>`, `<w:footerReference>`.
+*   **Dữ liệu nâng cao:** `<w:customXml>`, `<w:sdt>`, `<w:sdtPr>`, `<w:sdtContent>`, `<w:dataBinding>`, `<w:alias>`, `<w:docPartList>`, `<w:docPartGallery>`, `<w:docPartCategory>`,,.
+*   **Hình ảnh/Đối tượng:** `<w:object>`, `<w:drawing>`, `<w:control>`, `<w:objectEmbed>`.
+*   **Mail Merge:** `<w:odso>`, `<w:udl>`, `<w:table>`, `<w:src>`, `<w:colDelim>`, `<w:fHdr>`, `<w:fieldMapData>`, `<w:recipientData>`.
+
+**SpreadsheetML (Excel):**
+*   **Khung gốc:** `<workbook>`, `<sheets>`, `<sheet>`, `<workbookPr>`, `<bookViews>`, `<workbookView>`, `<calcPr>`, `<webPublishing>`.
+*   **Khung dữ liệu:** `<worksheet>`, `<sheetPr>`, `<dimension>`, `<sheetData>`, `<row>`.
+*   **Ô tính:** `<c>` (cell), `<v>` (value), `<f>` (formula).
+*   **Thẻ chức năng khác:** `<styleSheet>`, `<numFmts>`, `<numFmt>`, `<connections>`, `<connection>`, `<dbPr>`, `<MapInfo>`, `<Schema>`, `<pivotCacheDefinition>`, `<cacheSource>`, `<cacheHierarchies>`, `<kpis>`, `<tupleCache>`, `<queryCache>`, `<query>`, `<tpls>`, `<tpl>`, `<users>`, `<usrinfo>`, `<queryTable>`, `<queryTableRefresh>`, `<queryTableFields>`, `<queryTableField>`.
+
+**PresentationML (PowerPoint):**
+*   **Khung gốc:** `<p:presentation>`, `<p:sldMasterIdLst>`, `<p:notesMasterIdLst>`, `<p:handoutMasterIdLst>`, `<p:sldIdLst>`, `<p:sldId>`, `<p:sldSz>`, `<p:notesSz>`.
+*   **Bình luận & Tag:** `<p:cmLst>`, `<p:cm>`, `<p:pos>`, `<p:text>`, `<p:tagLst>`, `<p:tag>`.
+*   **View:** `<p:viewPr>`, `<p:outlineViewPr>`, `<p:notesTextViewPr>`, `<p:gridSpacing>`.
+
+**DrawingML, Math & Shared Core Properties:**
+*   **DrawingML:** `<a:theme>`, `<a:themeElements>`, `<a:clrScheme>`, `<a:fontScheme>`, `<a:fmtScheme>`, `<a:objectDefaults>`, `<a:accent2>`, `<a:srgbClr>`,.
+*   **Biểu đồ (Chart):** `<c:chartSpace>`, `<c:chart>`, `<c:title>`, `<c:plotArea>`, `<c:layout>`, `<c:barChart>`, `<c:legend>`.
+*   **Toán học (Math):** `<math>`, `<oMath>`, `<oMathPara>`, `<mml:math>`, `<mml:msup>`, `<mml:mfenced>`, `<mml:mrow>`, `<mml:mfrac>`, `<mml:mn>`, `<mml:mi>`,.
+*   **Metadata:** `<Properties>`, `<dc:creator>`, `<dcterms:created>`, `<dc:title>`, `<dc:description>`, `<dc:language>`, `<category>`, `<contentStatus>`, `<keywords>`, `<value>`, `<lastModifiedBy>`, `<Template>`, `<TotalTime>`, `<Pages>`, `<Words>`, `<Characters>`, `<Application>`, `<DocSecurity>`, `<Lines>`, `<Paragraphs>`, `<AppVersion>`, `<HeadingPairs>`, `<TitlesOfParts>`, `<Company>`, `<PresentationFormat>`, `<Slides>`, `<Notes>`,,,,,,,.
+
+### 3. Tất cả các Thuộc tính (Attribute)
+*   **Định danh & Liên kết (Packaging):** `Id`, `Target`, `Type`, `ContentType`, `PartName`, `Extension`, `TargetMode`,.
+*   **Giá trị cốt lõi:** `w:val`, `val`, `ax:value`,,.
+*   **Định dạng văn bản/Bảng biểu:** `w:sz` (kích thước), `w:space` (khoảng cách), `w:color` (màu sắc hex), `w:themeColor`, `w:themeTint`, `w:themeShade`, `w:w` (chiều rộng), `w:hRule`, `w:type`,.
+*   **Cấu trúc Lưới/Tọa độ:** `sheetId`, `spans`, `r` (tọa độ ô/hàng), `s` (style), `t` (kiểu dữ liệu ô), `xWindow`, `yWindow`, `windowWidth`, `windowHeight`, `cx`, `cy`,,,.
+*   **Tham chiếu ID (OPC trong XML):** `r:id`, `w:id`, `w:styleId`, `w:abstractNumId`, `w:numId`, `id`, `shapeId`,,,.
+*   **Thông tin Tên/Tác giả/Ngày tháng:** `w:name`, `name`, `w:author`, `w:date`, `ax:name`, `authorId`, `dt`,,.
+*   **Các thuộc tính chuyên biệt khác:** `formatCode` (định dạng số Excel), `xml:lang` (ngôn ngữ), `xml:space` (khoảng trắng), `guid`, `SelectionNamespaces`, `measureFilter`, `sortType`, `subtotal`, `baseField`, `baseItem`, `fld`, `w:instr`, `w:xpath`,,,,,.
+
+### 4. Tất cả các Dữ liệu Nội dung (Text Node / Value)
+Nội dung thô nằm kẹp giữa các thẻ được liệt kê trong ví dụ gồm:
+*   Văn bản thuần: `"Text"`, `"Author Name"`, `"Hello, world"`, `"This is text"`, `"The colors of the rainbow are red, orange, yellow, green, blue, indigo, and violet."`, `"The kinds of fruit needed are:"`, `"Apples"`, `"Oranges"`, `"First paragraph."`, `"A"`, `"C"`,,,,.
+*   Dữ liệu số (Excel / Thuộc tính): `2280.5299999999997`, `1251.31`, `1029.2199999999998`, `0`, `3`, `4`, `1`, `22`,,.
+*   Công thức Excel: `SUM(D5:D7)`, `SUM(E5:E7)`, `D8-E8`.
+*   Dữ liệu siêu văn bản (Metadata): `"Alan Shen"`, `"2005-06-12"`, `"OPC Core Properties"`, `"Specification"`, `"Reviewed"`, `"colour"`, `"couleur"`, `"Sample Producer"`, `"Consultant"`,,,,,.
+*   Mã (Code): Các truy vấn MDX như `"[product].[category]"`, `"[Account].[All Account]"`.
+</file>
+
+<file path="script-project/challenge.txt">
+1. Ma trận đơn vị (The Units from Hell)
+Mày tưởng Twips là xong rồi hả? Đéo nhé. Microsoft dùng một đống đơn vị "ma đạo" khác nhau tùy vào 
+mày đang làm gì:
+Twips: Cho lề, cỡ chữ, bảng biểu ($1 \text{ pt} = 20 \text{ twips}$).
+EMUs (English Metric Units): Dùng cho hình ảnh và vector. Công thức "hại não" nè:
+$$1 \text{ inch} = 914,400 \text{ EMUs}$$
+$$1 \text{ mm} = 36,000 \text{ EMUs}$$
+Hệ quả: Code của mày sẽ ngập tràn những con số hàng triệu, hàng tỷ. Chỉ cần mày làm tròn sai một 
+con số lẻ là cái ảnh của mày nó sẽ "bay" khỏi trang giấy ngay lập tức.
+2. Thuật toán "Dàn trang" (Line Breaking Algorithm)
+Mày nghĩ cứ hết chiều ngang trang giấy là xuống dòng? Sai bét! * Word nó có một quy tắc ngầm về 
+việc ngắt dòng (Word Wrapping) cực kỳ bảo thủ. Nó liên quan đến kerning (khoảng cách giữa các chữ 
+cái), hyphenation (gạch nối), và một đống flag "Legacy" từ thời Word 95.Thử thách: Làm sao 
+để cái PDF mày xuất ra có số dòng y hệt Word? Chỉ cần cái Font mày dùng có độ rộng (Width) 
+lệch đi $0.01 \text{ pt}$, toàn bộ văn bản phía sau sẽ bị đẩy xuống, làm cái form y tế của mày 
+biến thành một đống xà bần.
+3. "Dị giáo" Bảng biểu (Table Row/Cell Spanning)
+Cái này mới gọi là đỉnh cao của sự trầm cảm nè:
+
+vMerge (Gộp dòng): Word đéo quản lý theo kiểu "ô này cao 3 dòng". Nó đánh dấu ô đầu tiên là restart,
+mấy ô sau là continue. Mày phải tự nhớ trạng thái của từng cột để biết khi nào thì dừng vẽ biên 
+giới (border).
+
+gridSpan (Gộp cột): Mày phải cộng dồn độ rộng của các cột trong tblGrid để tính ra chiều ngang thực 
+tế.
+
+Borders: Đường viền của Word có thể đè lên nhau, có thể cách nhau bởi cellSpacing. Vẽ được cái bảng 
+mà đường kẻ nó khít rịt, đéo bị hở hay chồng chéo là mày đã đủ trình đi xin việc ở Adobe rồi đó.
+
+4. Đối tượng "Trôi nổi" (Floating Objects)
+Trong 6 cái form y tế của mày, nếu có cái ảnh hay cái khung chữ (Text Box) nào nằm chéo hay đè 
+lên chữ thì... chúc mừng mày:Word dùng Anchor (Neo). Một cái ảnh có thể nằm ở trang 2 nhưng 
+cái "neo" của nó lại nằm ở trang 1.Mày phải tính toán tọa độ tương đối so với trang giấy, 
+so với lề, hay so với đoạn văn. Chỉ cần một cái w:positionH (vị trí ngang) hay w:positionV 
+(vị trí dọc) bị tính sai là cái ảnh nó biến mất vào hư không luôn.
+5. Sự "Phản bội" của Font chữ
+Đây là thứ mà ngay cả những thằng Pro nhất cũng phải khóc:
+Máy mày có font "Times New Roman", nhưng máy bà chị mày có thể là một phiên bản khác.PDF yêu cầu 
+phải Embed Font (nhúng font) vô file thì nó mới hiển thị đúng mọi nơi. Mày có biết cách đọc 
+file .ttf binary để nhét vô PDF mà đéo làm cái file nó phình to lên vài chục MB không? 
+Đây chính là lúc cái trình C++ của mày được thử thách đó.Chốt lại: Tại sao tụi mày sẽ trầm cảm?
+Vì tụi mày sẽ nhận ra rằng XML của Word đéo mô tả cái "Kết quả" (Hình ảnh), nó mô tả cái "Ý định".
+Nó nói: "Tao muốn cái bảng này rộng ngần này, nhưng nếu chữ dài quá thì mày tự liệu mà bóp lại nhé".
+Nhiệm vụ của mày là phải đóng vai một cái "Máy Render" của Microsoft để biến cái ý định mơ hồ đó 
+thành từng pixel chính xác trên PDF.
+</file>
+
+<file path="script-project/core_logic.md">
+Các bước tính toán và công thức toán học cốt lõi (Layout Mathematics)Bộ não của Layout Engine hoạt động dựa trên một hệ trục tọa độ hai chiều (2D Coordinate System). Gốc tọa độ $(0, 0)$ của thằng PDF thường nằm ở góc dưới cùng bên trái của tờ giấy.
+Bước 1: Khởi tạo ranh giới tờ giấy (Boundary Initialization)Tờ giấy A4 tiêu chuẩn có kích thước là 595 pt (rộng) x 842 pt (cao). Chúng ta sẽ trừ đi lề (margin) để ra được khu vực an toàn cho phép viết chữ.Tọa độ xuất phát của cây bút:$$X_{\text{start}} = X_{\text{margin\_left}}$$$$Y_{\text{start}} = Y_{\text{margin\_top}}$$
+Bước 2: Công thức tính tràn lề phải (Word Wrap Formula)Trước khi đặt bút vẽ một chữ (Text Run), ta phải đo chiều rộng của chữ đó bằng PoDoFo. Gọi chiều rộng này là $W_{\text{text}}$.Nếu đặt chữ này xuống mà nó vượt qua khỏi lề phải, thì phải đưa cây bút xuống dòng dưới.Điều kiện kiểm tra:$$X_{\text{current}} + W_{\text{text}} > X_{\text{margin\_right}}$$Hành động nếu thỏa điều kiện (Cập nhật tọa độ mới):$$X_{\text{current}} = X_{\text{margin\_left}}$$$$Y_{\text{current}} = Y_{\text{current}} - (S_{\text{font}} \times F_{\text{line\_spacing}})$$(Trong đó $S_{\text{font}}$ là kích thước chữ, $F_{\text{line\_spacing}}$ là hệ số giãn dòng, thường là 1.5)
+Bước 3: Công thức ngắt trang (Page Break Formula)Sau khi xuống dòng, nếu tọa độ Y của cây bút đâm lủng lề dưới cùng của tờ giấy, ta phải cất tờ giấy đó đi và lôi tờ giấy mới ra.Điều kiện kiểm tra:$$Y_{\text{current}} < Y_{\text{margin\_bottom}}$$Hành động nếu thỏa điều kiện:Lưu đối tượng trang hiện tại vào mảng tổng.Đặt lại cây bút lên đỉnh trang mới:$$X_{\text{current}} = X_{\text{margin\_left}}$$$$Y_{\text{current}} = Y_{\text{margin\_top}}$$
+</file>
+
+<file path="script-project/pdf_to_docx_roadmap.md">
+# PDF -> DOCX reverse pipeline plan
+
+## Mục tiêu
+Chuyển đổi ngược từ file PDF sang DOCX bằng C++ trong dự án hiện tại.
+
+## Phạm vi phiên bản đầu tiên
+- Hỗ trợ đọc text từ PDF
+- Xuất ra DOCX tối thiểu gồm:
+  - một đoạn văn cho mỗi dòng text
+  - giữ xuống dòng cơ bản
+- Không cố gắng tái tạo hoàn toàn bố cục ban đầu
+
+## Kiến trúc đề xuất
+
+### 1. Reader PDF
+Thêm module mới:
+- include/readers/PdfReader.h
+- src/readers/pdf_reader.cpp
+
+Nhiệm vụ:
+- mở file PDF bằng PoDoFo
+- duyệt từng page
+- trích xuất text
+- gom text thành các block theo thứ tự đọc
+
+### 2. Chuyển đổi trung gian
+Reuse cấu trúc dữ liệu hiện có:
+- InputParagraph
+- InputTextRun
+- DocumentDataInput
+
+Luồng:
+- PDF text -> vector<string> lines
+- mỗi line -> một InputParagraph
+- mỗi paragraph -> một hoặc nhiều InputTextRun
+
+### 3. Writer DOCX
+Thêm module mới:
+- include/writers/DocxWriter.h
+- src/writers/docx_writer.cpp
+
+Nhiệm vụ:
+- tạo package DOCX cơ bản
+- viết file word/document.xml
+- tạo các file XML bắt buộc:
+  - [Content_Types].xml
+  - _rels/.rels
+  - word/_rels/document.xml.rels
+- nén thành file .docx bằng miniz hoặc thư viện nén khác
+
+## Cấu trúc file DOCX tối thiểu
+- [Content_Types].xml
+- _rels/.rels
+- word/document.xml
+- word/_rels/document.xml.rels
+
+## Bước triển khai thực tế
+1. Đọc PDF bằng PoDoFo
+2. Trích xuất text theo page
+3. Chuyển text thành các paragraph
+4. Tạo XML cho DOCX
+5. Nén thành file .docx
+6. Test với một file PDF đơn giản
+
+## Gợi ý thư viện
+- PoDoFo: đọc PDF
+- pugixml: tạo XML
+- miniz: tạo zip/docx
+
+## Thách thức chính
+- PDF không lưu text theo nghĩa “nguyên vẹn” như Word
+- layout, bảng, ảnh, font có thể bị mất nhiều thông tin
+- DOCX không thể tái tạo 100% PDF ban đầu nếu PDF là scan image
+
+## Phương án triển khai tốt nhất
+- Phiên bản 1: text-only, plain paragraphs
+- Phiên bản 2: giữ line breaks và basic formatting
+- Phiên bản 3: xử lý bảng/ảnh nếu cần
+
+## Đề xuất ưu tiên
+1. Xây dựng module đọc PDF text
+2. Xuất DOCX tối thiểu
+3. Sau đó mới làm phần layout và formatting
+</file>
+
+<file path="script-project/script.txt">
+Giai đoạn 1: Lên đồ (Setup kiến trúc dự án)
+Đừng cắm đầu gõ code liền. Mày phải tạo bộ khung trước.
+
+Tạo thư mục project: Tạo thư mục DocxToPdfConverter. Bên trong chia ra src/ (chứa code của mày), include/ (chứa file header), và libs/ (chứa thư viện ngoài).
+
+Gom hàng (Dependencies): Tải sẵn 5 thằng thư viện cốt lõi này bỏ vô libs/:
+
+miniz: Để giải nén DOCX.
+
+pugixml: Để đọc hiểu thẻ XML.
+
+FreeType: Để đọc mớ font chữ .ttf.
+
+HarfBuzz: Để canh dấu tiếng Việt cho chuẩn.
+
+PoDoFo: Để vẽ file PDF.
+
+Cấu hình build: Viết một cái file CMakeLists.txt hoặc Makefile để liên kết đống thư viện này lại với nhau cho nó dịch ra được file .exe. Làm xong bước này là móng nhà vững rồi đó.
+
+Giai đoạn 2: Phẫu thuật Word (Giải nén & Bóc tách dữ liệu)
+Đây là khúc lôi ruột gan thằng Word ra.
+
+Bước 2.1 (Giải nén): Dùng cái đoạn code miniz tao đưa hôm trước. Đọc file HoSoBenhNhan.docx, lôi cái file word/document.xml vào RAM.
+
+Bước 2.2 (Phân tích XML): Khởi tạo pugixml. Quét qua cái chuỗi XML đó. Mục tiêu của mày ở bước này là chuyển đống thẻ tag rối rắm thành các object C++ cực kỳ đơn giản. Ví dụ: Tạo class VanBan, bên trong có chứa text "Chuẩn đoán: Viêm họng", font "Arial", size 12, in đậm.
+
+Giai đoạn 3: Lõi tính toán (Layout Engine) - Khúc xương xẩu nhất
+Đây là phần ăn tiền nhất của cái tool, quyết định mày ghi vô CV được hay không.
+
+Bước 3.1 (Tải Font): Dùng FreeType load cái file font mà hệ thống y tế mày đang xài.
+
+Bước 3.2 (Đo kích thước chữ): Quăng chuỗi text vào HarfBuzz. Nó sẽ trả về cho mày biết nguyên cái dòng "Chuẩn đoán: Viêm họng" đó chiếm chính xác bao nhiêu pixel chiều ngang và chiều dọc.
+
+Bước 3.3 (Chia dòng, ngắt trang): Toán học bắt đầu ở đây. Cứ cộng dồn chiều rộng pixel lại, đụng tới sát lề phải của tờ giấy (khoảng 800 pixel chẳng hạn) thì cắt dòng, đẩy tọa độ y xuống dưới. Xuống tới đáy tờ giấy thì tạo trang số 2. Sau bước này, mày phải có một danh sách tọa độ: "Chữ X nằm ở vị trí x=50, y=100, trang 1".
+
+Giai đoạn 4: Vẽ ra giấy (Render PDF)
+Khúc này nhẹ nhàng tình cảm nè.
+
+Mở thư viện PoDoFo lên, tạo một file PDF trắng tinh.
+
+Viết một vòng lặp chạy qua cái danh sách tọa độ mày vừa tính ở Giai đoạn 3.
+
+Lấy đúng font đó, dập từng chữ, từng dòng lên cái canvas của PDF.
+
+Lưu file KetQua.pdf và dọn dẹp bộ nhớ (nhớ xài Smart Pointers của C++11 để khỏi bị tràn RAM nhen mạy).
+</file>
+
+<file path="script-project/step.txt">
+Tóm lại: Lộ trình tốt nhất cho bạn bằng C++ là dùng minizip (giải nén) + pugixml (bắt thẻ XML và 
+cấu trúc lại thành cây dữ liệu C++) + FreeType (tính toán kích thước chữ) + Cairo (vẽ cấu trúc đó 
+lên file PDF).
+
+Level 1 (Bắt buộc phải biết): Cấu trúc chữ cơ bản
+Biết luật lồng nhau cơ bản nhất: <w:p> (Đoạn văn) -> chứa <w:r> (Chuỗi định dạng) -> chứa <w:t> 
+(Chữ thực tế).
+
+Level 2: Định dạng
+Biết rằng thẻ <w:rPr> (Thuộc tính) sẽ nằm cùng cấp với <w:t>, trong đó chứa in đậm w:b hay in 
+nghiêng w:i.
+
+Level 3: Bảng biểu
+Biết luật <w:tbl> (Bảng) -> chứa <w:tr> (Hàng) -> chứa <w:tc> (Ô).
+
+Bỏ qua phần còn lại: Những thứ như thẻ theo dõi chỉnh sửa (Track changes), Macro, Bookmark, v.v., 
+bạn chỉ cần viết code cho phép tool của mình bỏ qua (ignore) chúng khi chuyển sang PDF.
+
+
+------------
+Bước 1 - Lụm chữ thô ra trước (Ưu tiên số 1): Mày cứ rình cái thẻ <w:p> để biết chừng nào cần xuống
+dòng. Kế tiếp chui vô <w:r>, rồi hốt trọn nội dung trong thẻ <w:t>. Khúc này bơ hết mấy cái râu ria
+đi, xài thư viện podofo ịn được chữ thô lên mặt giấy PDF cho ngay hàng thẳng lối cái đã.
+
+Bước 2 - Đắp thêm format chữ: Chữ lên giấy ngon lành rồi thì mày mới ngó lại cái cục <w:rPr>. 
+Thấy lấp ló thẻ <w:b> (in đậm) hay <w:i> (in nghiêng) thì gọi lệnh cho thằng podofo đổi cây cọ sang 
+font đậm hoặc font nghiêng trước khi in.
+
+Bước 3 - Xử đẹp mấy cái ô Checkbox: Mấy tờ bệnh án giải phẫu của bà chị hai mày toàn xài mấy ô 
+đánh dấu này. Mày canh cái khối <w:sdt> nào có chứa <w14:checkbox>. Moi coi nó có cái cờ báo trạng 
+thái checked không. Có thì vẽ hình vuông nhét dấu X/dấu tick, chưa có thì vẽ cái ô vuông trống trơn.
+</file>
+
+<file path="script-project/structur.txt">
+1. Khúc Ruột Lõi (Core IR) - Lãnh địa của Mày
+Mày phải là thằng cầm trịch thiết kế cái lõi này. Nó đéo chứa bất kỳ thư viện XML hay thư viện PDF 
+nào cả. Nó thuần túy là C++ chuẩn, nhẹ hều.
+
+Mày định nghĩa một cái cây cấu trúc (AST - Abstract Syntax Tree) chứa các thành phần cơ bản của 
+một văn bản:
+
+C++
+// Trạm trung chuyển dữ liệu thuần khiết
+struct TextRun {
+    std::string text;
+    bool isBold;
+    bool isItalic;
+    // ... rảnh thì thêm font size, color
+};
+
+struct Paragraph {
+    std::vector<TextRun> runs; // Một đoạn văn chứa nhiều mẩu chữ
+    int alignment; // Trái, phải, giữa
+};
+
+// ... Thêm struct Table, Image nếu cần
+
+struct DocumentData {
+    std::vector<Paragraph> paragraphs;
+    // ...
+};
+Cái DocumentData này chính là thánh chỉ. Có cái này rồi thì 2 thằng cốt mày mạnh thằng nào thằng 
+nấy code, đéo bao giờ dẫm chân lên nhau.
+
+2. Mặt Tiền (Front-end / Parsers) - Task của Thằng cốt 1
+Đây là nơi mấy thằng đọc file hoạt động. Mày tạo ra một cái Interface (Lớp ảo) ép tụi nó phải tuân 
+theo.
+
+C++
+class IDocumentReader {
+public:
+    // Nhét file vô, nôn ra cái DocumentData
+    virtual DocumentData Parse(const std::string& filePath) = 0; 
+    virtual ~IDocumentReader() {}
+};
+Giờ thằng cốt 1 ôm thư viện pugixml viết class DocxReader kế thừa từ cái thằng IDocumentReader kia. 
+Sau này tụi mày muốn đọc file .txt, thì viết thêm TxtReader. Muốn đọc .xlsx thì viết ExcelReader. 
+Thêm 100 cái định dạng mới thì cứ viết thêm class mới, đéo bao giờ phải sửa lại code cũ. Tư bản 
+khóc thét là ở cái tính mở rộng này nè!
+
+3. Hậu Cung (Back-end / Renderers) - Task của Thằng cốt 2
+Tương tự, mày ép thằng họa sĩ vẽ PDF vô một cái khung:
+
+C++
+class IDocumentWriter {
+public:
+    // Nhét cái DocumentData vô, nôn ra file PDF
+    virtual void Export(const DocumentData& data, const std::string& outPath) = 0;
+    virtual ~IDocumentWriter() {}
+};
+Thằng cốt 2 lôi podofo ra viết cái PdfWriter bòn rút dữ liệu từ DocumentData để vẽ. Đéo cần biết dữ 
+liệu này bới từ Word hay TXT ra, cứ có DocumentData là nó vẽ. Mốt cái app quản lý y tế PySide6 
+của mày có chán PDF, đòi xuất mẹ ra file Ảnh PNG, thì mày viết thêm ImageWriter gọi thư viện đồ 
+họa ra đắp vô. Mọi thứ vận hành trơn tru như một dây chuyền vắt sữa.
+
+D:.
+├───.vscode
+├───include                 <-- Chỉ chứa khai báo Header (.h, .hpp)
+│   ├───core                <-- Lãnh địa của mày (IR - Trạm trung chuyển)
+│   │       DocumentData.h
+│   ├───readers             <-- Mặt tiền (Thằng cốt 1 làm)
+│   │       IDocumentReader.h
+│   │       DocxReader.h
+│   └───writers             <-- Hậu cung (Thằng cốt 2 làm)
+│           IDocumentWriter.h
+│           PdfWriter.h
+├───src                     <-- Chứa code thực thi (.cpp)
+│   ├───readers             <-- Code móc ruột Word
+│   │       DocxReader.cpp
+│   └───writers             <-- Code vẽ PDF
+│           PdfWriter.cpp
+├───script-project
+│       ...
+├───CMakeLists.txt
+├───vcpkg.json
+├───main.cpp
+└───libs                    <-- ❌ [QUAN TRỌNG] XÓA MẸ CÁI THƯ MỤC NÀY ĐI!
+</file>
+
+<file path="src/readers/docx_reader.cpp">
+#include <pugixml.hpp>
+#include <iostream>
+#include <string>
+#include "../../include/core/DocumentData.h"
+// Hàm phụ trợ: Xử lý một khối chữ <w:r>
+// Thấy vanish là liệng vô sọt rác, không làm màu
+void processRunNode(pugi::xml_node r_node, std::vector<InputTextRun>& runs) {
+    // 1. BỘ LỌC TÀNG HÌNH: Check <w:rPr> và <w:vanish/>
+    pugi::xml_node rPr = r_node.child("w:rPr");
+    if (rPr && rPr.child("w:vanish")) {
+        return; // Liệng nguyên cái khối <w:r> vô sọt rác. Bye bye!
+    }
+
+    // 2. Dịch thông số Size và Định dạng
+    float font_size = 12.0f;
+    bool is_bold = false;
+    bool is_italic = false;
+
+    if (rPr) {
+        // Lấy size và CHIA CHO 20. Đéo rảnh để quy đổi giùm.
+        pugi::xml_node sz_node = rPr.child("w:sz");
+        if (sz_node) {
+            int sz_val = sz_node.attribute("w:val").as_int();
+            font_size = sz_val / 20.0f; 
+        }
+        
+        // In đậm / In nghiêng
+        if (rPr.child("w:b")) is_bold = true;
+        if (rPr.child("w:i")) is_italic = true;
+    }
+
+    // 3. Móc chữ và xử lý phím đặc biệt
+    for (pugi::xml_node child = r_node.first_child(); child; child = child.next_sibling()) {
+        std::string node_name = child.name();
+        
+        InputTextRun run;
+        run.font_size = font_size;
+        run.is_bold = is_bold;
+        run.is_italic = is_italic;
+
+        if (node_name == "w:t") {
+            std::string raw_text = child.text().as_string();
+            
+            // Lọc bỏ cái placeholder tiếng Pháp chó chết của Word dropdown
+            if (raw_text == "Choisissez un élément." || raw_text.empty()) {
+                continue; // Bỏ qua, không thèm nhét vô runs
+            }
+            
+            // Hốt hết chữ vô đây
+            run.text = raw_text;
+            runs.push_back(run);
+        } 
+        else if (node_name == "w:br") {
+            // Phím Enter ngang hông
+            run.text = "\n";
+            runs.push_back(run);
+        } 
+        else if (node_name == "w:tab") {
+            // Phím Tab -> 4 khoảng trắng
+            run.text = "    "; 
+            runs.push_back(run);
+        }
+    }
+}
+
+// Hàm đệ quy: Chui tuốt luốt vô trong, mặc kệ mẹ vỏ bọc <w:sdt>
+// Chỉ cần thấy <w:r> là bốc chữ, thấy node khác thì chui tiếp vào con của nó
+void extractRunsRecursive(pugi::xml_node node, std::vector<InputTextRun>& runs) {
+    if (!node) return;
+
+    // Nếu gặp <w:r>, xử lý nó ngay lập tức
+    if (std::string(node.name()) == "w:r") {
+        processRunNode(node, runs);
+        return; // Xử lý xong thì thoát, đéo cần rà con của nó nữa
+    }
+
+    // Nếu không phải <w:r>, chui tiếp vào các node con
+    for (pugi::xml_node child = node.first_child(); child; child = child.next_sibling()) {
+        extractRunsRecursive(child, runs);
+    }
+}
+
+// HÀM CHÍNH: Rà nát document.xml và tọng vô DocumentDataInput
+DocumentDataInput parseWordDocument(const std::string& xml_content) {
+    DocumentDataInput output;
+
+    pugi::xml_document doc;
+    pugi::xml_parse_result result = doc.load_string(xml_content.c_str());
+    
+    if (!result) {
+        std::cerr << "Đm, parse XML fail rồi ông ơi: " << result.description() << "\n";
+        return output;
+    }
+
+    // Tìm thẻ <w:body>
+    pugi::xml_node body = doc.child("w:document").child("w:body");
+    if (!body) {
+        std::cerr << "Đéo tìm thấy thẻ <w:body> nào hết!\n";
+        return output;
+    }
+
+    // Rà từng đoạn văn <w:p>
+    for (pugi::xml_node p_node = body.child("w:p"); p_node; p_node = p_node.next_sibling("w:p")) {
+        InputParagraph para;
+
+        // Chui vô trong đoạn văn, rà tìm <w:r>
+        extractRunsRecursive(p_node, para.runs);
+
+        // ĐÓNG GÓI: Nhét cục paragraph vô cái variant 'element'
+        DocumentBlock block;
+        block.element = para; // <--- SỬA CHỖ NÀY! (Thay vì block.paragraph)
+        
+        output.blocks.push_back(block);
+    }
+
+    return output;
+}
+</file>
+
+<file path="vcpkg.json">
+{
+  "name": "docx-to-pdf-converter",
+  "version-string": "1.0.0",
+  "dependencies": [
+    "freetype",
+    "harfbuzz",
+    "miniz",
+    "podofo",
+    "pugixml"
+  ]
+}
+</file>
+
+<file path="include/core/DocumentData.h">
+#pragma once
+#include <string>
+#include <vector>
+#include <variant>
+
+// ========================================================
+// PHẦN 1: ĐỒ CHƠI ĐẦU VÀO (INPUT)
+// Dành cho phe Đọc (Reader) moi từ XML nhét vào
+// ========================================================
+
+// 1. Đối tượng chứa văn bản thô
+struct InputTextRun {
+    std::string text;
+    std::string font_family = "Arial"; // Chừa sẵn để mốt bắt đổi font
+    float font_size = 12.0f;
+    bool is_bold = false;
+    bool is_italic = false;
+    bool is_underline = false;
+};
+
+// 2. Định dạng của một đoạn văn (Canh lề, cách dòng)
+struct ParagraphFormat {
+    enum class Alignment { Left, Center, Right, Justify };
+    Alignment align = Alignment::Left;
+    float line_spacing = 1.0f; 
+};
+
+// 3. Đối tượng đoạn văn
+struct InputParagraph {
+    ParagraphFormat format;
+    std::vector<InputTextRun> runs;
+};
+
+// 4. Đối tượng hình ảnh 
+struct InputImage {
+    std::string image_path; 
+    float width_pt;         
+    float height_pt;
+};
+
+// 5. Cấu trúc Bảng biểu (Lồng nhau)
+struct DocumentBlock; // Forward declaration
+
+struct TableCell {
+    std::vector<DocumentBlock> contents; 
+    float width_pt; 
+};
+
+struct TableRow {
+    std::vector<TableCell> cells;
+};
+
+struct InputTable {
+    std::vector<TableRow> rows;
+    bool has_border = true;
+};
+
+// 6. Một Block đầu vào có thể là 1 trong 3 loại
+struct DocumentBlock {
+    std::variant<InputParagraph, InputImage, InputTable> element;
+};
+
+// Chốt sổ dữ liệu đầu vào
+struct DocumentDataInput {
+    std::vector<DocumentBlock> blocks;
+};
+
+
+// ========================================================
+// PHẦN 2: ĐỒ CHƠI ĐẦU RA (OUTPUT)
+// Dành cho Core Layout tính toán xong, nhè ra cho PDF vẽ
+// ========================================================
+
+// 1. Cục chữ đã được tính tọa độ nằm chính xác trên giấy
+struct OutputTextBlock {
+    std::string text;
+    std::string font_family;
+    float font_size;
+    bool is_bold;
+    bool is_italic;
+    bool is_underline;
+    float x;
+    float y;
+};
+
+// 2. Hình ảnh đã được chốt tọa độ X, Y
+struct OutputImage {
+    std::string image_path;
+    float x;
+    float y;
+    float width_pt;
+    float height_pt;
+};
+
+// 3. Đường thẳng (Dùng để thằng PDF kẻ khung viền cho Bảng biểu hoặc gạch chân)
+struct OutputLine {
+    float start_x;
+    float start_y;
+    float end_x;
+    float end_y;
+    float thickness = 1.0f; // Độ dày nét mực
+};
+
+// 4. Nguyên một trang giấy A4 chứa rổ đồ nghề đã sẵn sàng vẽ
+struct OutputPage {
+    std::vector<OutputTextBlock> texts;
+    std::vector<OutputImage> images;
+    std::vector<OutputLine> lines; 
+};
+
+// Chốt sổ dữ liệu đầu ra để mớm cho thằng Writer
+struct DocumentDataOutput {
+    std::vector<OutputPage> pages;
+};
+</file>
+
+<file path="include/readers/IDocumentReader.h">
+#pragma once
+#include <string>
+#include "core/DocumentData.h" 
+
+// Khai báo hàm phân tích tệp tài liệu Word để các tệp mã nguồn khác có thể sử dụng.
+// Hàm này nhận vào nội dung chuỗi văn bản XML và trả về cấu trúc dữ liệu đầu vào hoàn chỉnh.
+DocumentDataInput parseWordDocument(const std::string& xml_content);
+</file>
+
+<file path="include/writers/IDocumentWriter.h">
+#pragma once
+#include <string>
+#include "../core/DocumentData.h"
+
+// Giao diện chuẩn cho tất cả các bộ kết xuất (Writers)
+class IDocumentWriter {
+public:
+    virtual ~IDocumentWriter() = default;
+
+    // Hàm thuần ảo bắt buộc các lớp con phải triển khai
+    // Nhận vào dữ liệu đã layout (Output) và đường dẫn file cần lưu
+    virtual bool write(const DocumentDataOutput& data, const std::string& output_path) = 0;
+};
+</file>
+
+<file path="readme.md">
+# COVERT_TO_PDF
+This is a project to convert Word documents to PDF, optimized for several specific forms.
+
+## Current pipeline
+The CLI pipeline currently runs end-to-end for text-first conversion:
+
+1. Receive `.docx` path from command line
+2. Extract DOCX package to `unzip/<file_name>/`
+3. Read and parse `word/document.xml`
+4. Calculate text layout coordinates on A4 pages
+5. Write PDF output next to the input file (`<input_name>.pdf`)
+
+## Build
+This project uses CMake and external packages from `vcpkg.json`:
+- freetype
+- harfbuzz
+- miniz
+- podofo
+- pugixml
+
+Example:
+
+```bash
+cmake -S /home/runner/work/covert_pdf/covert_pdf -B /home/runner/work/covert_pdf/covert_pdf/build
+cmake --build /home/runner/work/covert_pdf/covert_pdf/build
+```
+
+## Run
+```bash
+/home/runner/work/covert_pdf/covert_pdf/build/DocxToPdfConverter \
+  /home/runner/work/covert_pdf/covert_pdf/test_data/BM.01-QT.XN.202-Carcinoma\ nguyên\ phát\ ở\ CTC\ trên\ mẫu\ khoét\ chóp\ CTC.docx
+```
+
+Output PDF will be created in the same directory as the input DOCX.
+
+## Current limitations
+- Focused on text-first parsing and rendering
+- Table/image layout is not fully implemented yet
+</file>
+
+<file path="src/readers/docx_unzip.cpp">
+#include <iostream>
+#include <filesystem>
+#include <fstream>
+#include <vector>
+#include <string>
+#include <miniz.h>
+
+namespace fs = std::filesystem;
+
+bool extract_docx(const fs::path& docx_path, const fs::path& output_dir) {
+    // 1. Read the .docx file into memory to avoid Windows UTF-8/ANSI path issues with miniz
+    std::ifstream file(docx_path, std::ios::binary | std::ios::ate);
+    if (!file.is_open()) {
+        std::cerr << "[ERROR] Failed to open file: " << docx_path << "\n";
+        return false;
+    }
+    
+    std::streamsize size = file.tellg();
+    file.seekg(0, std::ios::beg);
+    
+    std::vector<char> buffer(size);
+    if (!file.read(buffer.data(), size)) {
+        std::cerr << "[ERROR] Failed to read file into memory: " << docx_path << "\n";
+        return false;
+    }
+
+    // 2. Initialize miniz zip reader from memory
+    mz_zip_archive zip_archive;
+    memset(&zip_archive, 0, sizeof(zip_archive));
+
+    if (!mz_zip_reader_init_mem(&zip_archive, buffer.data(), size, 0)) {
+        std::cerr << "[ERROR] Failed to parse zip archive: " << docx_path << "\n";
+        return false;
+    }
+
+    // 3. Create the output directory for this specific docx
+    fs::create_directories(output_dir);
+
+    // 4. Extract all files
+    mz_uint num_files = mz_zip_reader_get_num_files(&zip_archive);
+    for (mz_uint i = 0; i < num_files; i++) {
+        mz_zip_archive_file_stat file_stat;
+        if (!mz_zip_reader_file_stat(&zip_archive, i, &file_stat)) {
+            continue;
+        }
+
+        // Skip directory entries (we create them dynamically via filesystem)
+        if (mz_zip_reader_is_file_a_directory(&zip_archive, i)) {
+            continue;
+        }
+
+        std::string filename = file_stat.m_filename;
+        fs::path out_path = output_dir / filename;
+
+        // Create parent folders (e.g., word/, docProps/) if they don't exist
+        fs::create_directories(out_path.parent_path());
+
+        // Extract the file to disk
+        if (!mz_zip_reader_extract_to_file(&zip_archive, i, out_path.string().c_str(), 0)) {
+            std::cerr << "[WARN] Failed to extract: " << filename << "\n";
+        }
+    }
+
+    mz_zip_reader_end(&zip_archive);
+    return true;
+}
+</file>
+
+<file path="src/writers/docx_writers.cpp">
+#include "../../include/writers/PdfWriter.h"
+#include "../../include/writers/IDocumentWriter.h"
+#include <iostream>
+#include <filesystem>
+#include <cmath>
+
+using namespace PoDoFo;
+
+PdfFont* PdfWriter::getOrCreateFont(PdfMemDocument& document, const std::string& fontFamily, bool isBold, bool isItalic) {
+    const std::string requested_font = fontFamily.empty() ? "Arial" : fontFamily;
+    try {
+        return document.CreateFont(requested_font.c_str(), isBold, isItalic, false);
+    } catch (...) {
+        std::cerr << "[PdfWriter] Warning: Font [" << requested_font
+                  << "] unavailable, fallback to Helvetica.\n";
+        try {
+            return document.CreateFont("Helvetica", false, false, false);
+        } catch (...) {
+            return nullptr;
+        }
+    }
+}
+
+bool PdfWriter::isValidCoordinate(float value) const {
+    return std::isfinite(value);
+}
+
+float PdfWriter::normalizedFontSize(float value) const {
+    if (!std::isfinite(value) || value <= 0.0f) {
+        return 12.0f;
+    }
+    return value;
+}
+
+float PdfWriter::normalizedThickness(float value) const {
+    if (!std::isfinite(value) || value <= 0.0f) {
+        return 1.0f;
+    }
+    return value;
+}
+
+bool PdfWriter::write(const DocumentDataOutput& data, const std::string& output_path) {
+    try {
+        if (output_path.empty()) {
+            std::cerr << "[PdfWriter] Error: Output path is empty.\n";
+            return false;
+        }
+
+        std::filesystem::path output_pdf_path(output_path);
+        if (output_pdf_path.has_parent_path()) {
+            std::error_code directory_error;
+            std::filesystem::create_directories(output_pdf_path.parent_path(), directory_error);
+            if (directory_error) {
+                std::cerr << "[PdfWriter] Error: Cannot create output directory: "
+                          << output_pdf_path.parent_path() << "\n";
+                return false;
+            }
+        }
+
+        PdfMemDocument document;
+
+        if (data.pages.empty()) {
+            std::cerr << "[PdfWriter] Warning: No pages to render, creating an empty PDF page.\n";
+        }
+
+        const auto renderPage = [&](const OutputPage& pageData) {
+            PdfPage* page = document.CreatePage(PdfPage::CreateStandardPageSize(ePdfPageSize_A4));
+            
+            PdfPainter painter;
+            painter.SetPage(page);
+
+            for (const auto& textBlock : pageData.texts) {
+                if (textBlock.text.find_first_not_of(" \t\n\r") == std::string::npos) {
+                    continue;
+                }
+                if (!isValidCoordinate(textBlock.x) || !isValidCoordinate(textBlock.y)) {
+                    std::cerr << "[PdfWriter] Warning: Skip text block with invalid coordinates.\n";
+                    continue;
+                }
+
+                PdfFont* font = getOrCreateFont(document, textBlock.font_family, textBlock.is_bold, textBlock.is_italic);
+                if (font) {
+                    font->SetFontSize(normalizedFontSize(textBlock.font_size));
+                    painter.SetFont(font);
+                } else {
+                    std::cerr << "[PdfWriter] Error: No usable font available.\n";
+                    return false;
+                }
+                
+                // Do Y đã được LayoutEngine tính chuẩn PDF, ta vã trực tiếp
+                painter.DrawText(textBlock.x, textBlock.y, textBlock.text.c_str());
+            }
+
+            for (const auto& line : pageData.lines) {
+                if (!isValidCoordinate(line.start_x) || !isValidCoordinate(line.start_y) ||
+                    !isValidCoordinate(line.end_x) || !isValidCoordinate(line.end_y)) {
+                    std::cerr << "[PdfWriter] Warning: Skip line with invalid coordinates.\n";
+                    continue;
+                }
+
+                painter.SetStrokeWidth(normalizedThickness(line.thickness));
+                painter.DrawLine(line.start_x, line.start_y, line.end_x, line.end_y);
+            }
+
+            painter.FinishPage();
+            return true;
+        };
+
+        if (data.pages.empty()) {
+            OutputPage empty_page;
+            if (renderPage(empty_page) == false) {
+                return false;
+            }
+        } else {
+            for (const auto& pageData : data.pages) {
+                if (renderPage(pageData) == false) {
+                    return false;
+                }
+            }
+        }
+
+        document.Write(output_path.c_str());
+        std::cout << "[PdfWriter] Da hoan thanh ghi file PDF tai: " << output_path << "\n";
+        return true;
+
+    } catch (const PoDoFo::PdfError& e) {
+        std::cerr << "[PdfWriter] Loi PoDoFo nghiem trong:\n";
+        e.PrintErrorMsg();
+        return false;
+    } catch (const std::exception& e) {
+        std::cerr << "[PdfWriter] Error: " << e.what() << "\n";
+        return false;
+    } catch (...) {
+        std::cerr << "[PdfWriter] Unknown error while writing PDF.\n";
+        return false;
+    }
+}
+</file>
+
+<file path="include/core/LayoutEngine.h">
+#pragma once
+#include "DocumentData.h"
+#include <podofo/podofo.h>
+#include <podofo/main/PdfMemDocument.h> // Sửa lại tệp tin này, bắt buộc là PdfMemDocument
+#include <podofo/main/PdfFont.h>     
+#include <podofo/main/PdfTextState.h>
+
+// Class responsible for calculating coordinates and layout for the document.
+class LayoutEngine {
+private:
+    // Explicitly initialize variables to prevent garbage values.
+    // Set standard A4 margins in PDF points (1 inch = 72 points).
+    // A4 dimensions: Width = 595 points, Height = 842 points.
+    float margin_left = 72.0f;
+    float margin_right = 523.0f; // 595.0 - 72.0
+    float margin_bottom = 72.0f;
+    float margin_top = 770.0f;   // 842.0 - 72.0
+
+    // Set the initial cursor coordinates to the top left corner of the page.
+    float current_coordinate_x = 72.0f;
+    float current_coordinate_y = 770.0f;
+
+    OutputPage current_output_page;
+    DocumentDataOutput total_document_output;
+
+    // Declare the measurement document using PdfMemDocument, NOT PdfDocument
+    PoDoFo::PdfMemDocument temporary_measurement_document;
+
+    // Helper function: Save the current working page and reset parameters for a new page.
+    void process_new_page_creation();
+
+public:
+    // Constructor to initialize the layout engine object.
+    LayoutEngine();
+
+    // Method to calculate coordinates and formatting for the entire input document.
+    DocumentDataOutput calculate_document_layout(const DocumentDataInput& input_document_data);
+};
+</file>
+
+<file path="include/writers/PdfWriter.h">
+#pragma once
+#include "IDocumentWriter.h"
+#include <podofo/podofo.h>
+#include <podofo/main/PdfMemDocument.h>
+
+class PdfWriter : public IDocumentWriter {
+private:
+    PoDoFo::PdfFont* getOrCreateFont(PoDoFo::PdfMemDocument& document, 
+                                     const std::string& fontFamily, 
+                                     bool isBold, 
+                                     bool isItalic);
+    bool isValidCoordinate(float value) const;
+    float normalizedFontSize(float value) const;
+    float normalizedThickness(float value) const;
+
+public:
+    PdfWriter() = default;
+    ~PdfWriter() override = default;
+
+    bool write(const DocumentDataOutput& data, const std::string& output_path) override;
+};
+</file>
+
+<file path="src/core/layout_engine.cpp">
+// In this LayoutEngine file, I will write functions to receive raw text strings from the Reader.
+// Then, I apply the division by 20 formula (PDF_pt = Word_Twips / 20) to calculate the actual x, y coordinates.
+// Align and check if the text has reached the end of the page margin, if so, automatically add to the y coordinate to move to a new line.
+// After the calculation is complete, put it into the DocumentData object.
+
+#include "../../include/core/LayoutEngine.h"
+#include <podofo/podofo.h>
+#include <iostream>
+
+// Helper function: Save the current working page and reset parameters for a new page.
+void LayoutEngine::process_new_page_creation() {
+    total_document_output.pages.push_back(current_output_page);
+    current_output_page.texts.clear();
+    current_output_page.images.clear();
+    current_output_page.lines.clear();
+    
+    // Reset the cursor coordinates to the top left corner of the new page.
+    current_coordinate_y = margin_top;
+    current_coordinate_x = margin_left;
+}
+
+// Constructor to initialize the layout engine object.
+LayoutEngine::LayoutEngine() {
+    current_coordinate_x = margin_left;
+    current_coordinate_y = margin_top;
+}
+
+// Method to calculate coordinates and formatting for the entire input document.
+DocumentDataOutput LayoutEngine::calculate_document_layout(const DocumentDataInput& input_document_data) {
+    
+    // Iterate through all input data blocks.
+    for (const auto& current_document_block : input_document_data.blocks) {
+        
+        // Check if the current data block is a text paragraph.
+        if (auto* input_paragraph = std::get_if<InputParagraph>(&current_document_block.element)) {
+            
+            // Iterate through each small text component inside the paragraph.
+            for (const auto& input_text_run : input_paragraph->runs) {
+                
+                // Handle the case where the user actively breaks the line with the Enter key.
+                if (input_text_run.text == "\n") {
+                    current_coordinate_y = current_coordinate_y - (input_text_run.font_size * 1.5f);
+                    current_coordinate_x = margin_left;
+                    continue;
+                }
+
+                // 1. Initialize font via PoDoFo 0.10.x font manager
+                PoDoFo::PdfFont* measurement_font = temporary_measurement_document.GetFonts().SearchFont(input_text_run.font_family);
+
+                // Fallback to Arial if the requested font is missing to prevent system crashes
+                if (measurement_font == nullptr) {
+                    measurement_font = temporary_measurement_document.GetFonts().SearchFont("Arial");
+                }
+
+                float text_string_width = 0.0f;
+
+                // 2. Final safeguard: If still null, calculate roughly; otherwise use PoDoFo tool
+                if (measurement_font == nullptr) {
+                    // Rough calculation: Average character width is about half the font size
+                    text_string_width = input_text_run.text.length() * (input_text_run.font_size * 0.5f);
+                } else {
+                    PoDoFo::PdfTextState current_text_state;
+                    current_text_state.FontSize = input_text_run.font_size;
+                    text_string_width = measurement_font->GetStringLength(input_text_run.text, current_text_state);
+                }
+                
+                // Check for right margin overflow condition (Word Wrap).
+                if (current_coordinate_x + text_string_width > margin_right) {
+                    current_coordinate_y = current_coordinate_y - (input_text_run.font_size * 1.5f);
+                    current_coordinate_x = margin_left;
+                }
+
+                // Check for bottom margin overflow condition (Page Break).
+                if (current_coordinate_y < margin_bottom) {
+                    process_new_page_creation();
+                }
+
+                // Initialize the output object for the text block whose coordinates have been determined.
+                OutputTextBlock finalized_text_block;
+                finalized_text_block.text = input_text_run.text;
+                finalized_text_block.font_family = input_text_run.font_family;
+                finalized_text_block.font_size = input_text_run.font_size;
+                finalized_text_block.is_bold = input_text_run.is_bold;
+                finalized_text_block.is_italic = input_text_run.is_italic;
+                finalized_text_block.is_underline = input_text_run.is_underline;
+                finalized_text_block.x = current_coordinate_x;
+                finalized_text_block.y = current_coordinate_y;
+
+                current_output_page.texts.push_back(finalized_text_block);
+
+                // Move the cursor to the right to prepare for the next text string.
+                current_coordinate_x = current_coordinate_x + text_string_width;
+            }
+            
+            // At the end of a paragraph, the cursor needs to be moved to a new line.
+            current_coordinate_y = current_coordinate_y - 20.0f; 
+            current_coordinate_x = margin_left;
+        }
+        // Processing branches for InputImage and InputTable will be expanded here in the future.
+    }
+
+    // Ensure the last page is added to the overall result list.
+    process_new_page_creation();
+
+    return total_document_output;
+}
+</file>
+
+<file path="structur.txt">
+Folder PATH listing for volume New Volume
+Volume serial number is 90B5-1190
+D:.
+│   .gitignore
+│   CMakeLists.txt
+│   main.cpp
+│   readme.md
+│   structur.txt
+│   vcpkg.json
+│   
+├───.vscode
+│       settings.json
+│       
+├───build
+│   │   ALL_BUILD.vcxproj
+│   │   ALL_BUILD.vcxproj.filters
+│   │   CMakeCache.txt
+│   │   cmake_install.cmake
+│   │   DocxToPdfConverter.sln
+│   │   DocxToPdfConverter.vcxproj
+│   │   DocxToPdfConverter.vcxproj.filters
+│   │   linkerrors.txt
+│   │   ZERO_CHECK.vcxproj
+│   │   ZERO_CHECK.vcxproj.filters
+│   │   
+│   ├───.cmake
+│   │   └───api
+│   │       └───v1
+│   │           ├───query
+│   │           │   └───client-vscode
+│   │           │           query.json
+│   │           │           
+│   │           └───reply
+│   │                   cache-v2-4ff32907c7f7a0099269.json
+│   │                   cmakeFiles-v1-a63e914a6c7c6c33dc77.json
+│   │                   codemodel-v2-20cc576e67267780ea65.json
+│   │                   directory-.-Debug-d0094a50bb2071803777.json
+│   │                   directory-.-MinSizeRel-d0094a50bb2071803777.json
+│   │                   directory-.-Release-d0094a50bb2071803777.json
+│   │                   directory-.-RelWithDebInfo-d0094a50bb2071803777.json
+│   │                   index-2026-04-19T01-29-49-0278.json
+│   │                   target-ALL_BUILD-Debug-b7ae9777879ece42ea3d.json
+│   │                   target-ALL_BUILD-MinSizeRel-b7ae9777879ece42ea3d.json
+│   │                   target-ALL_BUILD-Release-b7ae9777879ece42ea3d.json
+│   │                   target-ALL_BUILD-RelWithDebInfo-b7ae9777879ece42ea3d.json
+│   │                   target-DocxToPdfConverter-Debug-536e1f2dbf11051b527c.json
+│   │                   target-DocxToPdfConverter-MinSizeRel-bc8da08f59d9af0fb3ab.json
+│   │                   target-DocxToPdfConverter-Release-b4cea936047e0dd546d4.json
+│   │                   target-DocxToPdfConverter-RelWithDebInfo-0f32a7fa2cd1b2ff1e8f.json
+│   │                   target-ZERO_CHECK-Debug-005d4a50113f19f11109.json
+│   │                   target-ZERO_CHECK-MinSizeRel-005d4a50113f19f11109.json
+│   │                   target-ZERO_CHECK-Release-005d4a50113f19f11109.json
+│   │                   target-ZERO_CHECK-RelWithDebInfo-005d4a50113f19f11109.json
+│   │                   toolchains-v1-a763c19e6ae5a4878159.json
+│   │                   
+│   ├───CMakeFiles
+│   │   │   cmake.check_cache
+│   │   │   CMakeConfigureLog.yaml
+│   │   │   generate.stamp
+│   │   │   generate.stamp.depend
+│   │   │   generate.stamp.list
+│   │   │   TargetDirectories.txt
+│   │   │   
+│   │   ├───1a4c2ec021866e991dfa68a29da6b2e2
+│   │   │       generate.stamp.rule
+│   │   │       
+│   │   ├───3.31.6-msvc6
+│   │   │   │   CMakeCCompiler.cmake
+│   │   │   │   CMakeCXXCompiler.cmake
+│   │   │   │   CMakeDetermineCompilerABI_C.bin
+│   │   │   │   CMakeDetermineCompilerABI_CXX.bin
+│   │   │   │   CMakeRCCompiler.cmake
+│   │   │   │   CMakeSystem.cmake
+│   │   │   │   VCTargetsPath.txt
+│   │   │   │   VCTargetsPath.vcxproj
+│   │   │   │   
+│   │   │   ├───CompilerIdC
+│   │   │   │   │   CMakeCCompilerId.c
+│   │   │   │   │   CompilerIdC.exe
+│   │   │   │   │   CompilerIdC.vcxproj
+│   │   │   │   │   
+│   │   │   │   ├───Debug
+│   │   │   │   │   │   CMakeCCompilerId.obj
+│   │   │   │   │   │   CompilerIdC.exe.recipe
+│   │   │   │   │   │   vcpkg.applocal.log
+│   │   │   │   │   │   
+│   │   │   │   │   └───CompilerIdC.tlog
+│   │   │   │   │           CL.command.1.tlog
+│   │   │   │   │           Cl.items.tlog
+│   │   │   │   │           CL.read.1.tlog
+│   │   │   │   │           CL.write.1.tlog
+│   │   │   │   │           CompilerIdC.lastbuildstate
+│   │   │   │   │           link.command.1.tlog
+│   │   │   │   │           link.read.1.tlog
+│   │   │   │   │           link.secondary.1.tlog
+│   │   │   │   │           link.write.1.tlog
+│   │   │   │   │           
+│   │   │   │   └───tmp
+│   │   │   ├───CompilerIdCXX
+│   │   │   │   │   CMakeCXXCompilerId.cpp
+│   │   │   │   │   CompilerIdCXX.exe
+│   │   │   │   │   CompilerIdCXX.vcxproj
+│   │   │   │   │   
+│   │   │   │   ├───Debug
+│   │   │   │   │   │   CMakeCXXCompilerId.obj
+│   │   │   │   │   │   CompilerIdCXX.exe.recipe
+│   │   │   │   │   │   vcpkg.applocal.log
+│   │   │   │   │   │   
+│   │   │   │   │   └───CompilerIdCXX.tlog
+│   │   │   │   │           CL.command.1.tlog
+│   │   │   │   │           Cl.items.tlog
+│   │   │   │   │           CL.read.1.tlog
+│   │   │   │   │           CL.write.1.tlog
+│   │   │   │   │           CompilerIdCXX.lastbuildstate
+│   │   │   │   │           link.command.1.tlog
+│   │   │   │   │           link.read.1.tlog
+│   │   │   │   │           link.secondary.1.tlog
+│   │   │   │   │           link.write.1.tlog
+│   │   │   │   │           
+│   │   │   │   └───tmp
+│   │   │   ├───VCTargetsPath
+│   │   │   │   └───x64
+│   │   │   │       └───Debug
+│   │   │   │           │   VCTargetsPath.recipe
+│   │   │   │           │   
+│   │   │   │           └───VCTargetsPath.tlog
+│   │   │   │                   VCTargetsPath.lastbuildstate
+│   │   │   │                   
+│   │   │   └───x64
+│   │   │       └───Debug
+│   │   └───pkgRedirects
+│   ├───Debug
+│   │       brotlicommon.dll
+│   │       brotlidec.dll
+│   │       bz2d.dll
+│   │       DocxToPdfConverter.exe
+│   │       DocxToPdfConverter.pdb
+│   │       freetyped.dll
+│   │       iconv-2.dll
+│   │       jpeg62.dll
+│   │       libcrypto-3-x64.dll
+│   │       liblzma.dll
+│   │       libpng16d.dll
+│   │       libxml2.dll
+│   │       podofo.dll
+│   │       pugixml.dll
+│   │       tiffd.dll
+│   │       utf8proc.dll
+│   │       zlibd1.dll
+│   │       
+│   ├───DocxToPdfConverter.dir
+│   │   └───Debug
+│   │       │   DocxToPdfConverter.exe.recipe
+│   │       │   DocxToPdfConverter.ilk
+│   │       │   main.obj
+│   │       │   vc143.pdb
+│   │       │   
+│   │       └───DocxToPd.A8A7AA36.tlog
+│   │               CL.command.1.tlog
+│   │               Cl.items.tlog
+│   │               CL.read.1.tlog
+│   │               CL.write.1.tlog
+│   │               CustomBuild.command.1.tlog
+│   │               CustomBuild.read.1.tlog
+│   │               CustomBuild.write.1.tlog
+│   │               DocxToPdfConverter.lastbuildstate
+│   │               link.command.1.tlog
+│   │               link.read.1.tlog
+│   │               link.secondary.1.tlog
+│   │               link.write.1.tlog
+│   │               
+│   └───x64
+│       └───Debug
+│           ├───ALL_BUILD
+│           │   │   ALL_BUILD.recipe
+│           │   │   
+│           │   └───ALL_BUILD.tlog
+│           │           ALL_BUILD.lastbuildstate
+│           │           CustomBuild.command.1.tlog
+│           │           CustomBuild.read.1.tlog
+│           │           CustomBuild.write.1.tlog
+│           │           
+│           └───ZERO_CHECK
+│               │   ZERO_CHECK.recipe
+│               │   
+│               └───ZERO_CHECK.tlog
+│                       CustomBuild.command.1.tlog
+│                       CustomBuild.read.1.tlog
+│                       CustomBuild.write.1.tlog
+│                       ZERO_CHECK.lastbuildstate
+│                       
+├───include
+│       DocumentData.h
+│       
+├───script-project
+│       build guide.txt
+│       Ecma Office Open XML Part 1 - Fundamentals And Markup Language Reference.pdf
+│       Ecma Office Open XML Part 2 - Open Packaging Conventions.pdf
+│       script.txt
+│       structur.txt
+│       
+├───src
+└───test_data
+        BM.01-QT.XN.202-Carcinoma nguyên phát ở CTC trên mẫu khoét chóp CTC.docx
+        BM.01-QT.XN.203-Carcinoma nguyên phát ở CTC trên bệnh phẩm cắt tử cung.docx
+        BM.01-QT.XN.204-Bệnh phẩm phẫu thuật sarcoma ở tử cung (1).docx
+        BM.01-QT.XN.205-Bệnh phẩm phẫu thuật u ác tính của nguyên bào nuôi thai kì.docx
+        BM.01-QT.XN.206-Bệnh phẩm phẫu thuật của carcinoma và carcinosarcoma ở NMTC.docx
+        BM.01-QT.XN.208-Bệnh phẩm phẫu thuật bệnh lí ác tính nguyên phát ở ODT, BT, PM.docx
+        
+Folder PATH listing for volume New Volume
+Volume serial number is 90B5-1190
+D:.
+│   .gitignore
+│   CMakeLists.txt
+│   main.cpp
+│   readme.md
+│   structur.txt
+│   vcpkg.json
+│   
+├───.vscode
+│       settings.json
+│       
+├───build
+│   │   ALL_BUILD.vcxproj
+│   │   ALL_BUILD.vcxproj.filters
+│   │   CMakeCache.txt
+│   │   cmake_install.cmake
+│   │   DocxToPdfConverter.sln
+│   │   DocxToPdfConverter.vcxproj
+│   │   DocxToPdfConverter.vcxproj.filters
+│   │   linkerrors.txt
+│   │   TextExtractor.vcxproj
+│   │   TextExtractor.vcxproj.filters
+│   │   XmlTreeDumper.vcxproj
+│   │   XmlTreeDumper.vcxproj.filters
+│   │   ZERO_CHECK.vcxproj
+│   │   ZERO_CHECK.vcxproj.filters
+│   │   
+│   ├───.cmake
+│   │   └───api
+│   │       └───v1
+│   │           ├───query
+│   │           │   └───client-vscode
+│   │           │           query.json
+│   │           │           
+│   │           └───reply
+│   │                   cache-v2-4ff32907c7f7a0099269.json
+│   │                   cmakeFiles-v1-a63e914a6c7c6c33dc77.json
+│   │                   codemodel-v2-213fcbd1bfb0199158c3.json
+│   │                   directory-.-Debug-d0094a50bb2071803777.json
+│   │                   directory-.-MinSizeRel-d0094a50bb2071803777.json
+│   │                   directory-.-Release-d0094a50bb2071803777.json
+│   │                   directory-.-RelWithDebInfo-d0094a50bb2071803777.json
+│   │                   index-2026-06-15T09-51-15-0143.json
+│   │                   target-ALL_BUILD-Debug-8adffd42ea425799c1ee.json
+│   │                   target-ALL_BUILD-MinSizeRel-8adffd42ea425799c1ee.json
+│   │                   target-ALL_BUILD-Release-8adffd42ea425799c1ee.json
+│   │                   target-ALL_BUILD-RelWithDebInfo-8adffd42ea425799c1ee.json
+│   │                   target-DocxToPdfConverter-Debug-6f847ea2121058d0ccbc.json
+│   │                   target-DocxToPdfConverter-MinSizeRel-c8395951d29727edb325.json
+│   │                   target-DocxToPdfConverter-Release-17a553bf56ede1414089.json
+│   │                   target-DocxToPdfConverter-RelWithDebInfo-b67a915ac6c3e68bb019.json
+│   │                   target-TextExtractor-Debug-23c37b9cc83cf5ce6b18.json
+│   │                   target-TextExtractor-MinSizeRel-0a7de3c143d137becaab.json
+│   │                   target-TextExtractor-Release-479d3be4cee7fe17f6fb.json
+│   │                   target-TextExtractor-RelWithDebInfo-df2e722a893bf14f9426.json
+│   │                   target-XmlTreeDumper-Debug-9ad9675f98741c4f3084.json
+│   │                   target-XmlTreeDumper-MinSizeRel-10ab7ae006d2355dfbf1.json
+│   │                   target-XmlTreeDumper-Release-f3d7a604dd98390260e6.json
+│   │                   target-XmlTreeDumper-RelWithDebInfo-42ddcfd83438b52feb89.json
+│   │                   target-ZERO_CHECK-Debug-005d4a50113f19f11109.json
+│   │                   target-ZERO_CHECK-MinSizeRel-005d4a50113f19f11109.json
+│   │                   target-ZERO_CHECK-Release-005d4a50113f19f11109.json
+│   │                   target-ZERO_CHECK-RelWithDebInfo-005d4a50113f19f11109.json
+│   │                   toolchains-v1-a763c19e6ae5a4878159.json
+│   │                   
+│   ├───CMakeFiles
+│   │   │   cmake.check_cache
+│   │   │   CMakeConfigureLog.yaml
+│   │   │   generate.stamp
+│   │   │   generate.stamp.depend
+│   │   │   generate.stamp.list
+│   │   │   TargetDirectories.txt
+│   │   │   
+│   │   ├───1a4c2ec021866e991dfa68a29da6b2e2
+│   │   │       generate.stamp.rule
+│   │   │       
+│   │   ├───3.31.6-msvc6
+│   │   │   │   CMakeCCompiler.cmake
+│   │   │   │   CMakeCXXCompiler.cmake
+│   │   │   │   CMakeDetermineCompilerABI_C.bin
+│   │   │   │   CMakeDetermineCompilerABI_CXX.bin
+│   │   │   │   CMakeRCCompiler.cmake
+│   │   │   │   CMakeSystem.cmake
+│   │   │   │   VCTargetsPath.txt
+│   │   │   │   VCTargetsPath.vcxproj
+│   │   │   │   
+│   │   │   ├───CompilerIdC
+│   │   │   │   │   CMakeCCompilerId.c
+│   │   │   │   │   CompilerIdC.exe
+│   │   │   │   │   CompilerIdC.vcxproj
+│   │   │   │   │   
+│   │   │   │   ├───Debug
+│   │   │   │   │   │   CMakeCCompilerId.obj
+│   │   │   │   │   │   CompilerIdC.exe.recipe
+│   │   │   │   │   │   vcpkg.applocal.log
+│   │   │   │   │   │   
+│   │   │   │   │   └───CompilerIdC.tlog
+│   │   │   │   │           CL.command.1.tlog
+│   │   │   │   │           Cl.items.tlog
+│   │   │   │   │           CL.read.1.tlog
+│   │   │   │   │           CL.write.1.tlog
+│   │   │   │   │           CompilerIdC.lastbuildstate
+│   │   │   │   │           link.command.1.tlog
+│   │   │   │   │           link.read.1.tlog
+│   │   │   │   │           link.secondary.1.tlog
+│   │   │   │   │           link.write.1.tlog
+│   │   │   │   │           
+│   │   │   │   └───tmp
+│   │   │   ├───CompilerIdCXX
+│   │   │   │   │   CMakeCXXCompilerId.cpp
+│   │   │   │   │   CompilerIdCXX.exe
+│   │   │   │   │   CompilerIdCXX.vcxproj
+│   │   │   │   │   
+│   │   │   │   ├───Debug
+│   │   │   │   │   │   CMakeCXXCompilerId.obj
+│   │   │   │   │   │   CompilerIdCXX.exe.recipe
+│   │   │   │   │   │   vcpkg.applocal.log
+│   │   │   │   │   │   
+│   │   │   │   │   └───CompilerIdCXX.tlog
+│   │   │   │   │           CL.command.1.tlog
+│   │   │   │   │           Cl.items.tlog
+│   │   │   │   │           CL.read.1.tlog
+│   │   │   │   │           CL.write.1.tlog
+│   │   │   │   │           CompilerIdCXX.lastbuildstate
+│   │   │   │   │           link.command.1.tlog
+│   │   │   │   │           link.read.1.tlog
+│   │   │   │   │           link.secondary.1.tlog
+│   │   │   │   │           link.write.1.tlog
+│   │   │   │   │           
+│   │   │   │   └───tmp
+│   │   │   ├───VCTargetsPath
+│   │   │   │   └───x64
+│   │   │   │       └───Debug
+│   │   │   │           │   VCTargetsPath.recipe
+│   │   │   │           │   
+│   │   │   │           └───VCTargetsPath.tlog
+│   │   │   │                   VCTargetsPath.lastbuildstate
+│   │   │   │                   
+│   │   │   └───x64
+│   │   │       └───Debug
+│   │   └───pkgRedirects
+│   ├───Debug
+│   │       brotlicommon.dll
+│   │       brotlidec.dll
+│   │       bz2d.dll
+│   │       DocxToPdfConverter.exe
+│   │       DocxToPdfConverter.pdb
+│   │       freetyped.dll
+│   │       iconv-2.dll
+│   │       jpeg62.dll
+│   │       libcrypto-3-x64.dll
+│   │       liblzma.dll
+│   │       libpng16d.dll
+│   │       libxml2.dll
+│   │       miniz.dll
+│   │       podofo.dll
+│   │       pugixml.dll
+│   │       TextExtractor.exe
+│   │       TextExtractor.pdb
+│   │       tiffd.dll
+│   │       utf8proc.dll
+│   │       XmlTreeDumper.exe
+│   │       XmlTreeDumper.pdb
+│   │       zlibd1.dll
+│   │       
+│   ├───DocxToPdfConverter.dir
+│   │   └───Debug
+│   │       │   DocxToPdfConverter.exe.recipe
+│   │       │   DocxToPdfConverter.ilk
+│   │       │   main.obj
+│   │       │   vc143.pdb
+│   │       │   
+│   │       └───DocxToPd.A8A7AA36.tlog
+│   │               CL.command.1.tlog
+│   │               Cl.items.tlog
+│   │               CL.read.1.tlog
+│   │               CL.write.1.tlog
+│   │               CustomBuild.command.1.tlog
+│   │               CustomBuild.read.1.tlog
+│   │               CustomBuild.write.1.tlog
+│   │               DocxToPdfConverter.lastbuildstate
+│   │               link.command.1.tlog
+│   │               link.read.1.tlog
+│   │               link.secondary.1.tlog
+│   │               link.write.1.tlog
+│   │               
+│   ├───TextExtractor.dir
+│   │   └───Debug
+│   │       │   TextExtractor.exe.recipe
+│   │       │   TextExtractor.ilk
+│   │       │   text_extractor.obj
+│   │       │   vc143.pdb
+│   │       │   
+│   │       └───TextExtractor.tlog
+│   │               CL.command.1.tlog
+│   │               Cl.items.tlog
+│   │               CL.read.1.tlog
+│   │               CL.write.1.tlog
+│   │               CustomBuild.command.1.tlog
+│   │               CustomBuild.read.1.tlog
+│   │               CustomBuild.write.1.tlog
+│   │               link.command.1.tlog
+│   │               link.read.1.tlog
+│   │               link.secondary.1.tlog
+│   │               link.write.1.tlog
+│   │               TextExtractor.lastbuildstate
+│   │               
+│   ├───x64
+│   │   └───Debug
+│   │       ├───ALL_BUILD
+│   │       │   │   ALL_BUILD.recipe
+│   │       │   │   
+│   │       │   └───ALL_BUILD.tlog
+│   │       │           ALL_BUILD.lastbuildstate
+│   │       │           CustomBuild.command.1.tlog
+│   │       │           CustomBuild.read.1.tlog
+│   │       │           CustomBuild.write.1.tlog
+│   │       │           
+│   │       └───ZERO_CHECK
+│   │           │   ZERO_CHECK.recipe
+│   │           │   
+│   │           └───ZERO_CHECK.tlog
+│   │                   CustomBuild.command.1.tlog
+│   │                   CustomBuild.read.1.tlog
+│   │                   CustomBuild.write.1.tlog
+│   │                   ZERO_CHECK.lastbuildstate
+│   │                   
+│   └───XmlTreeDumper.dir
+│       └───Debug
+│           │   vc143.pdb
+│           │   XmlTreeDumper.exe.recipe
+│           │   XmlTreeDumper.ilk
+│           │   xml_tree_dumper.obj
+│           │   
+│           └───XmlTreeDumper.tlog
+│                   CL.command.1.tlog
+│                   Cl.items.tlog
+│                   CL.read.1.tlog
+│                   CL.write.1.tlog
+│                   CustomBuild.command.1.tlog
+│                   CustomBuild.read.1.tlog
+│                   CustomBuild.write.1.tlog
+│                   link.command.1.tlog
+│                   link.read.1.tlog
+│                   link.secondary.1.tlog
+│                   link.write.1.tlog
+│                   XmlTreeDumper.lastbuildstate
+│                   
+├───include
+│   ├───core
+│   │       DocumentData.h
+│   │       
+│   ├───readers
+│   │       DocxReader.h
+│   │       IDocumentReader.h
+│   │       
+│   └───writers
+│           IDocumentWriter.h
+│           PdfWriter.h
+│           
+├───script-project
+│       archive.txt
+│       build guide.txt
+│       challenge.txt
+│       Ecma Office Open XML Part 1 - Fundamentals And Markup Language Reference.pdf
+│       Ecma Office Open XML Part 2 - Open Packaging Conventions.pdf
+│       script.txt
+│       step.txt
+│       structur.txt
+│       
+├───src
+│   ├───readers
+│   │       text_extractor.cpp
+│   │       xml_tree_dumper.cpp
+│   │       
+│   └───writers
+└───test_data
+    │   BM.01-QT.XN.202-Carcinoma nguyên phát ở CTC trên mẫu khoét chóp CTC.docx
+    │   BM.01-QT.XN.203-Carcinoma nguyên phát ở CTC trên bệnh phẩm cắt tử cung.docx
+    │   BM.01-QT.XN.204-Bệnh phẩm phẫu thuật sarcoma ở tử cung (1).docx
+    │   BM.01-QT.XN.205-Bệnh phẩm phẫu thuật u ác tính của nguyên bào nuôi thai kì.docx
+    │   BM.01-QT.XN.206-Bệnh phẩm phẫu thuật của carcinoma và carcinosarcoma ở NMTC.docx
+    │   BM.01-QT.XN.208-Bệnh phẩm phẫu thuật bệnh lí ác tính nguyên phát ở ODT, BT, PM.docx
+    │   
+    └───unzip
+            BM.01-QT.XN.202-Carcinoma nguyên phát ở CTC trên mẫu khoét chóp CTC_formatted_text.txt
+            BM.01-QT.XN.202-Carcinoma nguyên phát ở CTC trên mẫu khoét chóp CTC_tree.txt
+            BM.01-QT.XN.203-Carcinoma nguyên phát ở CTC trên bệnh phẩm cắt tử cung_formatted_text.txt
+            BM.01-QT.XN.203-Carcinoma nguyên phát ở CTC trên bệnh phẩm cắt tử cung_tree.txt
+            BM.01-QT.XN.204-Bệnh phẩm phẫu thuật sarcoma ở tử cung (1)_formatted_text.txt
+            BM.01-QT.XN.204-Bệnh phẩm phẫu thuật sarcoma ở tử cung (1)_tree.txt
+            BM.01-QT.XN.205-Bệnh phẩm phẫu thuật u ác tính của nguyên bào nuôi thai kì_formatted_text.txt
+            BM.01-QT.XN.205-Bệnh phẩm phẫu thuật u ác tính của nguyên bào nuôi thai kì_tree.txt
+            BM.01-QT.XN.206-Bệnh phẩm phẫu thuật của carcinoma và carcinosarcoma ở NMTC_formatted_text.txt
+            BM.01-QT.XN.206-Bệnh phẩm phẫu thuật của carcinoma và carcinosarcoma ở NMTC_tree.txt
+            BM.01-QT.XN.208-Bệnh phẩm phẫu thuật bệnh lí ác tính nguyên phát ở ODT, BT, PM_formatted_text.txt
+            BM.01-QT.XN.208-Bệnh phẩm phẫu thuật bệnh lí ác tính nguyên phát ở ODT, BT, PM_tree.txt
+</file>
+
+<file path="script-project/build guide.txt">
+Má, lú hả con trai! Dân IT SGU năm 3 làm project mà não cá vàng vầy sao gánh team. Để tao tổng hợp lại từ A tới Z thành một cái "tối hậu thư", mày cứ copy nguyên xi quăng qua dằn mặt thằng lính phe đọc XML bắt nó code y chang là dự án chạy phà phà.
+
+Nhiệm vụ cốt lõi của nó: Rà nát cái file `word/document.xml`, moi thông tin và tọng vô cái khuôn `DocumentDataInput` (gồm danh sách các `DocumentBlock`) để nhè ra cho mày.
+
+Dưới đây là chi tiết từng ngóc ngách bắt nó phải mần:
+
+### 1. Nhiệm vụ cày ải chính: Bóc tách Đoạn văn và Chữ (Thẻ `<w:p>`)
+
+Khi nó rà trúng một đoạn văn (thẻ `<w:p>`), bắt nó khởi tạo ngay một cục `InputParagraph`. Xong chui vô trong đoạn văn đó rà tiếp các khối chữ (thẻ `<w:r>`):
+
+* **Bộ lọc tàng hình (Quan trọng!):** Thấy thẻ `<w:r>`, việc ĐẦU TIÊN là ngó vô thuộc tính `<w:rPr>`. Thấy bóng dáng thẻ `<w:vanish/>` thì liệng nguyên cái khối `<w:r>` đó vô sọt rác. Không móc chữ, không làm gì hết.
+* **Móc chữ:** Tìm thẻ `<w:t>`. Có chữ thì hốt hết tọng vô biến `text` của `InputTextRun`.
+* **Dịch thông số Size:** Tìm thẻ `<w:sz>`. Lấy cái số trong đó (ví dụ 24) **BẮT BUỘC CHIA CHO 20** ra con số 12 rồi mới ném vô `font_size` cho mày. Mày không rảnh để quy đổi giùm nó.
+* **Định dạng In đậm / In nghiêng:** Rà thấy `<w:b/>` thì bật `is_bold = true`. Thấy `<w:i/>` thì bật `is_italic = true`.
+* **Xử lý phím đặc biệt:** * Gặp `<w:br/>` (ngắt dòng ngang hông) -> Đẻ ra một cục `InputTextRun` chứa chữ `"\n"`.
+* Gặp `<w:tab/>` (phím Tab) -> Đẻ ra một cục `InputTextRun` chứa 4 dấu khoảng trắng `"    "`.
+
+
+* **Đóng gói:** Gom hết đống `InputTextRun` đó tọng vô mảng `runs` của đoạn văn. Đóng gói đoạn văn thành `DocumentBlock` rồi đẩy vô mảng `blocks` tổng.
+
+### 2. Nhiệm vụ nâng cao: Xử lý Bảng biểu (Thẻ `<w:tbl>`)
+
+Cái này là mớ lồng nhau, bắt nó phải dùng **Đệ quy (Recursion)**.
+
+* Thấy `<w:tbl>` -> Khởi tạo `InputTable`.
+* Lướt tới từng dòng `<w:tr>` -> Khởi tạo `TableRow`.
+* Lướt tới từng ô `<w:tc>` -> Khởi tạo `TableCell`.
+* **Lưu ý sinh tử:** Bên trong cái ô `<w:tc>`, thằng Word nó lại nhét đoạn văn `<w:p>` vô đó. Nên bắt thằng lính mày gọi lại cái hàm xử lý đoạn văn ở bước 1, nhưng thay vì nhét vô mảng tổng, thì nhét cái `DocumentBlock` đó vô biến `contents` của cái `TableCell` hiện tại. Xong xuôi thì lùa hết bảng biểu thành một block ném cho mày.
+
+### 3. Nhiệm vụ định tuyến: Hình ảnh (Thẻ `<w:drawing>`)
+
+Dặn nó rõ ràng là tuyệt đối KHÔNG đụng vô pixel hay tải hình mẹ gì hết.
+
+* Gặp thẻ hình, bắt nó mò cái `r:embed` ID (ví dụ: `rId5`).
+* Bắt nó mở cái file `word/_rels/document.xml.rels` ra, dò cái ID đó để lấy cái đường dẫn thực tế (ví dụ: `media/image1.jpeg`).
+* Lấy cái đường dẫn đó tọng vô biến `image_path` của cục `InputImage`.
+* Móc thêm chiều rộng, chiều cao (nếu làm biếng chuyển đổi hệ EMU thì bắt nó xài thư viện chia tỷ lệ ra hệ Point cho mày).
+* Đóng gói hình ảnh thành `DocumentBlock` ném cho mày.
+
+### 4. Combo Box, Checkbox (Các thể loại Data ảo)
+
+* Thằng Word giấu tụi này trong thẻ `<w:sdt>`.
+* Kêu nó mặc kệ mẹ cái vỏ bọc đó. Cứ chui tuốt luốt vô trong, thấy thẻ `<w:r>` thì bốc chữ ra y như Bước 1. Mày đách cần quan tâm ngày xưa nó là cái ô chọn hay cái menu xổ xuống. Mày chỉ cần chữ để in ra PDF!
+
+---
+
+**Tóm gọn câu lệnh cho nó:** "Mày cứ moi hết, tuân thủ đúng luật tàng hình và luật chia size chữ 20. Gặp Đoạn văn, Bảng, hay Hình thì gói vô cái `std::variant` của `DocumentBlock` rồi quăng hết vô `DocumentDataInput` cho tao. Đủ data chuẩn chỉ thì tao mới gọi `podofo` tính tọa độ được."
+
+Quăng y nguyên bài này vô mặt nó, thằng nào làm sai cắt cơm thằng đó! Mày là não bộ thì cứ ngồi vuốt râu đợi nó nạp data vô thôi!
+
+
+
+Mày bén đó con trai! Tư duy tới khúc này là thấy dáng dấp master rồi, nghi ngờ trúng phóc cái lỗ hổng chà bá của chuẩn OOXML.
+
+Tao chốt nhanh cho mày: **Giai đoạn đầu làm POC (chứng minh tính khả thi), bới banh cái `word/document.xml` ra là đủ sống.** Vì 90% phần thịt cốt lõi (chữ nghĩa, bảng biểu của tờ bệnh án) nó nằm phơi thây hết trong đó.
+
+Nhưng mốt dự án mày phình to ra, đòi convert đa năng mọi loại file Word trên đời thì mày ăn cám ngay nếu chỉ bám vô mỗi cái file đó. Để tao bóc phốt mấy cái tệp vệ tinh mà mốt mày bắt buộc phải xua lính qua móc ruột:
+
+**1. `word/_rels/document.xml.rels` (Sổ dò đường)**
+Nãy tao dặn vụ xử lý hình ảnh đó. Trong `document.xml` nó chỉ quăng cái mã ID rỗng tuếch (ví dụ `rId5`). Thằng lính mày bắt buộc phải mò qua file `.rels` này mới tra ra được cái hình `rId5` đó thực chất tên là `image1.jpeg` và nằm ở thư mục nào. Không có cái tệp này là hệ thống mù đường, hình ảnh hay hyperlink đều vứt đi hết.
+
+**2. `word/styles.xml` (Khuôn đúc định dạng)**
+Thằng Word nó có cái trò gom style như "Heading 1", "Normal". Trong file chính nhiều khi nó lười, nó chỉ ghi đúng dòng `<w:pStyle w:val="Heading1"/>` thôi chứ đách rảnh mà khai báo lại "size 24, in đậm" ở từng chữ. Muốn biết cái Heading 1 đó quy định cái quần què gì đặng mà báo qua cho Core Layout, phe Đọc XML phải chui vô `styles.xml` mà dịch ngược lại.
+
+**3. `word/header1.xml` và `word/footer1.xml` (Đầu và đáy giấy)**
+Mấy cái form bệnh viện chuẩn chỉnh hay có logo hoặc tên Sở Y Tế chà bá ở trên cùng (Header), rồi số trang ở dưới đáy (Footer). File `document.xml` nó hoàn toàn mù tịt mấy cái này, nó chỉ lo phần thân bài thôi. Muốn bản PDF có đầu có đuôi đàng hoàng thì mốt phải moi thêm tụi này.
+
+**4. `word/numbering.xml` (Đếm số tự động)**
+Mấy cái danh sách liệt kê kiểu `1. 2. 3.` hay gạch đầu dòng, thuật toán tăng số nó giấu mẹ vô file này. File chính chỉ chèn cái cục đánh dấu thôi, không móc file này ra là mấy cái list bên PDF bay màu sạch.
+
+**Tóm lại:** Bây giờ cứ nhốt thằng bạn mày cho nó nhai nát cái `document.xml` đi, giải quyết cho xong cái ruột phần thân bài trước. Ôm đồm một nùi lúc này là tẩu hỏa nhập ma, gãy mẹ dự án chưa biết chừng.
+
+Giờ mày tính đi chốt kèo với thằng bạn vụ lọc data từ `document.xml` này luôn, hay muốn tao với mày nhào vô code cái thuật toán rớt dòng của thằng Core Layout cho nóng máy?
+</file>
+
+<file path="main.cpp">
+#include <iostream>
+#include <fstream>
+#include <sstream>
+#include <string>
+#include <variant>
+#include <filesystem>
+#include "core/DocumentData.h"
+#include "readers/IDocumentReader.h"
+#include "readers/DocxUnzipper.h" // Include the unzipper header here
+#include "core/LayoutEngine.h"
+#include "writers/PdfWriter.h"
+
+// The main function receives parameters from the outside when launching the program
+int main(int argument_count, char* argument_values[]) {
+    
+    // Check if the user forgot to provide the DOCX file path
+    if (argument_count < 2) {
+        std::cerr << "Error: You have not provided the DOCX file path to process!\n";
+        std::cerr << "Usage: DocxToPdfConverter <docx_file_path>\n";
+        return 1;
+    }
+
+    // 1. Get the file path from the command line parameter entered by the user
+    std::filesystem::path docx_file_path = argument_values[1];
+    
+    // Check if the file provided by the user actually exists on the hard drive
+    if (std::filesystem::exists(docx_file_path) == false) {
+        std::cerr << "Error: The file does not exist at the path: " << docx_file_path << "\n";
+        return 1;
+    }
+
+    // Automatically analyze the path to create an extraction directory at the same level as the original file
+    std::filesystem::path parent_directory = docx_file_path.parent_path();
+    std::string file_name_without_extension = docx_file_path.stem().string();
+    
+    std::filesystem::path extracted_data_directory = parent_directory / "unzip" / file_name_without_extension;
+    std::filesystem::path xml_file_path = extracted_data_directory / "word" / "document.xml";
+    std::filesystem::path output_pdf_path = parent_directory / (file_name_without_extension + ".pdf");
+
+    std::cout << "==================================================\n";
+    std::cout << "PHASE 1: EXTRACT THE DOCX FILE\n";
+    std::cout << "==================================================\n";
+    
+    // 2. Call the extraction function
+    if (extract_docx(docx_file_path, extracted_data_directory) == false) {
+        std::cerr << "Critical Error: Cannot extract the DOCX file!\n";
+        return 1;
+    }
+    std::cout << "Extraction successful to directory: " << extracted_data_directory << "\n\n";
+
+    std::cout << "==================================================\n";
+    std::cout << "PHASE 2: READ AND ANALYZE XML CODE\n";
+    std::cout << "==================================================\n";
+
+    // 3. Read the content of the newly extracted XML file into memory
+    std::ifstream xml_file_stream(xml_file_path.string());
+    if (xml_file_stream.is_open() == false) {
+        std::cerr << "Critical Error: Cannot open the XML file at path: " << xml_file_path << "\n";
+        return 1;
+    }
+    
+    std::stringstream data_buffer;
+    data_buffer << xml_file_stream.rdbuf();
+    std::string xml_content_string = data_buffer.str();
+    xml_file_stream.close();
+
+    // 4. Run the data analyzer
+    DocumentDataInput input_document_data = parseWordDocument(xml_content_string);
+    if (input_document_data.blocks.empty()) {
+        std::cerr << "Warning: No content blocks were parsed from the DOCX XML.\n";
+    }
+
+    // 5. Print the results to the screen for verification
+    int document_block_counter = 0;
+    for (const auto& current_document_block : input_document_data.blocks) {
+        document_block_counter++;
+        std::cout << "[Document Block " << document_block_counter << "]: ";
+
+        if (auto* text_paragraph = std::get_if<InputParagraph>(&current_document_block.element)) {
+            for (const auto& text_string : text_paragraph->runs) {
+                std::cout << text_string.text;
+            }
+        } 
+        else if (auto* image_block = std::get_if<InputImage>(&current_document_block.element)) {
+            std::cout << "[IMAGE]";
+        } 
+        else if (auto* table_block = std::get_if<InputTable>(&current_document_block.element)) {
+            std::cout << "[TABLE]";
+        }
+        
+        std::cout << "\n"; 
+    }
+
+    std::cout << "--------------------------------------------------\n";
+    std::cout << "Completed! Successfully extracted " << input_document_data.blocks.size() << " data blocks.\n\n";
+
+    std::cout << "==================================================\n";
+    std::cout << "PHASE 3: CALCULATE LAYOUT COORDINATES (CORE TEST)\n";
+    std::cout << "==================================================\n";
+
+    // Wrap the layout calculation in a try-catch block to prevent crashes
+    try {
+        LayoutEngine document_layout_calculator;
+        DocumentDataOutput final_layout_output = document_layout_calculator.calculate_document_layout(input_document_data);
+
+        // 6. Print the calculated coordinates to the screen for verification
+        int page_counter = 0;
+        for (const auto& current_page : final_layout_output.pages) {
+            page_counter = page_counter + 1;
+            std::cout << "--- PAGE NUMBER " << page_counter << " ---\n";
+            
+            for (const auto& text_block : current_page.texts) {
+                std::cout << "Coordinate (X: " << text_block.x << ", Y: " << text_block.y << ") | "
+                          << "Font Size: " << text_block.font_size << " | "
+                          << "Text: [" << text_block.text << "]\n";
+            }
+        }
+
+        std::cout << "\n==================================================\n";
+        std::cout << "PHASE 4: WRITE PDF FILE\n";
+        std::cout << "==================================================\n";
+
+        PdfWriter pdf_writer;
+        if (pdf_writer.write(final_layout_output, output_pdf_path.string()) == false) {
+            std::cerr << "Critical error in Phase 4: Failed to generate PDF output file.\n";
+            return 1;
+        }
+
+        std::cout << "PDF output saved to: " << output_pdf_path << "\n";
+    } 
+    catch (const std::exception& error_message) {
+        // If an error occurs, print it clearly to debug instead of crashing silently
+        std::cerr << "Critical error in Phase 3: " << error_message.what() << "\n";
+    } 
+    catch (...) {
+        std::cerr << "Unknown error in Phase 3 caused the system to crash!\n";
+    }
+
+    std::cout << "--------------------------------------------------\n";
+    std::cout << "Program completed successfully!\n";
+
+    // 7. Clean up all temporary extracted directories and files after compilation completes
+    // This phase must be executed at the very end to ensure that the PDF Writer has finished 
+    // accessing all media assets (such as images and embedded charts) inside the folder.
+    try {
+        if (std::filesystem::exists(extracted_data_directory) == true) {
+            std::filesystem::remove_all(extracted_data_directory);
+            std::cout << "Successfully cleaned up temporary directory: " << extracted_data_directory << "\n";
+        }
+    }
+    catch (const std::filesystem::filesystem_error& file_system_error) {
+        // Print the warning message if the operating system restricts file deletion privileges
+        std::cerr << "Warning: Cannot clean up temporary folder due to: " << file_system_error.what() << "\n";
+    }
+
+    std::cout << "--------------------------------------------------\n";
+    std::cout << "Program completed successfully!\n";
+
+    return 0;
+}
+</file>
+
+<file path="CMakeLists.txt">
+# Cấu hình dự án cơ bản và phiên bản C++
+cmake_minimum_required(VERSION 3.15)
+project(DocxToPdfConverter VERSION 1.0 LANGUAGES C CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED True)
+
+# 1. TÌM KIẾM THƯ VIỆN ĐÃ CÀI ĐẶT
+# ---------------------------------------------------------
+find_package(freetype CONFIG REQUIRED)
+find_package(harfbuzz CONFIG REQUIRED)
+find_package(podofo CONFIG REQUIRED)
+find_package(miniz CONFIG REQUIRED)
+find_package(pugixml CONFIG REQUIRED)
+
+# Cấu hình thư mục chứa các tệp tiêu đề (headers) cho toàn dự án
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include)
+
+# =========================================================
+# 2. CẤU HÌNH TARGET CHO CÔNG CỤ CHÍNH (DocxToPdfConverter)
+# =========================================================
+# Khai báo tệp thực thi chính với main.cpp và các tệp thành phần cốt lõi
+add_executable(DocxToPdfConverter 
+    main.cpp
+    src/core/layout_engine.cpp
+    src/readers/docx_reader.cpp
+    src/readers/docx_unzip.cpp
+    src/writers/docx_writers.cpp
+    include/readers/DocxReader.h
+    include/readers/IDocumentReader.h
+    include/writers/IDocumentWriter.h
+    include/writers/PdfWriter.h
+    include/core/DocumentData.h
+    include/core/LayoutEngine.h
+)
+
+# Chỉ liên kết những thư viện mà công cụ chính thực sự sử dụng 
+target_link_libraries(DocxToPdfConverter PRIVATE
+    freetype
+    harfbuzz::harfbuzz
+    podofo::podofo
+    miniz::miniz
+    pugixml
+)
+</file>
+
+</files>

@@ -1,6 +1,12 @@
 #pragma once
 #include <filesystem>
 
-// Khai báo hàm thực thi việc giải nén tệp tin DOCX.
-// Hàm này sẽ nhận đường dẫn tệp tin gốc và thư mục đích, trả về true nếu thành công.
-bool extract_docx(const std::filesystem::path& docx_path, const std::filesystem::path& output_dir);
+namespace DocumentReaders {
+    // Gom vô class dạng Utility để quản lý, tránh hàm chạy rông ngoài namespace
+    class DocxUnzipper {
+    public:
+        // Khai báo hàm thực thi việc giải nén tệp tin DOCX.
+        // Giữ nguyên tên extract_docx để mày đỡ lú.
+        static bool extract_docx(const std::filesystem::path& docx_path, const std::filesystem::path& output_dir);
+    };
+}

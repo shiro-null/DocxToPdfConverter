@@ -1,3 +1,4 @@
+#include "../../include/readers/DocxUnzipper.h" // Thêm dòng này!
 #include <iostream>
 #include <filesystem>
 #include <fstream>
@@ -6,8 +7,8 @@
 #include <miniz.h>
 
 namespace fs = std::filesystem;
-
-bool extract_docx(const fs::path& docx_path, const fs::path& output_dir) {
+namespace DocumentReaders {
+    bool DocxUnzipper::extract_docx(const fs::path& docx_path, const fs::path& output_dir) {
     // 1. Read the .docx file into memory to avoid Windows UTF-8/ANSI path issues with miniz
     std::ifstream file(docx_path, std::ios::binary | std::ios::ate);
     if (!file.is_open()) {
@@ -64,4 +65,4 @@ bool extract_docx(const fs::path& docx_path, const fs::path& output_dir) {
     mz_zip_reader_end(&zip_archive);
     return true;
 }
-
+}

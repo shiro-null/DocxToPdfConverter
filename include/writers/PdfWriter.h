@@ -3,19 +3,27 @@
 #include <podofo/podofo.h>
 #include <podofo/main/PdfMemDocument.h>
 
-class PdfWriter : public IDocumentWriter {
-private:
-    PoDoFo::PdfFont* getOrCreateFont(PoDoFo::PdfMemDocument& document, 
-                                     const std::string& fontFamily, 
-                                     bool isBold, 
-                                     bool isItalic);
-    bool isValidCoordinate(float value) const;
-    float normalizedFontSize(float value) const;
-    float normalizedThickness(float value) const;
+namespace DocumentWriters {
 
-public:
-    PdfWriter() = default;
-    ~PdfWriter() override = default;
+    // Lớp chịu trách nhiệm kết xuất dữ liệu cấu trúc thành tệp tin định dạng PDF.
+    class PdfWriter : public IDocumentWriter {
+    private:
+        // Các phương thức hỗ trợ nội bộ để khởi tạo phông chữ và chuẩn hóa dữ liệu
+        PoDoFo::PdfFont* getOrCreateFont(PoDoFo::PdfMemDocument& pdf_document, 
+                                         const std::string& font_family_name, 
+                                         bool is_bold_format, 
+                                         bool is_italic_format);
+                                         
+        bool isValidCoordinate(float coordinate_value) const;
+        float normalizedFontSize(float font_size_value) const;
+        float normalizedThickness(float line_thickness_value) const;
 
-    bool write(const DocumentDataOutput& data, const std::string& output_path) override;
-};
+    public:
+        PdfWriter() = default;
+        ~PdfWriter() override = default;
+
+        // Triển khai phương thức xuất tài liệu từ lớp giao diện cơ sở.
+        bool write(const CoreLogic::DocumentDataOutput& document_data_output, const std::string& output_file_path) override;
+    };
+
+} // Kết thúc không gian tên DocumentWriters

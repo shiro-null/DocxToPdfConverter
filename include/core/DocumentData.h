@@ -3,112 +3,147 @@
 #include <vector>
 #include <variant>
 
-// ========================================================
-// PHẦN 1: ĐỒ CHƠI ĐẦU VÀO (INPUT)
-// Dành cho phe Đọc (Reader) moi từ XML nhét vào
-// ========================================================
+namespace CoreLogic {
 
-// 1. Đối tượng chứa văn bản thô
-struct InputTextRun {
-    std::string text;
-    std::string font_family = "Arial"; // Chừa sẵn để mốt bắt đổi font
-    float font_size = 12.0f;
-    bool is_bold = false;
-    bool is_italic = false;
-    bool is_underline = false;
-};
+    // ========================================================
+    // PHẦN 1: DỮ LIỆU ĐẦU VÀO (TỪ TRÌNH ĐỌC MÃ XML)
+    // ========================================================
 
-// 2. Định dạng của một đoạn văn (Canh lề, cách dòng)
-struct ParagraphFormat {
-    enum class Alignment { Left, Center, Right, Justify };
-    Alignment align = Alignment::Left;
-    float line_spacing = 1.0f; 
-};
+    struct InputTextRun {
+        std::string text_content;
+        std::string font_family = "Arial"; 
+        float font_size = 12.0f;
+        bool is_bold = false;
+        bool is_italic = false;
+        bool is_underline = false;
+    };
 
-// 3. Đối tượng đoạn văn
-struct InputParagraph {
-    ParagraphFormat format;
-    std::vector<InputTextRun> runs;
-};
+    struct ParagraphFormat {
+        enum class AlignmentType { Left, Center, Right, Justify };
+        AlignmentType alignment_type = AlignmentType::Left;
+        float line_spacing_multiplier = 1.0f; 
+        
+        // Khoảng cách đoạn văn (Space Before / Space After)
+        float space_before_in_points = 0.0f;
+        float space_after_in_points = 0.0f;
+        
+        // Chống dòng mồ côi
+        bool widow_orphan_control = true; 
+        
+        // Thụt đầu dòng (Indentation)
+        float indent_left_in_points = 0.0f;       // Thụt vô nguyên đoạn
+        float indent_first_line_in_points = 0.0f; // Thụt vô dòng đầu tiên
 
-// 4. Đối tượng hình ảnh 
-struct InputImage {
-    std::string image_path; 
-    float width_pt;         
-    float height_pt;
-};
+        // ============================================
+        // MỚI THÊM VÀO: BỔ SUNG CHO DANH SÁCH (BULLETS & NUMBERING)
+        // ============================================
+        bool is_list_item = false;
+        std::string list_prefix_text = "";        // Ký tự nhãn (Ví dụ: "1. ", "• ")
+        float hanging_indent_in_points = 0.0f;    // Thụt lề treo cho nhãn
+    };
 
-// 5. Cấu trúc Bảng biểu (Lồng nhau)
-struct DocumentBlock; // Forward declaration
+    struct InputParagraph {
+        ParagraphFormat paragraph_format;
+        std::vector<InputTextRun> text_runs;
+    };
 
-struct TableCell {
-    std::vector<DocumentBlock> contents; 
-    float width_pt; 
-};
+    // ============================================
+    // CẬP NHẬT: BỔ SUNG CĂN LỀ VÀ KHOẢNG HỞ CHO HÌNH ẢNH
+    // ============================================
+    struct InputImage {
+        std::string image_file_path; 
+        float width_in_points = 0.0f;         
+        float height_in_points = 0.0f;
+        
+        ParagraphFormat::AlignmentType image_alignment = ParagraphFormat::AlignmentType::Center;
+        float space_before_in_points = 0.0f;
+        float space_after_in_points = 0.0f;
+    };
 
-struct TableRow {
-    std::vector<TableCell> cells;
-};
+    struct DocumentBlock; 
 
-struct InputTable {
-    std::vector<TableRow> rows;
-    bool has_border = true;
-};
+    // ============================================
+    // CẬP NHẬT: BỔ SUNG GỘP Ô VÀ LỀ ĐỆM CHO Ô BẢNG
+    // ============================================
+    struct TableCell {
+        std::vector<DocumentBlock> cell_contents; 
+        float width_in_points = 0.0f; 
+        
+        // Thuộc tính gộp ô (Merge cells)
+        int column_span = 1; 
+        int row_span = 1;
 
-// 6. Một Block đầu vào có thể là 1 trong 3 loại
-struct DocumentBlock {
-    std::variant<InputParagraph, InputImage, InputTable> element;
-};
+        // Khoảng đệm nội bộ ô (Cell Padding)
+        float padding_left_in_points = 4.0f;
+        float padding_right_in_points = 4.0f;
+        float padding_top_in_points = 4.0f;
+        float padding_bottom_in_points = 4.0f;
+    };
 
-// Chốt sổ dữ liệu đầu vào
-struct DocumentDataInput {
-    std::vector<DocumentBlock> blocks;
-};
+    struct TableRow {
+        std::vector<TableCell> table_cells;
+    };
 
+    // ============================================
+    // CẬP NHẬT: BỔ SUNG CĂN LỀ VÀ KHUNG CHO BẢNG
+    // ============================================
+    struct InputTable {
+        std::vector<TableRow> table_rows;
+        bool has_border_lines = true;
+        float border_line_thickness = 1.0f;
+        
+        ParagraphFormat::AlignmentType table_alignment = ParagraphFormat::AlignmentType::Center;
+        float space_before_in_points = 0.0f;
+        float space_after_in_points = 0.0f;
+    };
 
-// ========================================================
-// PHẦN 2: ĐỒ CHƠI ĐẦU RA (OUTPUT)
-// Dành cho Core Layout tính toán xong, nhè ra cho PDF vẽ
-// ========================================================
+    struct DocumentBlock {
+        std::variant<InputParagraph, InputImage, InputTable> block_element;
+    };
 
-// 1. Cục chữ đã được tính tọa độ nằm chính xác trên giấy
-struct OutputTextBlock {
-    std::string text;
-    std::string font_family;
-    float font_size;
-    bool is_bold;
-    bool is_italic;
-    bool is_underline;
-    float x;
-    float y;
-};
+    struct DocumentDataInput {
+        std::vector<DocumentBlock> document_blocks;
+    };
 
-// 2. Hình ảnh đã được chốt tọa độ X, Y
-struct OutputImage {
-    std::string image_path;
-    float x;
-    float y;
-    float width_pt;
-    float height_pt;
-};
+    // ========================================================
+    // PHẦN 2: DỮ LIỆU ĐẦU RA (SAU KHI ĐÃ TÍNH TOÁN TỌA ĐỘ)
+    // ========================================================
 
-// 3. Đường thẳng (Dùng để thằng PDF kẻ khung viền cho Bảng biểu hoặc gạch chân)
-struct OutputLine {
-    float start_x;
-    float start_y;
-    float end_x;
-    float end_y;
-    float thickness = 1.0f; // Độ dày nét mực
-};
+    struct OutputTextBlock {
+        std::string text_content;
+        std::string font_family;
+        float font_size;
+        bool is_bold;
+        bool is_italic;
+        bool is_underline;
+        float coordinate_x;
+        float coordinate_y;
+    };
 
-// 4. Nguyên một trang giấy A4 chứa rổ đồ nghề đã sẵn sàng vẽ
-struct OutputPage {
-    std::vector<OutputTextBlock> texts;
-    std::vector<OutputImage> images;
-    std::vector<OutputLine> lines; 
-};
+    struct OutputImage {
+        std::string image_file_path;
+        float coordinate_x;
+        float coordinate_y;
+        float width_in_points;
+        float height_in_points;
+    };
 
-// Chốt sổ dữ liệu đầu ra để mớm cho thằng Writer
-struct DocumentDataOutput {
-    std::vector<OutputPage> pages;
-};
+    struct OutputLine {
+        float start_coordinate_x;
+        float start_coordinate_y;
+        float end_coordinate_x;
+        float end_coordinate_y;
+        float line_thickness = 1.0f; 
+    };
+
+    struct OutputPage {
+        std::vector<OutputTextBlock> text_blocks;
+        std::vector<OutputImage> image_blocks;
+        std::vector<OutputLine> line_blocks; 
+    };
+
+    struct DocumentDataOutput {
+        std::vector<OutputPage> output_pages;
+    };
+
+} // Kết thúc không gian tên CoreLogic
