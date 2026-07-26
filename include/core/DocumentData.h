@@ -22,7 +22,18 @@ struct InputTextRun {
 struct ParagraphFormat {
     enum class Alignment { Left, Center, Right, Justify };
     Alignment align = Alignment::Left;
-    float line_spacing = 1.0f; 
+    float line_spacing = 1.0f; // Hệ số giãn dòng (1.0 = đơn, 1.5, 2.0...)
+
+    // Khoảng cách trước/sau đoạn văn (points)
+    float space_before_pt = 0.0f;
+    float space_after_pt = 0.0f;
+
+    // Thụt đầu dòng (points)
+    float indent_left_pt = 0.0f;
+    float indent_first_line_pt = 0.0f;
+
+    // Chống dòng mồ côi (Word mặc định bật)
+    bool widow_orphan_control = true;
 };
 
 // 3. Đối tượng đoạn văn

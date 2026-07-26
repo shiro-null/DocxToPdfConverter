@@ -5,27 +5,29 @@
 #include "../../include/core/DocumentData.h"
 
 // ============================================================================
-// PHẦN 1: XỬ LÝ CHỮ (GIỮ NGUYÊN BẢN CHẤT "VỨT RÁC" CỦA ÔNG)
+// PHẦN 1: XỬ LÝ CHỮ (RUN) - KHỚP 100% VỚI STRUCT InputTextRun
 // ============================================================================
 
 void processRunNode(pugi::xml_node r_node, std::vector<InputTextRun>& runs) {
     pugi::xml_node rPr = r_node.child("w:rPr");
     if (rPr && rPr.child("w:vanish")) {
-        return; // Liệng nguyên cái khối <w:r> vô sọt rác. Bye bye!
+        return; // Ẩn thì vứt
     }
 
     float font_size = 12.0f;
     bool is_bold = false;
     bool is_italic = false;
+    bool is_underline = false; // Có trong struct thì tôi lụm luôn
 
     if (rPr) {
         pugi::xml_node sz_node = rPr.child("w:sz");
         if (sz_node) {
             int sz_val = sz_node.attribute("w:val").as_int();
-            font_size = sz_val / 20.0f; // Chia 20. Đéo rảnh để quy đổi giùm.
+            font_size = sz_val / 20.0f; 
         }
         if (rPr.child("w:b")) is_bold = true;
         if (rPr.child("w:i")) is_italic = true;
+        if (rPr.child("w:u")) is_underline = true; // Lụm underline nếu có thẻ <w:u>
     }
 
     for (pugi::xml_node child = r_node.first_child(); child; child = child.next_sibling()) {
@@ -34,11 +36,12 @@ void processRunNode(pugi::xml_node r_node, std::vector<InputTextRun>& runs) {
         run.font_size = font_size;
         run.is_bold = is_bold;
         run.is_italic = is_italic;
+        run.is_underline = is_underline;
 
         if (node_name == "w:t") {
             std::string raw_text = child.text().as_string();
             if (raw_text == "Choisissez un élément." || raw_text.empty()) {
-                continue; // Bỏ qua placeholder chó chết của Word
+                continue; 
             }
             run.text = raw_text;
             runs.push_back(run);
@@ -59,7 +62,7 @@ void extractRunsRecursive(pugi::xml_node node, std::vector<InputTextRun>& runs) 
 
     if (std::string(node.name()) == "w:r") {
         processRunNode(node, runs);
-        return; // Xử lý xong thì thoát, đéo cần rà con của nó nữa
+        return; 
     }
 
     for (pugi::xml_node child = node.first_child(); child; child = child.next_sibling()) {
@@ -68,10 +71,80 @@ void extractRunsRecursive(pugi::xml_node node, std::vector<InputTextRun>& runs) 
 }
 
 // ============================================================================
-// PHẦN 2: XỬ LÝ BẢNG (TABLE) - ĐỆ QUY KHÔNG CHỪA MỘT AI
+// PHẦN 1.5: LỤM ĐỊNH DẠNG ĐOẠN VĂN (CHỈ LỤM NHỮNG GÌ STRUCT CÓ)
+// ============================================================================
+void extractParagraphProperties(pugi::xml_node p_node, InputParagraph& para) {
+    // Set mặc định theo struct
+    para.format.align = ParagraphFormat::Alignment::Left;
+    para.format.line_spacing = 1.0f;
+
+    pugi::xml_node pPr = p_node.child("w:pPr");
+    if (!pPr) return;
+
+    // 1. Canh lề (Alignment) - <w:jc w:val="..." />
+    pugi::xml_node jc = pPr.child("w:jc");
+    if (jc) {
+        std::string val = jc.attribute("w:val").as_string();
+        if (val == "center") {
+            para.format.align = ParagraphFormat::Alignment::Center;
+        } else if (val == "right") {
+            para.format.align = ParagraphFormat::Alignment::Right;
+        } else if (val == "both") {
+            para.format.align = ParagraphFormat::Alignment::Justify;
+        } else {
+            para.format.align = ParagraphFormat::Alignment::Left;
+        }
+    }
+
+    // 2. Khoảng cách dòng & đoạn (Spacing) - <w:spacing w:before/w:after/w:line="..." />
+    pugi::xml_node spacing = pPr.child("w:spacing");
+    if (spacing) {
+        // w:before / w:after: đơn vị twips, chia 20 ra points
+        if (spacing.attribute("w:before")) {
+            para.format.space_before_pt = spacing.attribute("w:before").as_int() / 20.0f;
+        }
+        if (spacing.attribute("w:after")) {
+            para.format.space_after_pt = spacing.attribute("w:after").as_int() / 20.0f;
+        }
+
+        // w:line: mặc định (không set w:lineRule, hoặc lineRule="auto") tính theo
+        // 1/240 của một dòng đơn (240 = 1.0x). Nếu lineRule="exact"/"atLeast" thì
+        // w:line là twips tuyệt đối (1/20 point/dòng); ở đây quy ước hệ số dựa trên
+        // dòng đơn chuẩn 240 twips, đúng công thức được yêu cầu.
+        int line_val = spacing.attribute("w:line").as_int();
+        if (line_val > 0) {
+            para.format.line_spacing = line_val / 240.0f;
+        }
+    }
+
+    // 3. Thụt đầu dòng (Indentation) - <w:ind w:left="..." w:firstLine="..." />
+    pugi::xml_node ind = pPr.child("w:ind");
+    if (ind) {
+        if (ind.attribute("w:left")) {
+            para.format.indent_left_pt = ind.attribute("w:left").as_int() / 20.0f;
+        }
+        if (ind.attribute("w:firstLine")) {
+            para.format.indent_first_line_pt = ind.attribute("w:firstLine").as_int() / 20.0f;
+        }
+    }
+
+    // 4. Chống dòng mồ côi (Widow/Orphan control) - <w:widowControl w:val="0"/>
+    // Word mặc định luôn bật (true). Chỉ tắt khi thấy val="0" hoặc "false".
+    pugi::xml_node widowControl = pPr.child("w:widowControl");
+    if (widowControl) {
+        std::string val = widowControl.attribute("w:val").as_string();
+        if (val == "0" || val == "false") {
+            para.format.widow_orphan_control = false;
+        } else {
+            para.format.widow_orphan_control = true;
+        }
+    }
+}
+
+// ============================================================================
+// PHẦN 2: XỬ LÝ BẢNG (TABLE) - GIỮ NGUYÊN LOGIC ĐÃ CHỨNG MINH
 // ============================================================================
 
-// Hàm phụ trợ: Lấy độ rộng ô, chia 20.0f cho ra point. Không hỏi nhiều.
 float getCellWidth(pugi::xml_node tc_node) {
     pugi::xml_node tcPr = tc_node.child("w:tcPr");
     if (tcPr) {
@@ -79,59 +152,51 @@ float getCellWidth(pugi::xml_node tc_node) {
         if (tcW) {
             int w_val = tcW.attribute("w:w").as_int();
             if (w_val > 0) {
-                return w_val / 20.0f; // Chia 20 để ra point. Chuẩn mẹ nó rồi.
+                return w_val / 20.0f; 
             }
         }
     }
-    return 0.0f; // 0.0f nghĩa là để Word/PDF tự co giãn (auto)
+    return 0.0f; 
 }
 
-// Forward declaration needed because parseCellContent calls parseTable before its definition.
 InputTable parseTable(pugi::xml_node tbl_node);
 
-// Hàm đệ quy xử lý nội dung bên trong ô (có thể là <w:p> hoặc <w:tbl> lồng nhau)
 void parseCellContent(pugi::xml_node tc_node, std::vector<DocumentBlock>& cell_contents) {
     for (pugi::xml_node child = tc_node.first_child(); child; child = child.next_sibling()) {
         std::string name = child.name();
         
         if (name == "w:p") {
             InputParagraph para;
-            extractRunsRecursive(child, para.runs);
+            extractParagraphProperties(child, para); // Lụm format trước
+            extractRunsRecursive(child, para.runs);   // Lụm chữ sau
             
-            if (para.runs.empty()) continue; // Rác thì bỏ, không nhét vào làm gì
+            if (para.runs.empty()) continue; 
 
             DocumentBlock block;
             block.element = para;
             cell_contents.push_back(block);
         } 
         else if (name == "w:tbl") {
-            // Nếu là bảng lồng (nested table), gọi đệ quy parseTable. 
-            // Nó sẽ tự lo việc bóc tách tiếp, không sợ chồng chất.
             InputTable nested_table = parseTable(child);
             
             DocumentBlock block;
             block.element = nested_table; 
             cell_contents.push_back(block);
         }
-        // Các thẻ rác khác như <w:tblPr>, <w:tcPr> ở cấp độ sai thì mặc kệ.
     }
 }
 
-// Hàm chính xử lý 1 cái bảng <w:tbl>
 InputTable parseTable(pugi::xml_node tbl_node) {
     InputTable table;
     
-    // Duyệt từng hàng <w:tr>
     for (pugi::xml_node tr_node = tbl_node.child("w:tr"); tr_node; tr_node = tr_node.next_sibling("w:tr")) {
         TableRow row;
         
-        // Duyệt từng ô <w:tc> trong hàng
         for (pugi::xml_node tc_node = tr_node.child("w:tc"); tc_node; tc_node = tc_node.next_sibling("w:tc")) {
             TableCell cell;
             cell.width_pt = getCellWidth(tc_node);
             
-            // Xử lý nội dung bên trong ô (đệ quy, vì trong ô có thể có bảng khác)
-            parseCellContent(tc_node, cell.contents); // <-- Khớp 100% với DocumentData.h của ông
+            parseCellContent(tc_node, cell.contents); 
             
             row.cells.push_back(cell);
         }
@@ -151,7 +216,7 @@ DocumentDataInput parseWordDocument(const std::string& xml_content) {
     pugi::xml_parse_result result = doc.load_string(xml_content.c_str());
     
     if (!result) {
-        std::cerr << "Đm, parse XML fail rồi ông ơi: " << result.description() << "\n";
+        std::cerr << "Parse XML fail: " << result.description() << "\n";
         return output;
     }
 
@@ -161,29 +226,27 @@ DocumentDataInput parseWordDocument(const std::string& xml_content) {
         return output;
     }
 
-    // Rà TẤT CẢ mọi thứ trong body, không chỉ mỗi <w:p>
     for (pugi::xml_node child = body.first_child(); child; child = child.next_sibling()) {
         std::string name = child.name();
         
         if (name == "w:p") {
             InputParagraph para;
+            extractParagraphProperties(child, para); 
             extractRunsRecursive(child, para.runs);
             
-            if (para.runs.empty()) continue; // Rác thì bỏ
+            if (para.runs.empty()) continue; 
 
             DocumentBlock block;
             block.element = para;
             output.blocks.push_back(block);
         } 
         else if (name == "w:tbl") {
-            // Gặp bảng là chiến luôn
             InputTable table = parseTable(child);
             
             DocumentBlock block;
-            block.element = table; // Variant tự động map vào InputTable
+            block.element = table; 
             output.blocks.push_back(block);
         }
-        // Bỏ qua các thẻ rác khác ở cấp body như <w:sectPr>, <w:sdt> wrapper...
     }
 
     return output;
