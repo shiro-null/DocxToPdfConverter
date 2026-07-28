@@ -1,6 +1,6 @@
 #pragma once
 #include <string>
-#include "../core/DocumentData.h" // Nhớ trỏ đúng đường dẫn lùi về Core
+#include "core/d2p/DocumentData.h" // Nhớ trỏ đúng đường dẫn lùi về Core
 
 namespace DocumentReaders {
     // Giao diện chuẩn cho tất cả các bộ đọc tài liệu (Parser)

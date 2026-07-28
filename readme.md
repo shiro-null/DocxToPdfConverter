@@ -36,3 +36,7 @@ Output PDF will be created in the same directory as the input DOCX.
 ## Current limitations
 - Focused on text-first parsing and rendering
 - Table/image layout is not fully implemented yet
+
+## Explanation of abbreviations
+p2d = pdf_to_docx
+d2p = docx_to_pdf

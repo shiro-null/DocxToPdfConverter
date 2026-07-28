@@ -1,5 +1,5 @@
-#include "../../include/writers/PdfWriter.h"
-#include "../../include/writers/IDocumentWriter.h"
+#include "writers/d2p/PdfWriter.h"
+#include "writers/d2p/IDocumentWriter.h"
 #include <iostream>
 #include <filesystem>
 #include <cmath>

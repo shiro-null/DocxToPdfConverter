@@ -1,7 +1,7 @@
 #include <pugixml.hpp>
 #include <iostream>
 #include <string>
-#include "../../include/core/DocumentData.h"
+#include "core/d2p/DocumentData.h"
 // Hàm phụ trợ: Xử lý một khối chữ <w:r>
 // Thấy vanish là liệng vô sọt rác, không làm màu
 void processRunNode(pugi::xml_node r_node, std::vector<InputTextRun>& runs) {

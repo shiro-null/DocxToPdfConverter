@@ -9,6 +9,21 @@ namespace CoreLogic {
     // PHẦN 1: DỮ LIỆU ĐẦU VÀO (TỪ TRÌNH ĐỌC MÃ XML)
     // ========================================================
 
+    // ============================================
+    // MỚI THÊM VÀO: CẤU HÌNH KÍCH THƯỚC VÀ LỀ TRANG
+    // ============================================
+    struct PageSetup {
+        // Kích thước khổ giấy chuẩn A4 tính theo điểm (Points): 595.28 x 841.89 pt
+        float page_width_in_points = 595.28f;
+        float page_height_in_points = 841.89f;
+
+        // Lề bốn bên của trang giấy (Mặc định 1 inch = 72.0 points)
+        float margin_left_in_points = 72.0f;
+        float margin_right_in_points = 72.0f;
+        float margin_top_in_points = 72.0f;
+        float margin_bottom_in_points = 72.0f;
+    };
+
     struct InputTextRun {
         std::string text_content;
         std::string font_family = "Arial"; 
@@ -102,6 +117,7 @@ namespace CoreLogic {
     };
 
     struct DocumentDataInput {
+        PageSetup page_setup; // Bổ sung cấu hình trang vào dữ liệu đầu vào
         std::vector<DocumentBlock> document_blocks;
     };
 
@@ -137,6 +153,10 @@ namespace CoreLogic {
     };
 
     struct OutputPage {
+        // Bổ sung thông tin kích thước trang đầu ra để bộ xuất PDF dễ dàng sử dụng
+        float page_width_in_points = 595.28f;
+        float page_height_in_points = 841.89f;
+
         std::vector<OutputTextBlock> text_blocks;
         std::vector<OutputImage> image_blocks;
         std::vector<OutputLine> line_blocks; 

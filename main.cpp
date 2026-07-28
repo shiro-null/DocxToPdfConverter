@@ -6,8 +6,8 @@
 #include <filesystem>
 
 // Cập nhật thư mục theo đúng quy hoạch kiến trúc
-#include "core/DocumentData.h"
-#include "core/LayoutEngine.h"
+#include "core/d2p/DocumentData.h"
+#include "core/d2p/LayoutEngine.h"
 
 // BỌC LẠI BẰNG MACRO: Nếu ĐANG BẬT chế độ cô lập thì máy sẽ tự động lờ đi khúc này
 #ifndef ISOLATE_CORE_MODULE

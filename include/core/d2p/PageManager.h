@@ -9,19 +9,17 @@ namespace CoreLogic {
         DocumentDataOutput document_data_output;
         OutputPage current_output_page;
         
-        // Cấu hình thông số trang giấy A4 mặc định (Đơn vị: PDF Points)
-        float page_width = 595.0f;          
-        float page_height = 842.0f;         
-        float margin_left = 50.0f;
-        float margin_right = 545.0f;        // 595 - 50
-        float margin_top = 792.0f;          // 842 - 50
-        float margin_bottom = 50.0f;
+        // Cấu hình thông số trang giấy linh hoạt (Thay thế cho các biến hardcode cũ)
+        PageSetup current_page_setup;
         
-        float current_coordinate_y = 792.0f;
+        float current_coordinate_y = 0.0f;
 
     public:
         PageManager();
         ~PageManager() = default;
+
+        // Phương thức khởi tạo cấu hình trang từ dữ liệu đầu vào
+        void initialize_page_manager_configuration(const PageSetup& input_page_setup);
 
         // Các phương thức dọn dẹp và tạo trang mới
         void reset_page_manager_state();

@@ -1,4 +1,4 @@
-#include "../../include/core/PageManager.h"
+#include "core/d2p/PageManager.h"
 
 namespace CoreLogic {
 
@@ -6,10 +6,22 @@ namespace CoreLogic {
         reset_page_manager_state();
     }
 
+    // Phương thức khởi tạo cấu hình trang từ dữ liệu đầu vào
+    void PageManager::initialize_page_manager_configuration(const PageSetup& input_page_setup) {
+        current_page_setup = input_page_setup;
+        reset_page_manager_state();
+    }
+
     void PageManager::reset_page_manager_state() {
         document_data_output.output_pages.clear();
         current_output_page = OutputPage();
-        current_coordinate_y = margin_top;
+        
+        // Cấu hình kích thước khổ giấy cho trang đầu ra hiện tại
+        current_output_page.page_width_in_points = current_page_setup.page_width_in_points;
+        current_output_page.page_height_in_points = current_page_setup.page_height_in_points;
+
+        // Tọa độ Y xuất phát từ mép lề trên của trang giấy (Hệ tọa độ PDF hướng lên trên)
+        current_coordinate_y = current_page_setup.page_height_in_points - current_page_setup.margin_top_in_points;
     }
 
     void PageManager::process_new_page_creation() {
@@ -18,24 +30,31 @@ namespace CoreLogic {
             !current_output_page.line_blocks.empty()) {
             document_data_output.output_pages.push_back(current_output_page);
         }
+        
         current_output_page = OutputPage();
-        current_coordinate_y = margin_top;
+        
+        // Đặt kích thước khổ giấy cho trang mới được tạo
+        current_output_page.page_width_in_points = current_page_setup.page_width_in_points;
+        current_output_page.page_height_in_points = current_page_setup.page_height_in_points;
+
+        // Reset tọa độ Y quay trở lại mép lề trên cho trang mới
+        current_coordinate_y = current_page_setup.page_height_in_points - current_page_setup.margin_top_in_points;
     }
 
     float PageManager::get_margin_left_coordinate() const {
-        return margin_left;
+        return current_page_setup.margin_left_in_points;
     }
 
     float PageManager::get_margin_right_coordinate() const {
-        return margin_right;
+        return current_page_setup.page_width_in_points - current_page_setup.margin_right_in_points;
     }
 
     float PageManager::get_margin_top_coordinate() const {
-        return margin_top;
+        return current_page_setup.page_height_in_points - current_page_setup.margin_top_in_points;
     }
 
     float PageManager::get_margin_bottom_coordinate() const {
-        return margin_bottom;
+        return current_page_setup.margin_bottom_in_points;
     }
 
     float PageManager::get_current_coordinate_y() const {

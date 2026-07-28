@@ -1,4 +1,4 @@
-#include "../../include/core/ImageLayoutCalculator.h"
+#include "core/d2p/ImageLayoutCalculator.h"
 
 namespace CoreLogic {
 

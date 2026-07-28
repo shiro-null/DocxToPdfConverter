@@ -1,6 +1,6 @@
 #pragma once
 #include <string>
-#include "../core/DocumentData.h"
+#include "core/d2p/DocumentData.h"
 
 namespace DocumentWriters {
 
