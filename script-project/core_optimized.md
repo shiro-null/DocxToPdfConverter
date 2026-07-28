@@ -106,10 +106,10 @@ Tài liệu này được hệ thống hóa theo thứ tự ưu tiên giảm d�
 
 | STT | Bổ sung / Sửa đổi | Module ảnh hưởng | Mức độ ưu tiên | Trạng thái |
 | --- | --- | --- | --- | --- |
-| 1 | Tính chiều cao động & Ngắt trang Bảng | `TableLayoutCalculator` | Cao | 50% |
-| 2 | Xuống dòng tự động trong Ô Bảng | `TableLayoutCalculator` | Cao | 50% |
-| 3 | Khắc phục đếm độ dài chuỗi UTF-8 | `TextLayoutCalculator` | Cao | Chờ xử lý |
-| 4 | Caching con trỏ Font `SearchFont` | `TextLayoutCalculator` | Trung bình | Chờ xử lý |
+| 1 | Tính chiều cao động & Ngắt trang Bảng | `TableLayoutCalculator` | Cao | 100% |
+| 2 | Xuống dòng tự động trong Ô Bảng | `TableLayoutCalculator` | Cao | 100% |
+| 3 | Khắc phục đếm độ dài chuỗi UTF-8 | `TextLayoutCalculator` | Cao | 100% |
+| 4 | Caching con trỏ Font `SearchFont` | `TextLayoutCalculator` | Trung bình | 100% |
 | 5 | Xử lý Từ đơn dài hơn chiều rộng dòng | `TextLayoutCalculator` | Trung bình | Chờ xử lý |
 | 6 | Khử vẽ trùng đường viền Bảng | `TableLayoutCalculator` | Trung bình | Chờ xử lý |
 | 7 | Chuyển đổi sang `std::visit` | `LayoutEngine` | Thấp | Chờ xử lý |
