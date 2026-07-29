@@ -110,7 +110,59 @@ Tài liệu này được hệ thống hóa theo thứ tự ưu tiên giảm d�
 | 2 | Xuống dòng tự động trong Ô Bảng | `TableLayoutCalculator` | Cao | 100% |
 | 3 | Khắc phục đếm độ dài chuỗi UTF-8 | `TextLayoutCalculator` | Cao | 100% |
 | 4 | Caching con trỏ Font `SearchFont` | `TextLayoutCalculator` | Trung bình | 100% |
-| 5 | Xử lý Từ đơn dài hơn chiều rộng dòng | `TextLayoutCalculator` | Trung bình | Chờ xử lý |
-| 6 | Khử vẽ trùng đường viền Bảng | `TableLayoutCalculator` | Trung bình | Chờ xử lý |
-| 7 | Chuyển đổi sang `std::visit` | `LayoutEngine` | Thấp | Chờ xử lý |
-| 8 | Khử trùng lặp logic kiểm tra trang | `PageManager` | Thấp | Chờ xử lý |
+| 5 | Xử lý Từ đơn dài hơn chiều rộng dòng | `TextLayoutCalculator` | Trung bình | 100% |
+| 6 | Khử vẽ trùng đường viền Bảng | `TableLayoutCalculator` | Trung bình | 100% |
+| 7 | Chuyển đổi sang `std::visit` | `LayoutEngine` | Thấp | 100% |
+| 8 | Khử trùng lặp logic kiểm tra trang | `PageManager` | Thấp | 100% |
+
+----
+Ver_2
+
+
+### Bảng Tổng Hợp Lộ Trình Ver 2 (Sạch Code & Ngoại Lệ)
+
+STT,Vấn đề cần giải quyết,Mức độ,Module ảnh hưởng, Tiến độ
+1,Khử mã nguồn trùng lặp (DRY),Trung bình,"TextLayoutCalculator, TableLayoutCalculator", 100%
+2,Chống tràn lề giấy cho Hình ảnh,Trung bình,ImageLayoutCalculator, 100%
+3,Tính độ rộng Bảng linh hoạt,Thấp,TableLayoutCalculator, 0%
+4,"Khử các ""Con số ma thuật""",Thấp,"FontManager, TableLayoutCalculator", 0%
+5,Canh đều hai bên cho từ bị băm,Thấp,TextLayoutCalculator, 0%
+
+---
+
+### Chi Tiết Căn Bệnh & Giải Pháp
+
+**1. Khử mã nguồn trùng lặp (DRY - Don't Repeat Yourself)**
+
+* **Bệnh:** Hàm băm chữ `split_text_into_individual_words` đang bị dán sao chép lặp lại y chang nhau ở cả xử lý Đoạn văn và Bảng.
+
+
+* **Thuốc giải:** Gom nó lại, đẻ ra một không gian tên chung tên là `TextUtilities` để cả hệ thống xài chung. Đổi luật tách chữ một chỗ là cập nhật toàn hệ thống.
+
+**2. Chống tràn lề giấy cho Hình ảnh (Image Overflow)**
+
+* **Bệnh:** File hình ảnh chèn vào chưa có rào chắn kiểm tra chiều cao tối đa. Lỡ người dùng chèn cái hình bự hơn chiều cao tờ giấy, nó sẽ đâm lủng lề dưới luôn.
+
+
+* **Thuốc giải:** Tính toán tổng không gian còn lại của trang. Nếu hình cao quá mức cho phép, tự động bóp tỷ lệ chiều rộng và chiều cao lại cho vừa khít mép giấy.
+
+**3. Tính độ rộng Bảng linh hoạt (Merge Cells Ready)**
+
+* **Bệnh:** Tính toán chiều rộng bảng đang bám víu vô duy nhất danh sách ô của hàng đầu tiên.
+
+
+* **Thuốc giải:** Duyệt một vòng qua tất cả các hàng để lấy kích thước tổng lớn nhất. Dọn đường sẵn cho tương lai nếu mày muốn làm tính năng gộp ô.
+
+**4. Khử các "Con số ma thuật" (Magic Numbers)**
+
+* **Bệnh:** Hệ số `0.5f` khi tìm hông ra phông chữ và con số `20.0f` mặc định cho chiều cao hàng bảng đang bị "nhét cứng" vô trong logic.
+
+
+* **Thuốc giải:** Đưa tụi nó lên đầu file, khai báo thành các hằng số với tên tường minh như `DEFAULT_CHARACTER_ASPECT_RATIO` hay `MINIMUM_TABLE_ROW_HEIGHT_IN_POINTS`.
+
+**5. Canh đều hai bên (Justify) cho từ bị băm**
+
+* **Bệnh:** Từ siêu dài bị băm hông có khoảng trắng, khiến thuật toán Justify bỏ qua dòng đó và dồn hết chữ về bên trái.
+
+
+* **Thuốc giải:** Tính toán lại khoảng trống dư thừa cuối dòng rồi cộng phân bổ đều vô khoảng cách giữa các mảnh chữ bị băm để lề phải lúc nào cũng thẳng tắp.

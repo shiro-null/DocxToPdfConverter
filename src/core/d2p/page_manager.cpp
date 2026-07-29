@@ -2,11 +2,25 @@
 
 namespace CoreLogic {
 
+    namespace {
+        // Hàm trợ giúp nội bộ để tái sử dụng logic kiểm tra và lưu trang
+        void save_current_page_to_output_if_not_empty(
+            const OutputPage& current_page_reference, 
+            DocumentDataOutput& document_output_reference
+        ) {
+            if (current_page_reference.text_blocks.empty() == false || 
+                current_page_reference.image_blocks.empty() == false || 
+                current_page_reference.line_blocks.empty() == false) {
+                
+                document_output_reference.output_pages.push_back(current_page_reference);
+            }
+        }
+    }
+
     PageManager::PageManager() {
         reset_page_manager_state();
     }
 
-    // Phương thức khởi tạo cấu hình trang từ dữ liệu đầu vào
     void PageManager::initialize_page_manager_configuration(const PageSetup& input_page_setup) {
         current_page_setup = input_page_setup;
         reset_page_manager_state();
@@ -16,28 +30,21 @@ namespace CoreLogic {
         document_data_output.output_pages.clear();
         current_output_page = OutputPage();
         
-        // Cấu hình kích thước khổ giấy cho trang đầu ra hiện tại
         current_output_page.page_width_in_points = current_page_setup.page_width_in_points;
         current_output_page.page_height_in_points = current_page_setup.page_height_in_points;
 
-        // Tọa độ Y xuất phát từ mép lề trên của trang giấy (Hệ tọa độ PDF hướng lên trên)
         current_coordinate_y = current_page_setup.page_height_in_points - current_page_setup.margin_top_in_points;
     }
 
     void PageManager::process_new_page_creation() {
-        if (!current_output_page.text_blocks.empty() || 
-            !current_output_page.image_blocks.empty() || 
-            !current_output_page.line_blocks.empty()) {
-            document_data_output.output_pages.push_back(current_output_page);
-        }
+        // Gọi hàm trợ giúp để khử trùng lặp logic code
+        save_current_page_to_output_if_not_empty(current_output_page, document_data_output);
         
         current_output_page = OutputPage();
         
-        // Đặt kích thước khổ giấy cho trang mới được tạo
         current_output_page.page_width_in_points = current_page_setup.page_width_in_points;
         current_output_page.page_height_in_points = current_page_setup.page_height_in_points;
 
-        // Reset tọa độ Y quay trở lại mép lề trên cho trang mới
         current_coordinate_y = current_page_setup.page_height_in_points - current_page_setup.margin_top_in_points;
     }
 
@@ -82,11 +89,8 @@ namespace CoreLogic {
     }
 
     void PageManager::finalize_document_processing() {
-        if (!current_output_page.text_blocks.empty() || 
-            !current_output_page.image_blocks.empty() || 
-            !current_output_page.line_blocks.empty()) {
-            document_data_output.output_pages.push_back(current_output_page);
-        }
+        // Tái sử dụng hàm trợ giúp một cách sạch sẽ
+        save_current_page_to_output_if_not_empty(current_output_page, document_data_output);
     }
 
     DocumentDataOutput PageManager::get_total_document_output() const {

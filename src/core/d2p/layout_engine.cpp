@@ -7,34 +7,51 @@
 
 namespace CoreLogic {
 
-    DocumentDataOutput LayoutEngine::calculate_document_layout(const DocumentDataInput& input_document_data) {
-        
-        // Khởi tạo cấu hình trang từ dữ liệu đầu vào cho PageManager
-        document_page_manager.initialize_page_manager_configuration(input_document_data.page_setup);
+    struct DocumentBlockVisitor {
+        TextLayoutCalculator& text_layout_calculator_reference;
+        ImageLayoutCalculator& image_layout_calculator_reference;
+        TableLayoutCalculator& table_layout_calculator_reference;
+        PageManager& document_page_manager_reference;
 
-        for (const auto& current_document_block : input_document_data.document_blocks) {
-            
-            if (auto* input_paragraph = std::get_if<InputParagraph>(&current_document_block.block_element)) {
-                text_layout_calculator.calculate_paragraph_coordinates(
-                    *input_paragraph, 
-                    document_page_manager
-                );
-            }
-            else if (auto* input_image = std::get_if<InputImage>(&current_document_block.block_element)) {
-                image_layout_calculator.calculate_image_coordinates(
-                    *input_image, 
-                    document_page_manager
-                );
-            }
-            else if (auto* input_table = std::get_if<InputTable>(&current_document_block.block_element)) {
-                table_layout_calculator.calculate_table_coordinates(
-                    *input_table, 
-                    document_page_manager
-                );
-            }
+        void operator()(const InputParagraph& input_paragraph) const {
+            text_layout_calculator_reference.calculate_paragraph_coordinates(
+                input_paragraph, 
+                document_page_manager_reference
+            );
         }
 
-        // Chốt trang cuối cùng sau khi đã duyệt xong tất cả các khối
+        void operator()(const InputImage& input_image) const {
+            image_layout_calculator_reference.calculate_image_coordinates(
+                input_image, 
+                document_page_manager_reference
+            );
+        }
+
+        void operator()(const InputTable& input_table) const {
+            // MỚI: Truyền thằng lính đánh thuê TextLayout qua cho thằng Bảng xài
+            table_layout_calculator_reference.calculate_table_coordinates(
+                input_table, 
+                document_page_manager_reference,
+                text_layout_calculator_reference
+            );
+        }
+    };
+
+    DocumentDataOutput LayoutEngine::calculate_document_layout(const DocumentDataInput& input_document_data) {
+        
+        document_page_manager.initialize_page_manager_configuration(input_document_data.page_setup);
+
+        DocumentBlockVisitor current_block_visitor = {
+            text_layout_calculator,
+            image_layout_calculator,
+            table_layout_calculator,
+            document_page_manager
+        };
+
+        for (const auto& current_document_block : input_document_data.document_blocks) {
+            std::visit(current_block_visitor, current_document_block.block_element);
+        }
+
         document_page_manager.finalize_document_processing();
 
         return document_page_manager.get_total_document_output();
