@@ -166,7 +166,12 @@ namespace CoreLogic {
 
                 if (current_line_building.total_width_of_line + processing_word.word_width_in_points > available_width_for_this_line) {
                     if (processing_word.text_content != " ") {
-                        all_lines_in_paragraph.push_back(current_line_building);
+                        
+                        // Chặn họng nó lại: Chỉ khi nào dòng hiện tại có chứa chữ thật sự thì mới được quyền đẩy vô danh sách
+                        if (current_line_building.words_in_this_line.empty() == false) {
+                            all_lines_in_paragraph.push_back(current_line_building);
+                        }
+                        
                         current_line_building = LineInformation();
                         current_line_building.words_in_this_line.push_back(processing_word);
                         current_line_building.total_width_of_line = processing_word.word_width_in_points;
