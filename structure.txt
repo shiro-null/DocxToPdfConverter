@@ -3,10 +3,10 @@ Volume serial number is 90B5-1190
 D:.
 │   .gitignore
 │   CMakeLists.txt
+│   CMakePresets.json
 │   main.cpp
 │   readme.md
 │   repomix-output.xml
-│   structur.txt
 │   structure.txt
 │   vcpkg.json
 │   
@@ -42,20 +42,20 @@ D:.
 │   │           └───reply
 │   │                   cache-v2-f431943eac86b66bddb7.json
 │   │                   cmakeFiles-v1-dfec20df52801d5abe62.json
-│   │                   codemodel-v2-d2363692cc519b15c9cb.json
+│   │                   codemodel-v2-8f5dc5f861da7b351446.json
 │   │                   directory-.-Debug-d0094a50bb2071803777.json
 │   │                   directory-.-MinSizeRel-d0094a50bb2071803777.json
 │   │                   directory-.-Release-d0094a50bb2071803777.json
 │   │                   directory-.-RelWithDebInfo-d0094a50bb2071803777.json
-│   │                   index-2026-07-26T02-23-08-0308.json
-│   │                   target-ALL_BUILD-Debug-bf958505ae5b1f9124da.json
-│   │                   target-ALL_BUILD-MinSizeRel-bf958505ae5b1f9124da.json
-│   │                   target-ALL_BUILD-Release-bf958505ae5b1f9124da.json
-│   │                   target-ALL_BUILD-RelWithDebInfo-bf958505ae5b1f9124da.json
-│   │                   target-DocxToPdfConverter-Debug-950c5c81cb80a92cd6a7.json
-│   │                   target-DocxToPdfConverter-MinSizeRel-135494208e305a76a454.json
-│   │                   target-DocxToPdfConverter-Release-e061012accca41cb9d03.json
-│   │                   target-DocxToPdfConverter-RelWithDebInfo-43cbea52347b89af42b1.json
+│   │                   index-2026-07-29T14-36-53-0997.json
+│   │                   target-ALL_BUILD-Debug-b7ae9777879ece42ea3d.json
+│   │                   target-ALL_BUILD-MinSizeRel-b7ae9777879ece42ea3d.json
+│   │                   target-ALL_BUILD-Release-b7ae9777879ece42ea3d.json
+│   │                   target-ALL_BUILD-RelWithDebInfo-b7ae9777879ece42ea3d.json
+│   │                   target-DocxToPdfConverter-Debug-63422ecf81a0d7e88b86.json
+│   │                   target-DocxToPdfConverter-MinSizeRel-a7ce3ab637be1ec52dda.json
+│   │                   target-DocxToPdfConverter-Release-0d74023f38c246782a75.json
+│   │                   target-DocxToPdfConverter-RelWithDebInfo-4e662bd0afb6d6e9fa55.json
 │   │                   target-ZERO_CHECK-Debug-005d4a50113f19f11109.json
 │   │                   target-ZERO_CHECK-MinSizeRel-005d4a50113f19f11109.json
 │   │                   target-ZERO_CHECK-Release-005d4a50113f19f11109.json

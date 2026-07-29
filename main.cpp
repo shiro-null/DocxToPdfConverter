@@ -8,14 +8,10 @@
 // Cập nhật thư mục theo đúng quy hoạch kiến trúc
 #include "core/d2p/DocumentData.h"
 #include "core/d2p/LayoutEngine.h"
-
-// BỌC LẠI BẰNG MACRO: Nếu ĐANG BẬT chế độ cô lập thì máy sẽ tự động lờ đi khúc này
-#ifndef ISOLATE_CORE_MODULE
-    #include "readers/IDocumentReader.h"
-    #include "readers/DocxUnzipper.h"
-    #include "readers/DocxReader.h"
-    #include "writers/PdfWriter.h" 
-#endif
+#include "readers/d2p/IDocumentReader.h"
+#include "readers/d2p/DocxUnzipper.h"
+#include "readers/d2p/DocxReader.h"
+#include "writers/d2p/PdfWriter.h" 
 
 // Hàm tạo dữ liệu giả lập đầy đủ Chữ, Hình ảnh và Bảng biểu để test Core
 CoreLogic::DocumentDataInput generate_mock_document_data() {
@@ -174,71 +170,69 @@ int main(int argument_count, char* argument_values[]) {
     // =========================================================================
     // LUỒNG SỐ 2: CHẠY THỰC TẾ (TỪ FILE WORD SANG FILE PDF)
     // =========================================================================
-    #ifndef ISOLATE_CORE_MODULE
-        if (execution_mode == "--real") {
-            
-            if (argument_count < 3) {
-                std::cerr << "Loi: Ban chua cung cap duong dan file DOCX!\n";
-                return 1;
-            }
-
-            std::filesystem::path docx_file_path = argument_values[2];
-            
-            if (std::filesystem::exists(docx_file_path) == false) {
-                std::cerr << "Loi: Khong tim thay file tai duong dan: " << docx_file_path << "\n";
-                return 1;
-            }
-
-            std::filesystem::path parent_directory = docx_file_path.parent_path();
-            std::string file_name_without_extension = docx_file_path.stem().string();
-            
-            std::filesystem::path extracted_data_directory = parent_directory / "unzip" / file_name_without_extension;
-            std::filesystem::path xml_file_path = extracted_data_directory / "word" / "document.xml";
-            std::filesystem::path output_pdf_path = parent_directory / (file_name_without_extension + ".pdf");
-
-            std::cout << "==================================================\n";
-            std::cout << "GIAI DOAN 1: GIAI NEN FILE DOCX\n";
-            std::cout << "==================================================\n";
-            
-            if (DocumentReaders::DocxUnzipper::extract_docx(docx_file_path, extracted_data_directory) == false) {
-                std::cerr << "Loi Nghiem Trong: Khong the giai nen file DOCX!\n";
-                return 1;
-            }
-
-            std::cout << "==================================================\n";
-            std::cout << "GIAI DOAN 3: TINH TOAN TOA DO BO CUC\n";
-            std::cout << "==================================================\n";
-
-            try {
-                CoreLogic::DocumentDataInput input_document_data;
-                CoreLogic::LayoutEngine document_layout_calculator;
-                CoreLogic::DocumentDataOutput final_layout_output = document_layout_calculator.calculate_document_layout(input_document_data);
-
-                std::cout << "Tien hanh ghi file PDF thuc te...\n";
-                DocumentWriters::PdfWriter pdf_writer;
-                if (pdf_writer.write(final_layout_output, output_pdf_path.string()) == false) {
-                    std::cerr << "Loi Giai Doan 4: Khong the tao file PDF.\n";
-                    return 1;
-                }
-
-                std::cout << "File PDF da duoc luu tai: " << output_pdf_path << "\n";
-            } 
-            catch (const std::exception& error_message) {
-                std::cerr << "Loi he thong: " << error_message.what() << "\n";
-            }
-
-            try {
-                if (std::filesystem::exists(extracted_data_directory)) {
-                    std::filesystem::remove_all(extracted_data_directory);
-                }
-            }
-            catch (const std::filesystem::filesystem_error& file_system_error) {
-                std::cerr << "Canh bao xoa thu muc tam: " << file_system_error.what() << "\n";
-            }
-    
-            return 0;
+    if (execution_mode == "--real") {
+        
+        if (argument_count < 3) {
+            std::cerr << "Loi: Ban chua cung cap duong dan file DOCX!\n";
+            return 1;
         }
-    #endif
+
+        std::filesystem::path docx_file_path = argument_values[2];
+        
+        if (std::filesystem::exists(docx_file_path) == false) {
+            std::cerr << "Loi: Khong tim thay file tai duong dan: " << docx_file_path << "\n";
+            return 1;
+        }
+
+        std::filesystem::path parent_directory = docx_file_path.parent_path();
+        std::string file_name_without_extension = docx_file_path.stem().string();
+        
+        std::filesystem::path extracted_data_directory = parent_directory / "unzip" / file_name_without_extension;
+        std::filesystem::path xml_file_path = extracted_data_directory / "word" / "document.xml";
+        std::filesystem::path output_pdf_path = parent_directory / (file_name_without_extension + ".pdf");
+
+        std::cout << "==================================================\n";
+        std::cout << "GIAI DOAN 1: GIAI NEN FILE DOCX\n";
+        std::cout << "==================================================\n";
+        
+        if (DocumentReaders::DocxUnzipper::extract_docx(docx_file_path, extracted_data_directory) == false) {
+            std::cerr << "Loi Nghiem Trong: Khong the giai nen file DOCX!\n";
+            return 1;
+        }
+
+        std::cout << "==================================================\n";
+        std::cout << "GIAI DOAN 3: TINH TOAN TOA DO BO CUC\n";
+        std::cout << "==================================================\n";
+
+        try {
+            CoreLogic::DocumentDataInput input_document_data;
+            CoreLogic::LayoutEngine document_layout_calculator;
+            CoreLogic::DocumentDataOutput final_layout_output = document_layout_calculator.calculate_document_layout(input_document_data);
+
+            std::cout << "Tien hanh ghi file PDF thuc te...\n";
+            DocumentWriters::PdfWriter pdf_writer;
+            if (pdf_writer.write(final_layout_output, output_pdf_path.string()) == false) {
+                std::cerr << "Loi Giai Doan 4: Khong the tao file PDF.\n";
+                return 1;
+            }
+
+            std::cout << "File PDF da duoc luu tai: " << output_pdf_path << "\n";
+        } 
+        catch (const std::exception& error_message) {
+            std::cerr << "Loi he thong: " << error_message.what() << "\n";
+        }
+
+        try {
+            if (std::filesystem::exists(extracted_data_directory)) {
+                std::filesystem::remove_all(extracted_data_directory);
+            }
+        }
+        catch (const std::filesystem::filesystem_error& file_system_error) {
+            std::cerr << "Canh bao xoa thu muc tam: " << file_system_error.what() << "\n";
+        }
+
+        return 0;
+    }
 
     std::cerr << "Loi: Che do '" << execution_mode << "' khong ton tai!\n";
     return 1;
