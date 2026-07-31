@@ -205,7 +205,23 @@ int main(int argument_count, char* argument_values[]) {
         std::cout << "==================================================\n";
 
         try {
+            std::ifstream xml_input_stream(xml_file_path, std::ios::binary);
+            if (!xml_input_stream) {
+                std::cerr << "Loi: Khong the mo file XML tai: " << xml_file_path << "\n";
+                return 1;
+            }
+
+            std::ostringstream xml_buffer;
+            xml_buffer << xml_input_stream.rdbuf();
+
+            DocumentReaders::DocxReader document_reader;
             CoreLogic::DocumentDataInput input_document_data;
+            input_document_data = document_reader.Parse(xml_buffer.str());
+
+            if (input_document_data.document_blocks.empty()) {
+                std::cerr << "Canh bao: XML da doc nhung khong co noi dung dung de layout.\n";
+            }
+
             CoreLogic::LayoutEngine document_layout_calculator;
             CoreLogic::DocumentDataOutput final_layout_output = document_layout_calculator.calculate_document_layout(input_document_data);
 

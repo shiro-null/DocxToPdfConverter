@@ -234,4 +234,8 @@ namespace DocumentReaders {
         return output;
     }
 
+    CoreLogic::DocumentDataInput DocxReader::Parse(const std::string& document_content) {
+        return parseWordDocument(document_content);
+    }
+
 } // Kết thúc không gian tên DocumentReaders

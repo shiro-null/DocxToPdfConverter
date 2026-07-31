@@ -10,6 +10,7 @@ find_package(harfbuzz CONFIG REQUIRED)
 find_package(podofo CONFIG REQUIRED)
 find_package(miniz CONFIG REQUIRED)
 find_package(pugixml CONFIG REQUIRED)
+find_package(PNG REQUIRED)
 
 # Nạp đường dẫn chứa các tệp tiêu đề (Chỉ giữ lại thư mục gốc để ép buộc khai báo tường minh trong code)
 include_directories(
@@ -30,6 +31,6 @@ add_executable(DocxToPdfConverter
     src/writers/d2p/docx_writers.cpp
 )
 
-target_link_libraries(DocxToPdfConverter PRIVATE freetype harfbuzz::harfbuzz podofo::podofo miniz::miniz pugixml)
+target_link_libraries(DocxToPdfConverter PRIVATE freetype harfbuzz::harfbuzz podofo::podofo miniz::miniz pugixml PNG::PNG)
 
 message(STATUS "BIEN DICH TOAN BO DU AN D2P THANH KHOI THONG NHAT")
