@@ -26,7 +26,7 @@ namespace CoreLogic {
 
     struct InputTextRun {
         std::string text_content;
-        std::string font_family = "Arial"; 
+        std::string font_family = "Helvetica"; // ĐỔI TỪ "Arial" SANG "Helvetica"
         float font_size = 12.0f;
         bool is_bold = false;
         bool is_italic = false;

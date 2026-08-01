@@ -11,405 +11,70 @@ D:.
 │   vcpkg.json
 │   
 ├───.vscode
-│       settings.json
-│       
-├───build
-│   │   ALL_BUILD.vcxproj
-│   │   ALL_BUILD.vcxproj.filters
-│   │   CMakeCache.txt
-│   │   cmake_install.cmake
-│   │   DocxToPdfConverter.sln
-│   │   DocxToPdfConverter.vcxproj
-│   │   DocxToPdfConverter.vcxproj.filters
-│   │   DocxUnzipper.vcxproj
-│   │   DocxUnzipper.vcxproj.filters
-│   │   linkerrors.txt
-│   │   TextExtractor.vcxproj
-│   │   TextExtractor.vcxproj.filters
-│   │   vcpkg-manifest-install.log
-│   │   XmlTreeDumper.vcxproj
-│   │   XmlTreeDumper.vcxproj.filters
-│   │   ZERO_CHECK.vcxproj
-│   │   ZERO_CHECK.vcxproj.filters
-│   │   
-│   ├───.cmake
-│   │   └───api
-│   │       └───v1
-│   │           ├───query
-│   │           │   └───client-vscode
-│   │           │           query.json
-│   │           │           
-│   │           └───reply
-│   │                   cache-v2-f431943eac86b66bddb7.json
-│   │                   cmakeFiles-v1-dfec20df52801d5abe62.json
-│   │                   codemodel-v2-8f5dc5f861da7b351446.json
-│   │                   directory-.-Debug-d0094a50bb2071803777.json
-│   │                   directory-.-MinSizeRel-d0094a50bb2071803777.json
-│   │                   directory-.-Release-d0094a50bb2071803777.json
-│   │                   directory-.-RelWithDebInfo-d0094a50bb2071803777.json
-│   │                   index-2026-07-29T14-36-53-0997.json
-│   │                   target-ALL_BUILD-Debug-b7ae9777879ece42ea3d.json
-│   │                   target-ALL_BUILD-MinSizeRel-b7ae9777879ece42ea3d.json
-│   │                   target-ALL_BUILD-Release-b7ae9777879ece42ea3d.json
-│   │                   target-ALL_BUILD-RelWithDebInfo-b7ae9777879ece42ea3d.json
-│   │                   target-DocxToPdfConverter-Debug-63422ecf81a0d7e88b86.json
-│   │                   target-DocxToPdfConverter-MinSizeRel-a7ce3ab637be1ec52dda.json
-│   │                   target-DocxToPdfConverter-Release-0d74023f38c246782a75.json
-│   │                   target-DocxToPdfConverter-RelWithDebInfo-4e662bd0afb6d6e9fa55.json
-│   │                   target-ZERO_CHECK-Debug-005d4a50113f19f11109.json
-│   │                   target-ZERO_CHECK-MinSizeRel-005d4a50113f19f11109.json
-│   │                   target-ZERO_CHECK-Release-005d4a50113f19f11109.json
-│   │                   target-ZERO_CHECK-RelWithDebInfo-005d4a50113f19f11109.json
-│   │                   toolchains-v1-a763c19e6ae5a4878159.json
-│   │                   
-│   ├───CMakeFiles
-│   │   │   cmake.check_cache
-│   │   │   CMakeConfigureLog.yaml
-│   │   │   generate.stamp
-│   │   │   generate.stamp.depend
-│   │   │   generate.stamp.list
-│   │   │   TargetDirectories.txt
-│   │   │   
-│   │   ├───1a4c2ec021866e991dfa68a29da6b2e2
-│   │   │       generate.stamp.rule
-│   │   │       
-│   │   ├───3.31.6-msvc6
-│   │   │   │   CMakeCCompiler.cmake
-│   │   │   │   CMakeCXXCompiler.cmake
-│   │   │   │   CMakeDetermineCompilerABI_C.bin
-│   │   │   │   CMakeDetermineCompilerABI_CXX.bin
-│   │   │   │   CMakeRCCompiler.cmake
-│   │   │   │   CMakeSystem.cmake
-│   │   │   │   VCTargetsPath.txt
-│   │   │   │   VCTargetsPath.vcxproj
-│   │   │   │   
-│   │   │   ├───CompilerIdC
-│   │   │   │   │   CMakeCCompilerId.c
-│   │   │   │   │   CompilerIdC.exe
-│   │   │   │   │   CompilerIdC.vcxproj
-│   │   │   │   │   
-│   │   │   │   ├───Debug
-│   │   │   │   │   │   CMakeCCompilerId.obj
-│   │   │   │   │   │   CompilerIdC.exe.recipe
-│   │   │   │   │   │   vcpkg.applocal.log
-│   │   │   │   │   │   
-│   │   │   │   │   └───CompilerIdC.tlog
-│   │   │   │   │           CL.command.1.tlog
-│   │   │   │   │           Cl.items.tlog
-│   │   │   │   │           CL.read.1.tlog
-│   │   │   │   │           CL.write.1.tlog
-│   │   │   │   │           CompilerIdC.lastbuildstate
-│   │   │   │   │           link.command.1.tlog
-│   │   │   │   │           link.read.1.tlog
-│   │   │   │   │           link.secondary.1.tlog
-│   │   │   │   │           link.write.1.tlog
-│   │   │   │   │           
-│   │   │   │   └───tmp
-│   │   │   ├───CompilerIdCXX
-│   │   │   │   │   CMakeCXXCompilerId.cpp
-│   │   │   │   │   CompilerIdCXX.exe
-│   │   │   │   │   CompilerIdCXX.vcxproj
-│   │   │   │   │   
-│   │   │   │   ├───Debug
-│   │   │   │   │   │   CMakeCXXCompilerId.obj
-│   │   │   │   │   │   CompilerIdCXX.exe.recipe
-│   │   │   │   │   │   vcpkg.applocal.log
-│   │   │   │   │   │   
-│   │   │   │   │   └───CompilerIdCXX.tlog
-│   │   │   │   │           CL.command.1.tlog
-│   │   │   │   │           Cl.items.tlog
-│   │   │   │   │           CL.read.1.tlog
-│   │   │   │   │           CL.write.1.tlog
-│   │   │   │   │           CompilerIdCXX.lastbuildstate
-│   │   │   │   │           link.command.1.tlog
-│   │   │   │   │           link.read.1.tlog
-│   │   │   │   │           link.secondary.1.tlog
-│   │   │   │   │           link.write.1.tlog
-│   │   │   │   │           
-│   │   │   │   └───tmp
-│   │   │   ├───VCTargetsPath
-│   │   │   │   └───x64
-│   │   │   │       └───Debug
-│   │   │   │           │   VCTargetsPath.recipe
-│   │   │   │           │   
-│   │   │   │           └───VCTargetsPath.tlog
-│   │   │   │                   VCTargetsPath.lastbuildstate
-│   │   │   │                   
-│   │   │   └───x64
-│   │   │       └───Debug
-│   │   └───pkgRedirects
-│   ├───Debug
-│   │       brotlicommon.dll
-│   │       brotlidec.dll
-│   │       bz2d.dll
-│   │       DocxToPdfConverter.exe
-│   │       DocxToPdfConverter.pdb
-│   │       DocxUnzipper.pdb
-│   │       freetyped.dll
-│   │       iconv-2.dll
-│   │       jpeg62.dll
-│   │       libcrypto-3-x64.dll
-│   │       liblzma.dll
-│   │       libpng16d.dll
-│   │       libxml2.dll
-│   │       miniz.dll
-│   │       podofo.dll
-│   │       pugixml.dll
-│   │       TextExtractor.exe
-│   │       TextExtractor.pdb
-│   │       tiffd.dll
-│   │       utf8proc.dll
-│   │       XmlTreeDumper.exe
-│   │       XmlTreeDumper.pdb
-│   │       zlibd1.dll
-│   │       
-│   ├───DocxToPdfConverter.dir
-│   │   └───Debug
-│   │       │   DocxToPdfConverter.exe.recipe
-│   │       │   DocxToPdfConverter.ilk
-│   │       │   docx_reader.obj
-│   │       │   docx_unzip.obj
-│   │       │   font_manager.obj
-│   │       │   image_layout_calculator.obj
-│   │       │   layout_engine.obj
-│   │       │   main.obj
-│   │       │   page_manager.obj
-│   │       │   table_layout_calculator.obj
-│   │       │   text_layout_calculator.obj
-│   │       │   vc143.pdb
-│   │       │   
-│   │       └───DocxToPd.A8A7AA36.tlog
-│   │               CL.command.1.tlog
-│   │               Cl.items.tlog
-│   │               CL.read.1.tlog
-│   │               CL.write.1.tlog
-│   │               CustomBuild.command.1.tlog
-│   │               CustomBuild.read.1.tlog
-│   │               CustomBuild.write.1.tlog
-│   │               DocxToPdfConverter.lastbuildstate
-│   │               link.command.1.tlog
-│   │               link.read.1.tlog
-│   │               link.secondary.1.tlog
-│   │               link.write.1.tlog
-│   │               
-│   ├───DocxUnzipper.dir
-│   │   └───Debug
-│   │       │   DocxUnzipper.exe.recipe
-│   │       │   docx_unzip.obj
-│   │       │   vc143.pdb
-│   │       │   
-│   │       └───DocxUnzipper.tlog
-│   │               CL.command.1.tlog
-│   │               Cl.items.tlog
-│   │               CL.read.1.tlog
-│   │               CL.write.1.tlog
-│   │               CustomBuild.command.1.tlog
-│   │               CustomBuild.read.1.tlog
-│   │               CustomBuild.write.1.tlog
-│   │               DocxUnzipper.lastbuildstate
-│   │               link.10444-cvtres.read.1.tlog
-│   │               link.10444-cvtres.write.1.tlog
-│   │               link.10444-rc.read.1.tlog
-│   │               link.10444-rc.write.1.tlog
-│   │               link.10444.read.1.tlog
-│   │               link.10444.read.2.tlog
-│   │               link.10444.write.1.tlog
-│   │               link.command.1.tlog
-│   │               link.read.1.tlog
-│   │               link.secondary.1.tlog
-│   │               link.write.1.tlog
-│   │               unsuccessfulbuild
-│   │               
-│   ├───TextExtractor.dir
-│   │   └───Debug
-│   │       │   TextExtractor.exe.recipe
-│   │       │   TextExtractor.ilk
-│   │       │   text_extractor.obj
-│   │       │   vc143.pdb
-│   │       │   
-│   │       └───TextExtractor.tlog
-│   │               CL.command.1.tlog
-│   │               Cl.items.tlog
-│   │               CL.read.1.tlog
-│   │               CL.write.1.tlog
-│   │               CustomBuild.command.1.tlog
-│   │               CustomBuild.read.1.tlog
-│   │               CustomBuild.write.1.tlog
-│   │               link.command.1.tlog
-│   │               link.read.1.tlog
-│   │               link.secondary.1.tlog
-│   │               link.write.1.tlog
-│   │               TextExtractor.lastbuildstate
-│   │               
-│   ├───vcpkg_installed
-│   │   ├───vcpkg
-│   │   │   │   compiler-file-hash-cache.json
-│   │   │   │   manifest-info.json
-│   │   │   │   status
-│   │   │   │   vcpkg-running.lock
-│   │   │   │   
-│   │   │   ├───info
-│   │   │   │       brotli_1.2.0_x64-windows.list
-│   │   │   │       bzip2_1.0.8_x64-windows.list
-│   │   │   │       date_3.0.4_x64-windows.list
-│   │   │   │       fast-float_8.2.5_x64-windows.list
-│   │   │   │       fmt_12.1.0_x64-windows.list
-│   │   │   │       freetype_2.14.3_x64-windows.list
-│   │   │   │       harfbuzz_13.0.1_x64-windows.list
-│   │   │   │       libiconv_1.18_x64-windows.list
-│   │   │   │       libjpeg-turbo_3.1.4.1_x64-windows.list
-│   │   │   │       liblzma_5.8.3_x64-windows.list
-│   │   │   │       libpng_1.6.58_x64-windows.list
-│   │   │   │       libxml2_2.15.2_x64-windows.list
-│   │   │   │       miniz_3.1.1_x64-windows.list
-│   │   │   │       openssl_3.6.2_x64-windows.list
-│   │   │   │       podofo_1.0.3_x64-windows.list
-│   │   │   │       pugixml_1.15_x64-windows.list
-│   │   │   │       tiff_4.7.1_x64-windows.list
-│   │   │   │       utf8proc_2.11.3_x64-windows.list
-│   │   │   │       utfcpp_4.0.9_x64-windows.list
-│   │   │   │       vcpkg-cmake-config_2024-05-23_x64-windows.list
-│   │   │   │       vcpkg-cmake-get-vars_2025-05-29_x64-windows.list
-│   │   │   │       vcpkg-cmake_2024-04-23_x64-windows.list
-│   │   │   │       vcpkg-tool-meson_1.9.0_x64-windows.list
-│   │   │   │       zlib_1.3.1_x64-windows.list
-│   │   │   │       
-│   │   │   └───updates
-│   │   └───x64-windows
-│   │       ├───bin
-│   │       │       brotlicommon.dll
-│   │       │       brotlicommon.pdb
-│   │       │       brotlidec.dll
-│   │       │       brotlidec.pdb
-│   │       │       brotlienc.dll
-│   │       │       brotlienc.pdb
-│   │       │       bz2.dll
-│   │       │       bz2.pdb
-│   │       │       charset-1.dll
-│   │       │       charset-1.pdb
-│   │       │       date-tz.dll
-│   │       │       date-tz.pdb
-│   │       │       fmt.dll
-│   │       │       fmt.pdb
-│   │       │       freetype.dll
-│   │       │       freetype.pdb
-│   │       │       harfbuzz-raster.dll
-│   │       │       harfbuzz-raster.pdb
-│   │       │       harfbuzz-subset.dll
-│   │       │       harfbuzz-subset.pdb
-│   │       │       harfbuzz-vector.dll
-│   │       │       harfbuzz-vector.pdb
-│   │       │       harfbuzz.dll
-│   │       │       harfbuzz.pdb
-│   │       │       iconv-2.dll
-│   │       │       iconv-2.pdb
-│   │       │       jpeg62.dll
-│   │       │       jpeg62.pdb
-│   │       │       legacy.dll
-│   │       │       legacy.pdb
-│   │       │       libcrypto-3-x64.dll
-│   │       │       libcrypto-3-x64.pdb
-│   │       │       liblzma.dll
-│   │       │       liblzma.pdb
-│   │       │       libpng16.dll
-│   │       │       libpng16.pdb
-│   │       │       libssl-3-x64.dll
-│   │       │       libssl-3-x64.pdb
-│   │       │       libxml2.dll
-│   │       │       libxml2.pdb
-│   │       │       miniz.dll
-│   │       │       miniz.pdb
-│   │       │       podofo.dll
-│   │       │       podofo.pdb
-│   │       │       pugixml.dll
-│   │       │       pugixml.pdb
-│   │       │       tiff.dll
-│   │       │       tiff.pdb
-│   │       │       turbojpeg.dll
-│   │       │       turbojpeg.pdb
-│   │       │       utf8proc.dll
-│   │       │       utf8proc.pdb
-│   │       │       zlib.pdb
-│   │       │       zlib1.dll
-│   │       │       
-│   │       ├───debug
-│   │       │   ├───bin
-│   │       │   │       brotlicommon.dll
-│   │       │   │       brotlicommon.pdb
-│   │       │   │       brotlidec.dll
-│   │       │   │       brotlidec.pdb
-│   │       │   │       brotlienc.dll
-│   │       │   │       brotlienc.pdb
-│   │       │   │       bz2d.dll
-│   │       │   │       bz2d.pdb
-│   │       │   │       charset-1.dll
-│   │       │   │       charset-1.pdb
-│   │       │   │       date-tz.dll
-│   │       │   │       date-tz.pdb
-│   │       │   │       fmtd.dll
-│   │       │   │       fmtd.pdb
-│   │       │   │       freetyped.dll
-│   │       │   │       freetyped.pdb
-│   │       │   │       harfbuzz-raster.dll
-│   │       │   │       harfbuzz-raster.pdb
-│   │       │   │       harfbuzz-subset.dll
-│   │       │   │       harfbuzz-subset.pdb
-│   │       │   │       harfbuzz-vector.dll
-│   │       │   │       harfbuzz-vector.pdb
-│   │       │   │       harfbuzz.dll
-│   │       │   │       harfbuzz.pdb
-│   │       │   │       iconv-2.dll
-│   │       │   │       iconv-2.pdb
-│   │       │   │       jpeg62.dll
-│   │       │   │       jpeg62.pdb
-│   │       │   │       legacy.dll
-│   │       │   │       legacy.pdb
-│   │       │   │       libcrypto-3-x64.dll
-│   │       │   │       libcrypto-3-x64.pdb
-│   │       │   │       liblzma.dll
-│   │       │   │       liblzma.pdb
-│   │       │   │       libpng16d.dll
-│   │       │   │       libpng16d.pdb
-│   │       │   │       libssl-3-x64.dll
-│   │       │   │       libssl-3-x64.pdb
-│   │       │   │       libxml2.dll
-│   │       │   │       libxml2.pdb
-│   │       │   │       miniz.dll
-│   │       │   │       podofo.dll
-│   │       │   │       podofo.pdb
-│   │       │   │       pugixml.dll
-│   │       │   │       pugixml.pdb
-│   │       │   │       tiffd.dll
-│   │       │   │       tiffd.pdb
-│   │       │   │       turbojpeg.dll
-│   │       │   │       turbojpeg.pdb
-│   │       │   │       utf8proc.dll
-│   │       │   │       utf8proc.pdb
-│   │       │   │       zlibd.pdb
-│   │       │   │       zlibd1.dll
-│   │       │   │       
-│   │       │   └───lib
-│   │       │       │   brotlicommon.lib
-│   │       │       │   brotlidec.lib
-│   │       │       │   brotlienc.lib
-│   │       │       │   bz2d.lib
-│   │       │       │   charset.lib
-│   │       │       │   date-tz.lib
-│   │       │       │   fmtd.lib
-│   │       │       │   freetyped.lib
-│   │       │       │   harfbuzz-raster.lib
-│   │       │       │   harfbuzz-subset.lib
-│   │       │       │   harfbuzz-vector.lib
-│   │       │       │   harfbuzz.lib
-│   │       │       │   iconv.lib
-│   │       │       │   jpeg.lib
-│   │       │       │   libcrypto.lib
-│   │       │       │   libpng16d.lib
-│   │       │       │   libssl.lib
-│   │       │       │   libxml2.lib
-│   │       │       │   lzma.lib
-│   │       │       │   miniz.lib
-│   │       │       │   podofo.lib
+Folder PATH listing for repository: c:\Git_projects\tool_pdf\covert_pdf
+
+Files:
+    .gitignore
+    CMakeLists.txt
+    CMakePresets.json
+    main.cpp
+    readme.md
+    repomix-output.xml
+    structure.txt
+    vcpkg.json
+
+Directories:
+    .vscode/
+        settings.json
+
+    build/
+        ALL_BUILD.vcxproj
+        CMakeCache.txt
+        cmake_install.cmake
+        DocxToPdfConverter.slnx
+        DocxToPdfConverter.vcxproj
+        DocxUnzipper.vcxproj
+        TextExtractor.vcxproj
+        XmlTreeDumper.vcxproj
+        ZERO_CHECK.vcxproj
+        CMakeFiles/
+        Debug/
+        DocxToPdfConverter.dir/
+        DocxUnzipper.dir/
+        TextExtractor.dir/
+        vcpkg_installed/
+
+    include/
+        core/
+        readers/
+        writers/
+
+    script-project/
+        archive.txt
+        build guide.txt
+        challenge.txt
+        core_logic.md
+        core_optimized.md
+        corelogic.md
+        pdf_to_docx_roadmap.md
+        roadmap_feature_paper.md
+        roadmap_xml.md
+        script.txt
+        step.txt
+        structur.txt
+
+    src/
+        core/
+        readers/
+        writers/
+
+    test_data/
+        unzip/
+
+Notes:
+- This file records the `covert_pdf` sub-tree of the workspace. For a full repository
+    snapshot (root-level folders such as `build/` and top-level `test_data/`), run
+    `tree /F` or `powershell -Command "Get-ChildItem -Recurse | Tree"` from the repo root.
 │   │       │       │   pugixml.lib
 │   │       │       │   tiffd.lib
 │   │       │       │   turbojpeg.lib

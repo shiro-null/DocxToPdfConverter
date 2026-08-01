@@ -171,14 +171,12 @@ int main(int argument_count, char* argument_values[]) {
     // LUỒNG SỐ 2: CHẠY THỰC TẾ (TỪ FILE WORD SANG FILE PDF)
     // =========================================================================
     if (execution_mode == "--real") {
-        
         if (argument_count < 3) {
             std::cerr << "Loi: Ban chua cung cap duong dan file DOCX!\n";
             return 1;
         }
 
         std::filesystem::path docx_file_path = argument_values[2];
-        
         if (std::filesystem::exists(docx_file_path) == false) {
             std::cerr << "Loi: Khong tim thay file tai duong dan: " << docx_file_path << "\n";
             return 1;
@@ -186,7 +184,6 @@ int main(int argument_count, char* argument_values[]) {
 
         std::filesystem::path parent_directory = docx_file_path.parent_path();
         std::string file_name_without_extension = docx_file_path.stem().string();
-        
         std::filesystem::path extracted_data_directory = parent_directory / "unzip" / file_name_without_extension;
         std::filesystem::path xml_file_path = extracted_data_directory / "word" / "document.xml";
         std::filesystem::path output_pdf_path = parent_directory / (file_name_without_extension + ".pdf");
@@ -194,20 +191,56 @@ int main(int argument_count, char* argument_values[]) {
         std::cout << "==================================================\n";
         std::cout << "GIAI DOAN 1: GIAI NEN FILE DOCX\n";
         std::cout << "==================================================\n";
-        
         if (DocumentReaders::DocxUnzipper::extract_docx(docx_file_path, extracted_data_directory) == false) {
             std::cerr << "Loi Nghiem Trong: Khong the giai nen file DOCX!\n";
             return 1;
         }
 
         std::cout << "==================================================\n";
-        std::cout << "GIAI DOAN 3: TINH TOAN TOA DO BO CUC\n";
+        std::cout << "GIAI DOAN 2: DOC FILE XML SANG DU LIEU\n";
         std::cout << "==================================================\n";
 
+        std::ifstream xml_file(xml_file_path);
+        if (!xml_file.is_open()) {
+            std::cerr << "Loi Nghiem Trong: Khong the mo file XML: " << xml_file_path << "\n";
+            return 1;
+        }
+        
+        std::stringstream buffer;
+        buffer << xml_file.rdbuf();
+        std::string xml_content = buffer.str();
+        xml_file.close();
+
+        CoreLogic::DocumentDataInput input_document_data = DocumentReaders::parseWordDocument(xml_content);
+
+        if (input_document_data.document_blocks.empty()) {
+            std::cerr << "Canh bao: Khong doc duoc khoi noi dung nao tu file XML!\n";
+        } else {
+            std::cout << "Da doc thanh cong " << input_document_data.document_blocks.size() << " khoi noi dung.\n";
+        }
+
+        std::cout << "==================================================\n";
+        std::cout << "GIAI DOAN 3: TINH TOAN TOA DO BO CUC\n";
+        std::cout << "==================================================\n";
         try {
-            CoreLogic::DocumentDataInput input_document_data;
             CoreLogic::LayoutEngine document_layout_calculator;
             CoreLogic::DocumentDataOutput final_layout_output = document_layout_calculator.calculate_document_layout(input_document_data);
+
+            // =========================================================================
+            // DEBUG: IN RA KẾT QUẢ TỪ LAYOUT ENGINE ĐỂ KIỂM TRA
+            // =========================================================================
+            std::cout << "--- [DEBUG] KET QUA TU LAYOUT ENGINE ---\n";
+            std::cout << "Tong so trang: " << final_layout_output.output_pages.size() << "\n";
+            for (size_t i = 0; i < final_layout_output.output_pages.size(); ++i) {
+                const auto& page = final_layout_output.output_pages[i];
+                std::cout << "Trang " << i + 1 << " co " << page.text_blocks.size() << " text blocks.\n";
+                for (const auto& tb : page.text_blocks) {
+                    std::cout << "  -> Text: '" << tb.text_content << "' | X: " << tb.coordinate_x 
+                            << " | Y: " << tb.coordinate_y << " | Size: " << tb.font_size << "\n";
+                }
+            }
+            std::cout << "--------------------------------------\n";
+            // =========================================================================
 
             std::cout << "Tien hanh ghi file PDF thuc te...\n";
             DocumentWriters::PdfWriter pdf_writer;
@@ -215,9 +248,8 @@ int main(int argument_count, char* argument_values[]) {
                 std::cerr << "Loi Giai Doan 4: Khong the tao file PDF.\n";
                 return 1;
             }
-
             std::cout << "File PDF da duoc luu tai: " << output_pdf_path << "\n";
-        } 
+        }
         catch (const std::exception& error_message) {
             std::cerr << "Loi he thong: " << error_message.what() << "\n";
         }
@@ -230,7 +262,6 @@ int main(int argument_count, char* argument_values[]) {
         catch (const std::filesystem::filesystem_error& file_system_error) {
             std::cerr << "Canh bao xoa thu muc tam: " << file_system_error.what() << "\n";
         }
-
         return 0;
     }
 
