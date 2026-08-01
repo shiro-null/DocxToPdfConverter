@@ -4,24 +4,25 @@ project(DocxToPdfConverter VERSION 1.0 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED True)
 
-# Khai báo các thư viện cốt lõi luôn luôn phải có
+if(NOT DEFINED CMAKE_TOOLCHAIN_FILE AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../vcpkg/scripts/buildsystems/vcpkg.cmake")
+    set(CMAKE_TOOLCHAIN_FILE "${CMAKE_CURRENT_SOURCE_DIR}/../vcpkg/scripts/buildsystems/vcpkg.cmake" CACHE STRING "" FORCE)
+endif()
+
+if(NOT DEFINED VCPKG_TARGET_TRIPLET)
+    set(VCPKG_TARGET_TRIPLET "x64-windows" CACHE STRING "" FORCE)
+endif()
+
 find_package(freetype CONFIG REQUIRED)
-find_package(harfbuzz CONFIG REQUIRED)
 find_package(podofo CONFIG REQUIRED)
 find_package(miniz CONFIG REQUIRED)
 find_package(pugixml CONFIG REQUIRED)
-find_package(PNG REQUIRED)
 
-# Nạp đường dẫn chứa các tệp tiêu đề (Chỉ giữ lại thư mục gốc để ép buộc khai báo tường minh trong code)
-include_directories(
-    ${CMAKE_CURRENT_SOURCE_DIR}/include
-)
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include)
 
-# Nạp đầy đủ các thư viện và tệp tin bên ngoài thành một khối thống nhất
-add_executable(DocxToPdfConverter 
+add_executable(DocxToPdfConverter
     main.cpp
     src/core/d2p/layout_engine.cpp
-    src/core/d2p/page_manager.cpp 
+    src/core/d2p/page_manager.cpp
     src/core/d2p/text_layout_calculator.cpp
     src/core/d2p/image_layout_calculator.cpp
     src/core/d2p/table_layout_calculator.cpp
@@ -31,6 +32,6 @@ add_executable(DocxToPdfConverter
     src/writers/d2p/docx_writers.cpp
 )
 
-target_link_libraries(DocxToPdfConverter PRIVATE freetype harfbuzz::harfbuzz podofo::podofo miniz::miniz pugixml PNG::PNG)
+target_link_libraries(DocxToPdfConverter PRIVATE freetype podofo::podofo miniz::miniz pugixml)
 
 message(STATUS "BIEN DICH TOAN BO DU AN D2P THANH KHOI THONG NHAT")

@@ -157,6 +157,16 @@ int main(int argument_count, char* argument_values[]) {
                 }
             }
             std::cout << "-----------------------------------\n";
+
+            const std::filesystem::path demo_output_pdf_path = std::filesystem::current_path() / "demo_output.pdf";
+            std::cout << "Ghi file PDF demo qua writer...\n";
+            DocumentWriters::PdfWriter pdf_writer;
+            if (pdf_writer.write(final_layout_output, demo_output_pdf_path.string()) == false) {
+                std::cerr << "Loi: Khong the ghi file PDF demo.\n";
+                return 1;
+            }
+
+            std::cout << "File PDF demo da duoc luu tai: " << demo_output_pdf_path << "\n";
             std::cout << "Kiem tra Core hoan tat thanh cong!\n";
             
         } catch (const std::exception& error_message) {
