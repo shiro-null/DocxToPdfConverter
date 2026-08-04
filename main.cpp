@@ -211,7 +211,8 @@ int main(int argument_count, char* argument_values[]) {
         std::string xml_content = buffer.str();
         xml_file.close();
 
-        CoreLogic::DocumentDataInput input_document_data = DocumentReaders::parseWordDocument(xml_content);
+        DocumentReaders::DocxReader docx_reader;
+        CoreLogic::DocumentDataInput input_document_data = docx_reader.Parse(xml_content);
 
         if (input_document_data.document_blocks.empty()) {
             std::cerr << "Canh bao: Khong doc duoc khoi noi dung nao tu file XML!\n";
