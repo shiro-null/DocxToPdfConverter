@@ -13,6 +13,8 @@ namespace CoreLogic {
     // MỚI THÊM VÀO: CẤU HÌNH KÍCH THƯỚC VÀ LỀ TRANG
     // ============================================
     struct PageSetup {
+        enum class PageOrientation { Portrait, Landscape };
+
         // Kích thước khổ giấy chuẩn A4 tính theo điểm (Points): 595.28 x 841.89 pt
         float page_width_in_points = 595.28f;
         float page_height_in_points = 841.89f;
@@ -22,6 +24,33 @@ namespace CoreLogic {
         float margin_right_in_points = 72.0f;
         float margin_top_in_points = 72.0f;
         float margin_bottom_in_points = 72.0f;
+
+        // ============================================
+        // MỚI THÊM VÀO: HƯỚNG TRANG, LỀ GUTTER, KHOẢNG CÁCH ĐẦU/CHÂN TRANG
+        // ============================================
+        PageOrientation orientation = PageOrientation::Portrait;
+        float gutter_in_points = 0.0f;           // w:pgMar w:gutter
+        float header_distance_in_points = 0.0f;  // w:pgMar w:header (khoảng cách từ mép tới đầu trang)
+        float footer_distance_in_points = 0.0f;  // w:pgMar w:footer
+        int column_count = 1;                    // w:cols w:num
+    };
+
+    // ============================================
+    // MỚI THÊM VÀO: NGẮT PHẦN (SECTION BREAK)
+    // Đánh dấu ranh giới giữa hai phần, kèm cấu hình trang của phần mới.
+    // ============================================
+    struct InputSectionBreak {
+        PageSetup section_page_setup;
+        std::vector<std::string> header_part_references; // rId của header (điền ở bước đọc header/footer)
+        std::vector<std::string> footer_part_references; // rId của footer
+    };
+
+    enum class UnderlineStyle {
+        None, Single, Double, Thick, Dotted, Dashed, DotDash, DotDotDash, Wave, Words
+    };
+
+    enum class VerticalAlignment {
+        Baseline, Superscript, Subscript
     };
 
     struct InputTextRun {
@@ -31,6 +60,27 @@ namespace CoreLogic {
         bool is_bold = false;
         bool is_italic = false;
         bool is_underline = false;
+
+        // ============================================
+        // MỚI THÊM VÀO: ĐỊNH DẠNG RUN Ở MỨC KÝ TỰ
+        // ============================================
+        UnderlineStyle underline_style = UnderlineStyle::None;
+        bool is_strikethrough = false;   // w:strike / w:dstrike
+        bool is_small_caps = false;      // w:smallCaps
+        bool is_all_caps = false;        // w:caps
+        std::string text_color;          // Mã hex "#RRGGBB" hoặc rỗng (w:color)
+        std::string highlight_color;     // Tên màu đánh dấu (w:highlight) hoặc rỗng
+        VerticalAlignment vertical_alignment = VerticalAlignment::Baseline; // w:vertAlign
+        float character_spacing_in_points = 0.0f; // w:spacing (twips -> points)
+    };
+
+    struct TabStop {
+        enum class AlignmentType { Left, Center, Right, Decimal, Bar };
+        enum class LeaderType { None, Dot, Hyphen, Underscore, MiddleDot };
+
+        float position_in_points = 0.0f;
+        AlignmentType alignment_type = AlignmentType::Left;
+        LeaderType leader_type = LeaderType::None;
     };
 
     struct ParagraphFormat {
@@ -55,6 +105,19 @@ namespace CoreLogic {
         bool is_list_item = false;
         std::string list_prefix_text = "";        // Ký tự nhãn (Ví dụ: "1. ", "• ")
         float hanging_indent_in_points = 0.0f;    // Thụt lề treo cho nhãn
+
+        // ============================================
+        // MỚI THÊM VÀO: ĐIỀU KHIỂN NGẮT TRANG VÀ GIỮ DÒNG
+        // ============================================
+        bool page_break_before = false;    // w:pageBreakBefore (bắt đầu trang mới)
+        bool page_break_after = false;     // w:br type="page" xuất hiện trong đoạn
+        bool keep_with_next = false;       // w:keepNext
+        bool keep_lines = true;            // w:keepLines
+
+        // ============================================
+        // MỚI THÊM VÀO: TAB STOP
+        // ============================================
+        std::vector<TabStop> tab_stops;
     };
 
     struct InputParagraph {
@@ -110,10 +173,16 @@ namespace CoreLogic {
         ParagraphFormat::AlignmentType table_alignment = ParagraphFormat::AlignmentType::Center;
         float space_before_in_points = 0.0f;
         float space_after_in_points = 0.0f;
+
+        // ============================================
+        // MỚI THÊM VÀO: THỤT LỀ TRÁI CỦA BẢNG
+        // w:tblPr/w:tblInd (twips -> points)
+        // ============================================
+        float table_indent_in_points = 0.0f;
     };
 
     struct DocumentBlock {
-        std::variant<InputParagraph, InputImage, InputTable> block_element;
+        std::variant<InputParagraph, InputImage, InputTable, InputSectionBreak> block_element;
     };
 
     struct DocumentDataInput {

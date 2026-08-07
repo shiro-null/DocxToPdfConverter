@@ -1,6 +1,4 @@
 #include <iostream>
-#include <fstream>
-#include <sstream>
 #include <string>
 #include <variant>
 #include <filesystem>
@@ -185,7 +183,6 @@ int main(int argument_count, char* argument_values[]) {
         std::filesystem::path parent_directory = docx_file_path.parent_path();
         std::string file_name_without_extension = docx_file_path.stem().string();
         std::filesystem::path extracted_data_directory = parent_directory / "unzip" / file_name_without_extension;
-        std::filesystem::path xml_file_path = extracted_data_directory / "word" / "document.xml";
         std::filesystem::path output_pdf_path = parent_directory / (file_name_without_extension + ".pdf");
 
         std::cout << "==================================================\n";
@@ -200,19 +197,8 @@ int main(int argument_count, char* argument_values[]) {
         std::cout << "GIAI DOAN 2: DOC FILE XML SANG DU LIEU\n";
         std::cout << "==================================================\n";
 
-        std::ifstream xml_file(xml_file_path);
-        if (!xml_file.is_open()) {
-            std::cerr << "Loi Nghiem Trong: Khong the mo file XML: " << xml_file_path << "\n";
-            return 1;
-        }
-        
-        std::stringstream buffer;
-        buffer << xml_file.rdbuf();
-        std::string xml_content = buffer.str();
-        xml_file.close();
-
         DocumentReaders::DocxReader docx_reader;
-        CoreLogic::DocumentDataInput input_document_data = docx_reader.Parse(xml_content);
+        CoreLogic::DocumentDataInput input_document_data = docx_reader.Parse(extracted_data_directory);
 
         if (input_document_data.document_blocks.empty()) {
             std::cerr << "Canh bao: Khong doc duoc khoi noi dung nao tu file XML!\n";

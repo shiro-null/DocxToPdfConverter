@@ -35,6 +35,11 @@ namespace CoreLogic {
                 text_layout_calculator_reference
             );
         }
+
+        // Ngắt phần (section break): bộ đọc chỉ ghi nhận dữ liệu, layout engine
+        // chưa xử lý đổi trang/đổi khổ giấy tại đây (bước triển khai sau).
+        void operator()(const InputSectionBreak& /*input_section_break*/) const {
+        }
     };
 
     DocumentDataOutput LayoutEngine::calculate_document_layout(const DocumentDataInput& input_document_data) {
