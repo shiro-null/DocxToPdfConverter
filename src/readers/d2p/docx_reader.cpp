@@ -31,6 +31,7 @@ namespace DocumentReaders {
             std::filesystem::path package_root_directory;
             std::filesystem::path word_directory;
             std::string document_xml_content;
+            std::string document_relationships_xml_content;
             std::string numbering_xml_content;
             std::string styles_xml_content;
             std::string theme1_xml_content;
@@ -39,6 +40,7 @@ namespace DocumentReaders {
                 package_root_directory = extracted_docx_directory;
                 word_directory = package_root_directory / "word";
                 document_xml_content = read_text_file(word_directory / "document.xml");
+                document_relationships_xml_content = read_text_file(word_directory / "_rels" / "document.xml.rels");
                 numbering_xml_content = read_text_file(word_directory / "numbering.xml");
                 styles_xml_content = read_text_file(word_directory / "styles.xml");
                 theme1_xml_content = read_text_file(word_directory / "theme" / "theme1.xml");
@@ -65,6 +67,25 @@ namespace DocumentReaders {
                 return buffer.str();
             }
         };
+
+        class NumberingDefinition;
+        class ListNumberingCounters;
+        class StylesDefinition;
+        struct ParagraphExtraction;
+        using CoreLogic::ParagraphFormat;
+        void extractParagraphProperties(pugi::xml_node p_node, InputParagraph& para);
+        InputTable parseTable(pugi::xml_node tbl_node,
+                              const NumberingDefinition& numbering_definition,
+                              ListNumberingCounters& list_counters,
+                              const StylesDefinition& styles_definition,
+                              const std::map<std::string, std::string>& image_relationships,
+                              const std::filesystem::path& package_root_directory,
+                              const std::filesystem::path& word_directory);
+        void extractRunsRecursive(pugi::xml_node node, ParagraphExtraction& extraction,
+                                  const StylesDefinition& styles_definition, const InputTextRun& style_base_run,
+                                  const std::map<std::string, std::string>& image_relationships,
+                                  const std::filesystem::path& package_root_directory,
+                                  const std::filesystem::path& word_directory);
 
         // ===================================================================
         // PHÔNG CHỮ THEME (theme1.xml)
@@ -416,6 +437,7 @@ namespace DocumentReaders {
         // Kết quả trích xuất nội dung của một đoạn văn: chuỗi run và các cờ đặc biệt
         struct ParagraphExtraction {
             std::vector<InputTextRun> text_runs;
+            std::vector<InputImage> images;
             bool contains_page_break = false;
         };
 
@@ -439,6 +461,192 @@ namespace DocumentReaders {
             if (val == "words") return UnderlineStyle::Words;
             if (val == "none") return UnderlineStyle::None;
             return UnderlineStyle::Single;
+        }
+
+        std::map<std::string, std::string> parseRelationshipMap(const std::string& rels_xml_content) {
+            std::map<std::string, std::string> relationship_map;
+            if (rels_xml_content.empty()) {
+                return relationship_map;
+            }
+
+            pugi::xml_document rels_doc;
+            if (!rels_doc.load_string(rels_xml_content.c_str())) {
+                return relationship_map;
+            }
+
+            pugi::xml_node relationships_node = rels_doc.child("Relationships");
+            for (pugi::xml_node rel_node = relationships_node.child("Relationship");
+                 rel_node; rel_node = rel_node.next_sibling("Relationship")) {
+                std::string rel_id = rel_node.attribute("Id").as_string();
+                std::string target = rel_node.attribute("Target").as_string();
+                if (!rel_id.empty() && !target.empty()) {
+                    relationship_map[rel_id] = target;
+                }
+            }
+            return relationship_map;
+        }
+
+        std::filesystem::path resolveRelationshipTargetPath(const std::filesystem::path& package_root_directory,
+                                                            const std::filesystem::path& word_directory,
+                                                            const std::string& target) {
+            if (target.empty()) {
+                return {};
+            }
+
+            std::filesystem::path normalized_target(target);
+            if (target.rfind("/", 0) == 0) {
+                return (package_root_directory / target.substr(1)).lexically_normal();
+            }
+            if (target.rfind("word/", 0) == 0 || target.rfind("word\\", 0) == 0) {
+                return (package_root_directory / normalized_target).lexically_normal();
+            }
+            return (word_directory / normalized_target).lexically_normal();
+        }
+
+        pugi::xml_node find_first_descendant(pugi::xml_node node, const std::string& name) {
+            for (pugi::xml_node child = node.first_child(); child; child = child.next_sibling()) {
+                if (std::string(child.name()) == name) {
+                    return child;
+                }
+                pugi::xml_node descendant = find_first_descendant(child, name);
+                if (descendant) {
+                    return descendant;
+                }
+            }
+            return {};
+        }
+
+        void parseParagraphBorderNode(const pugi::xml_node border_node, ParagraphBorder& border) {
+            if (!border_node) {
+                return;
+            }
+
+            std::string border_val = border_node.attribute("w:val").as_string();
+            if (border_val.empty() || border_val == "none" || border_val == "nil") {
+                return;
+            }
+
+            border.has_border = true;
+            int sz_val = border_node.attribute("w:sz").as_int();
+            if (sz_val > 0) {
+                border.thickness_in_points = sz_val / 8.0f;
+            }
+            std::string color_val = border_node.attribute("w:color").as_string();
+            if (!color_val.empty() && color_val != "auto") {
+                border.color = color_val[0] == '#' ? color_val : "#" + color_val;
+            }
+        }
+
+        void parseTableBorderNode(const pugi::xml_node border_node, TableBorderEdge& border) {
+            if (!border_node) {
+                return;
+            }
+
+            std::string border_val = border_node.attribute("w:val").as_string();
+            if (border_val.empty() || border_val == "none" || border_val == "nil") {
+                return;
+            }
+
+            border.has_border = true;
+            int sz_val = border_node.attribute("w:sz").as_int();
+            if (sz_val > 0) {
+                border.thickness_in_points = sz_val / 8.0f;
+            }
+            std::string color_val = border_node.attribute("w:color").as_string();
+            if (!color_val.empty() && color_val != "auto") {
+                border.color = color_val[0] == '#' ? color_val : "#" + color_val;
+            }
+        }
+
+        void parseBorderGroup(const pugi::xml_node border_group_node, ParagraphBorders& borders) {
+            if (!border_group_node) {
+                return;
+            }
+
+            parseParagraphBorderNode(border_group_node.child("w:top"), borders.top);
+            parseParagraphBorderNode(border_group_node.child("w:bottom"), borders.bottom);
+            parseParagraphBorderNode(border_group_node.child("w:left"), borders.left);
+            parseParagraphBorderNode(border_group_node.child("w:right"), borders.right);
+        }
+
+        void parseBorderGroup(const pugi::xml_node border_group_node, TableBorders& borders) {
+            if (!border_group_node) {
+                return;
+            }
+
+            parseTableBorderNode(border_group_node.child("w:top"), borders.top);
+            parseTableBorderNode(border_group_node.child("w:bottom"), borders.bottom);
+            parseTableBorderNode(border_group_node.child("w:left"), borders.left);
+            parseTableBorderNode(border_group_node.child("w:right"), borders.right);
+        }
+
+        // Đọc kích thước ảnh VML từ thuộc tính style của v:shape
+        // (vd "width:144pt;height:90pt"). Trả về 0 nếu không tìm thấy.
+        void parseVmlShapeSize(const std::string& style_attribute, float& width_in_points, float& height_in_points) {
+            if (style_attribute.empty()) {
+                return;
+            }
+
+            std::istringstream style_stream(style_attribute);
+            std::string token;
+            while (std::getline(style_stream, token, ';')) {
+                std::string::size_type colon_position = token.find(':');
+                if (colon_position == std::string::npos) {
+                    continue;
+                }
+                std::string key = token.substr(0, colon_position);
+                std::string value = token.substr(colon_position + 1);
+                while (!key.empty() && key.back() == ' ') key.pop_back();
+                while (!value.empty() && value.front() == ' ') value.erase(0, 1);
+
+                if (key == "width") {
+                    width_in_points = std::stof(value);
+                } else if (key == "height") {
+                    height_in_points = std::stof(value);
+                }
+            }
+        }
+
+        CoreLogic::HeaderFooterReference::ReferenceType parseHeaderFooterReferenceType(const std::string& type_value) {
+            if (type_value == "first") {
+                return CoreLogic::HeaderFooterReference::ReferenceType::First;
+            }
+            if (type_value == "even") {
+                return CoreLogic::HeaderFooterReference::ReferenceType::Even;
+            }
+            return CoreLogic::HeaderFooterReference::ReferenceType::Default;
+        }
+
+        void parseSectionBreakReferences(pugi::xml_node sect_pr_node, InputSectionBreak& section_break) {
+            if (!sect_pr_node) {
+                return;
+            }
+
+            for (pugi::xml_node reference_node = sect_pr_node.child("w:headerReference");
+                 reference_node; reference_node = reference_node.next_sibling("w:headerReference")) {
+                HeaderFooterReference reference;
+                reference.reference_type = parseHeaderFooterReferenceType(reference_node.attribute("w:type").as_string());
+                reference.relationship_id = reference_node.attribute("r:id").as_string();
+                section_break.header_part_references.push_back(reference);
+            }
+
+            for (pugi::xml_node reference_node = sect_pr_node.child("w:footerReference");
+                 reference_node; reference_node = reference_node.next_sibling("w:footerReference")) {
+                HeaderFooterReference reference;
+                reference.reference_type = parseHeaderFooterReferenceType(reference_node.attribute("w:type").as_string());
+                reference.relationship_id = reference_node.attribute("r:id").as_string();
+                section_break.footer_part_references.push_back(reference);
+            }
+        }
+
+        std::string read_text_file_from_path(const std::filesystem::path& file_path) {
+            std::ifstream input_stream(file_path);
+            if (!input_stream.is_open()) {
+                return "";
+            }
+            std::stringstream buffer;
+            buffer << input_stream.rdbuf();
+            return buffer.str();
         }
 
         // Phân tích thuộc tính run trực tiếp; run được KHỞI TẠO trước đó từ
@@ -531,6 +739,49 @@ namespace DocumentReaders {
                 int spacing_val = character_spacing_node.attribute("w:val").as_int();
                 run.character_spacing_in_points = spacing_val / 20.0f;
             }
+
+            pugi::xml_node position_node = rPr.child("w:position");
+            if (position_node) {
+                int position_val = position_node.attribute("w:val").as_int();
+                run.baseline_shift_in_points = position_val / 2.0f;
+            }
+
+            pugi::xml_node shading_node = rPr.child("w:shd");
+            if (shading_node) {
+                std::string shading_fill = shading_node.attribute("w:fill").as_string();
+                if (!shading_fill.empty()) {
+                    run.shading_fill = shading_fill;
+                }
+            }
+
+            pugi::xml_node kern_node = rPr.child("w:kern");
+            if (kern_node) {
+                int kern_val = kern_node.attribute("w:val").as_int();
+                if (kern_val > 0) {
+                    run.kern_in_points = kern_val / 20.0f;
+                }
+            }
+
+            pugi::xml_node r_fonts_node = rPr.child("w:rFonts");
+            if (r_fonts_node) {
+                run.complex_script_font = r_fonts_node.attribute("w:cs").as_string();
+            }
+
+            pugi::xml_node sz_cs_node = rPr.child("w:szCs");
+            if (sz_cs_node) {
+                int sz_cs_val = sz_cs_node.attribute("w:val").as_int();
+                if (sz_cs_val > 0) {
+                    run.complex_script_font_size = sz_cs_val / 2.0f;
+                }
+            }
+
+            pugi::xml_node lang_node = rPr.child("w:lang");
+            if (lang_node) {
+                std::string language_val = lang_node.attribute("w:val").as_string();
+                if (!language_val.empty()) {
+                    run.language = language_val;
+                }
+            }
         }
 
         // Phân tích thuộc tính đoạn văn TRỰC TIẾP (từ w:pPr) và GỘP vào format.
@@ -562,9 +813,23 @@ namespace DocumentReaders {
                     format.space_after_in_points = spacing.attribute("w:after").as_int() / 20.0f;
                 }
 
+                std::string line_rule = spacing.attribute("w:lineRule").as_string();
+                if (line_rule == "exact") {
+                    format.line_spacing_rule = ParagraphFormat::LineSpacingRule::Exact;
+                } else if (line_rule == "atLeast") {
+                    format.line_spacing_rule = ParagraphFormat::LineSpacingRule::AtLeast;
+                } else {
+                    format.line_spacing_rule = ParagraphFormat::LineSpacingRule::Proportional;
+                }
+
                 int line_val = spacing.attribute("w:line").as_int();
                 if (line_val > 0) {
-                    format.line_spacing_multiplier = line_val / 240.0f;
+                    if (format.line_spacing_rule == ParagraphFormat::LineSpacingRule::Exact ||
+                        format.line_spacing_rule == ParagraphFormat::LineSpacingRule::AtLeast) {
+                        format.line_spacing_in_points = line_val / 20.0f;
+                    } else {
+                        format.line_spacing_multiplier = line_val / 240.0f;
+                    }
                 }
             }
 
@@ -602,6 +867,28 @@ namespace DocumentReaders {
             }
             if (pPr.child("w:keepLines")) {
                 format.keep_lines = isFormattingEnabled(pPr.child("w:keepLines"));
+            }
+
+            pugi::xml_node shading_node = pPr.child("w:shd");
+            if (shading_node) {
+                std::string shading_fill = shading_node.attribute("w:fill").as_string();
+                if (!shading_fill.empty()) {
+                    format.shading_fill = shading_fill;
+                }
+            }
+
+            pugi::xml_node p_borders_node = pPr.child("w:pBdr");
+            if (p_borders_node) {
+                parseBorderGroup(p_borders_node, format.borders);
+            }
+
+            pugi::xml_node outline_level_node = pPr.child("w:outlineLvl");
+            if (outline_level_node) {
+                format.outline_level = outline_level_node.attribute("w:val").as_int(-1);
+            }
+
+            if (pPr.child("w:contextualSpacing")) {
+                format.contextual_spacing = isFormattingEnabled(pPr.child("w:contextualSpacing"));
             }
 
             // Tab stop: w:tabs/w:tab
@@ -753,8 +1040,119 @@ namespace DocumentReaders {
             pugi::xml_node doc_defaults_ppr_node_;
         };
 
+        void appendBlocksFromContentNode(pugi::xml_node content_node,
+                                         std::vector<DocumentBlock>& blocks,
+                                         const NumberingDefinition& numbering_definition,
+                                         ListNumberingCounters& list_counters,
+                                         const StylesDefinition& styles_definition,
+                                         const std::map<std::string, std::string>& image_relationships,
+                                         const std::filesystem::path& package_root_directory,
+                                         const std::filesystem::path& word_directory) {
+            if (!content_node) {
+                return;
+            }
+
+            for (pugi::xml_node child = content_node.first_child(); child; child = child.next_sibling()) {
+                std::string name = child.name();
+
+                if (name == "w:p") {
+                    InputParagraph para;
+                    std::string paragraph_style_id;
+                    pugi::xml_node p_style_node = child.child("w:pPr").child("w:pStyle");
+                    if (p_style_node) {
+                        paragraph_style_id = p_style_node.attribute("w:val").as_string();
+                    }
+                    styles_definition.applyParagraphStyleBase(para.paragraph_format, paragraph_style_id);
+                    extractParagraphProperties(child, para);
+                    applyParagraphNumbering(child, para, numbering_definition, list_counters);
+
+                    InputTextRun style_base_run;
+                    styles_definition.applyRunDefaults(style_base_run, paragraph_style_id);
+
+                    ParagraphExtraction extraction;
+                    extractRunsRecursive(child, extraction, styles_definition, style_base_run,
+                                         image_relationships, package_root_directory, word_directory);
+                    para.text_runs = std::move(extraction.text_runs);
+                    para.paragraph_format.page_break_after = extraction.contains_page_break;
+
+                    if (!para.text_runs.empty()) {
+                        DocumentBlock block;
+                        block.block_element = para;
+                        blocks.push_back(block);
+                    }
+                    for (const InputImage& image : extraction.images) {
+                        DocumentBlock image_block;
+                        image_block.block_element = image;
+                        blocks.push_back(image_block);
+                    }
+                }
+                else if (name == "w:tbl") {
+                    InputTable table = parseTable(child, numbering_definition, list_counters, styles_definition,
+                                                  image_relationships, package_root_directory, word_directory);
+                    DocumentBlock block;
+                    block.block_element = table;
+                    blocks.push_back(block);
+                }
+                else if (name == "w:sdt") {
+                    pugi::xml_node sdt_pr_node = child.child("w:sdtPr");
+                    if (sdt_pr_node && sdt_pr_node.child("w:placeholder")) {
+                        continue;
+                    }
+                    pugi::xml_node sdt_content_node = child.child("w:sdtContent");
+                    if (sdt_content_node) {
+                        appendBlocksFromContentNode(sdt_content_node, blocks, numbering_definition,
+                                                    list_counters, styles_definition, image_relationships,
+                                                    package_root_directory, word_directory);
+                    }
+                }
+            }
+        }
+
+        void parseHeaderFooterPart(const std::filesystem::path& package_root_directory,
+                                   const std::filesystem::path& word_directory,
+                                   const std::string& relationship_target,
+                                   const NumberingDefinition& numbering_definition,
+                                   ListNumberingCounters& list_counters,
+                                   const StylesDefinition& styles_definition,
+                                   const std::map<std::string, std::string>& image_relationships,
+                                   HeaderFooterPart& header_footer_part) {
+            if (relationship_target.empty()) {
+                return;
+            }
+
+            std::filesystem::path resolved_path = resolveRelationshipTargetPath(package_root_directory, word_directory, relationship_target);
+            if (resolved_path.empty()) {
+                return;
+            }
+
+            std::string part_xml_content = read_text_file_from_path(resolved_path);
+            if (part_xml_content.empty()) {
+                return;
+            }
+
+            pugi::xml_document part_doc;
+            if (!part_doc.load_string(part_xml_content.c_str())) {
+                return;
+            }
+
+            pugi::xml_node content_node = part_doc.child("w:hdr");
+            if (!content_node) {
+                content_node = part_doc.child("w:ftr");
+            }
+            if (!content_node) {
+                content_node = part_doc.child("w:document").child("w:body");
+            }
+
+            appendBlocksFromContentNode(content_node, header_footer_part.content, numbering_definition,
+                                        list_counters, styles_definition, image_relationships,
+                                        package_root_directory, word_directory);
+        }
+
         void processRunNode(pugi::xml_node r_node, ParagraphExtraction& extraction,
-                            const StylesDefinition& styles_definition, const InputTextRun& style_base_run) {
+                            const StylesDefinition& styles_definition, const InputTextRun& style_base_run,
+                            const std::map<std::string, std::string>& image_relationships,
+                            const std::filesystem::path& package_root_directory,
+                            const std::filesystem::path& word_directory) {
             // Chú thích (footnote/endnote) chỉ là số tham chiếu ẩn: không xuất ra nội dung.
             if (r_node.child("w:footnoteReference") || r_node.child("w:endnoteReference")) {
                 return;
@@ -771,6 +1169,75 @@ namespace DocumentReaders {
                 styles_definition.applyCharacterStyleBase(base_run, rPr_node.child("w:rStyle").attribute("w:val").as_string());
             }
             parseRunProperties(rPr_node, base_run, styles_definition.themeFonts());
+
+            pugi::xml_node drawing_node = r_node.child("w:drawing");
+            if (drawing_node) {
+                pugi::xml_node blip_node = find_first_descendant(drawing_node, "a:blip");
+                if (blip_node) {
+                    std::string rel_id = blip_node.attribute("r:embed").as_string();
+                    auto relationship_it = image_relationships.find(rel_id);
+                    if (relationship_it != image_relationships.end()) {
+                        InputImage image;
+                        image.image_file_path = resolveRelationshipTargetPath(package_root_directory, word_directory, relationship_it->second).string();
+                        pugi::xml_node extent_node = find_first_descendant(drawing_node, "wp:extent");
+                        if (extent_node) {
+                            image.width_in_points = extent_node.attribute("cx").as_llong() / 12700.0f;
+                            image.height_in_points = extent_node.attribute("cy").as_llong() / 12700.0f;
+                        }
+                        if (find_first_descendant(drawing_node, "wp:anchor")) {
+                            image.is_floating = true;
+                        }
+                        if (find_first_descendant(drawing_node, "wp:wrapSquare")) {
+                            image.wrap_type = InputImage::WrapType::Square;
+                        } else if (find_first_descendant(drawing_node, "wp:wrapTight")) {
+                            image.wrap_type = InputImage::WrapType::Tight;
+                        } else if (find_first_descendant(drawing_node, "wp:wrapThrough")) {
+                            image.wrap_type = InputImage::WrapType::Through;
+                        } else if (find_first_descendant(drawing_node, "wp:wrapTopAndBottom")) {
+                            image.wrap_type = InputImage::WrapType::TopBottom;
+                        }
+                        pugi::xml_node pos_offset_node = find_first_descendant(drawing_node, "wp:posOffset");
+                        if (pos_offset_node) {
+                            image.offset_x_in_points = pos_offset_node.text().as_int() / 12700.0f;
+                        }
+                        pugi::xml_node pos_v_node = find_first_descendant(drawing_node, "wp:positionV");
+                        if (pos_v_node) {
+                            pugi::xml_node pos_offset_v = pos_v_node.child("wp:posOffset");
+                            if (pos_offset_v) {
+                                image.offset_y_in_points = pos_offset_v.text().as_int() / 12700.0f;
+                            }
+                        }
+                        pugi::xml_node rotation_node = find_first_descendant(drawing_node, "a:rotation");
+                        if (rotation_node) {
+                            image.rotation_degrees = rotation_node.text().as_float();
+                        }
+                        extraction.images.push_back(image);
+                    }
+                }
+            }
+
+            // Ảnh kiểu cũ (Word 97-2003 / tài liệu dùng VML): w:pict > v:shape > v:imagedata
+            pugi::xml_node pict_node = r_node.child("w:pict");
+            if (pict_node) {
+                pugi::xml_node imagedata_node = find_first_descendant(pict_node, "v:imagedata");
+                if (imagedata_node) {
+                    std::string rel_id = imagedata_node.attribute("r:id").as_string();
+                    auto relationship_it = image_relationships.find(rel_id);
+                    if (relationship_it != image_relationships.end()) {
+                        InputImage image;
+                        image.image_file_path = resolveRelationshipTargetPath(package_root_directory, word_directory, relationship_it->second).string();
+                        pugi::xml_node shape_node = find_first_descendant(pict_node, "v:shape");
+                        if (shape_node) {
+                            std::string style_attribute = shape_node.attribute("style").as_string();
+                            parseVmlShapeSize(style_attribute, image.width_in_points, image.height_in_points);
+                            if (style_attribute.find("position:absolute") != std::string::npos) {
+                                image.is_floating = true;
+                            }
+                        }
+                        extraction.images.push_back(image);
+                    }
+                }
+            }
 
             for (pugi::xml_node child = r_node.first_child(); child; child = child.next_sibling()) {
                 std::string node_name = child.name();
@@ -801,11 +1268,15 @@ namespace DocumentReaders {
         }
 
         void extractRunsRecursive(pugi::xml_node node, ParagraphExtraction& extraction,
-                                  const StylesDefinition& styles_definition, const InputTextRun& style_base_run) {
+                                  const StylesDefinition& styles_definition, const InputTextRun& style_base_run,
+                                  const std::map<std::string, std::string>& image_relationships,
+                                  const std::filesystem::path& package_root_directory,
+                                  const std::filesystem::path& word_directory) {
             if (!node) return;
 
             if (std::string(node.name()) == "w:r") {
-                processRunNode(node, extraction, styles_definition, style_base_run);
+                processRunNode(node, extraction, styles_definition, style_base_run,
+                               image_relationships, package_root_directory, word_directory);
                 return;
             }
 
@@ -820,7 +1291,8 @@ namespace DocumentReaders {
             }
 
             for (pugi::xml_node child = node.first_child(); child; child = child.next_sibling()) {
-                extractRunsRecursive(child, extraction, styles_definition, style_base_run);
+                extractRunsRecursive(child, extraction, styles_definition, style_base_run,
+                                      image_relationships, package_root_directory, word_directory);
             }
         }
 
@@ -969,8 +1441,33 @@ namespace DocumentReaders {
                 table.table_indent_in_points = tbl_ind_node.attribute("w:w").as_int() / 20.0f;
             }
 
+            pugi::xml_node tbl_style_node = tblPr.child("w:tblStyle");
+            if (tbl_style_node) {
+                table.table_style_id = tbl_style_node.attribute("w:val").as_string();
+            }
+
+            pugi::xml_node tbl_layout_node = tblPr.child("w:tblLayout");
+            if (tbl_layout_node) {
+                std::string layout_type = tbl_layout_node.attribute("w:type").as_string();
+                if (layout_type == "autofit") {
+                    table.layout_type = InputTable::LayoutType::Autofit;
+                }
+            }
+
+            pugi::xml_node tbl_grid_node = tbl_node.child("w:tblGrid");
+            if (tbl_grid_node) {
+                for (pugi::xml_node grid_col_node = tbl_grid_node.child("w:gridCol");
+                     grid_col_node; grid_col_node = grid_col_node.next_sibling("w:gridCol")) {
+                    int width_twips = grid_col_node.attribute("w:w").as_int();
+                    if (width_twips > 0) {
+                        table.grid_column_widths.push_back(width_twips / 20.0f);
+                    }
+                }
+            }
+
             pugi::xml_node tbl_borders_node = tblPr.child("w:tblBorders");
             if (tbl_borders_node) {
+                parseBorderGroup(tbl_borders_node, table.borders);
                 bool has_any_border = false;
                 float maximum_border_thickness = table.border_line_thickness;
                 for (pugi::xml_node side_node = tbl_borders_node.first_child();
@@ -980,7 +1477,6 @@ namespace DocumentReaders {
                         continue;
                     }
                     has_any_border = true;
-                    // w:sz của khung bảng tính theo đơn vị 1/8 điểm (eighths of a point)
                     int sz_val = side_node.attribute("w:sz").as_int();
                     if (sz_val > 0) {
                         maximum_border_thickness = std::max(maximum_border_thickness, sz_val / 8.0f);
@@ -988,6 +1484,11 @@ namespace DocumentReaders {
                 }
                 table.has_border_lines = has_any_border;
                 table.border_line_thickness = maximum_border_thickness;
+            }
+
+            pugi::xml_node tbl_cell_spacing_node = tblPr.child("w:tblCellSpacing");
+            if (tbl_cell_spacing_node && tbl_cell_spacing_node.attribute("w:w")) {
+                table.cell_spacing = tbl_cell_spacing_node.attribute("w:w").as_int() / 20.0f;
             }
 
             pugi::xml_node tbl_cell_mar_node = tblPr.child("w:tblCellMar");
@@ -1011,15 +1512,83 @@ namespace DocumentReaders {
             }
         }
 
+        void parseRowProperties(pugi::xml_node trPr, TableRow& row) {
+            if (!trPr) {
+                return;
+            }
+
+            pugi::xml_node tr_height_node = trPr.child("w:trHeight");
+            if (tr_height_node) {
+                row.height_in_points = tr_height_node.attribute("w:val").as_int() / 20.0f;
+                std::string height_rule = tr_height_node.attribute("w:hRule").as_string();
+                if (height_rule == "atLeast") {
+                    row.height_rule = TableRow::HeightRule::AtLeast;
+                } else if (height_rule == "exact") {
+                    row.height_rule = TableRow::HeightRule::Exact;
+                } else {
+                    row.height_rule = TableRow::HeightRule::Auto;
+                }
+            }
+
+            if (trPr.child("w:tblHeader")) {
+                row.is_header_row = true;
+            }
+        }
+
+        void parseCellProperties(pugi::xml_node tcPr, TableCell& cell) {
+            if (!tcPr) {
+                return;
+            }
+
+            pugi::xml_node v_align_node = tcPr.child("w:vAlign");
+            if (v_align_node) {
+                std::string align_val = v_align_node.attribute("w:val").as_string();
+                if (align_val == "center") {
+                    cell.vertical_alignment = TableCell::VerticalAlignment::Middle;
+                } else if (align_val == "bottom") {
+                    cell.vertical_alignment = TableCell::VerticalAlignment::Bottom;
+                } else {
+                    cell.vertical_alignment = TableCell::VerticalAlignment::Top;
+                }
+            }
+
+            pugi::xml_node shading_node = tcPr.child("w:shd");
+            if (shading_node) {
+                std::string shading_fill = shading_node.attribute("w:fill").as_string();
+                if (!shading_fill.empty()) {
+                    cell.shading_fill = shading_fill;
+                }
+            }
+
+            pugi::xml_node tc_borders_node = tcPr.child("w:tcBorders");
+            if (tc_borders_node) {
+                parseBorderGroup(tc_borders_node, cell.borders);
+            }
+
+            pugi::xml_node tc_w_node = tcPr.child("w:tcW");
+            if (tc_w_node) {
+                std::string width_type = tc_w_node.attribute("w:type").as_string();
+                if (width_type == "pct") {
+                    cell.width_percent = tc_w_node.attribute("w:w").as_float();
+                }
+            }
+        }
+
         InputTable parseTable(pugi::xml_node tbl_node,
                               const NumberingDefinition& numbering_definition,
                               ListNumberingCounters& list_counters,
-                              const StylesDefinition& styles_definition);
+                              const StylesDefinition& styles_definition,
+                              const std::map<std::string, std::string>& image_relationships,
+                              const std::filesystem::path& package_root_directory,
+                              const std::filesystem::path& word_directory);
 
         void parseCellContent(pugi::xml_node tc_node, std::vector<DocumentBlock>& cell_contents,
                               const NumberingDefinition& numbering_definition,
                               ListNumberingCounters& list_counters,
-                              const StylesDefinition& styles_definition) {
+                              const StylesDefinition& styles_definition,
+                              const std::map<std::string, std::string>& image_relationships,
+                              const std::filesystem::path& package_root_directory,
+                              const std::filesystem::path& word_directory) {
             for (pugi::xml_node child = tc_node.first_child(); child; child = child.next_sibling()) {
                 std::string name = child.name();
 
@@ -1038,18 +1607,25 @@ namespace DocumentReaders {
                     styles_definition.applyRunDefaults(style_base_run, paragraph_style_id);
 
                     ParagraphExtraction extraction;
-                    extractRunsRecursive(child, extraction, styles_definition, style_base_run);
+                    extractRunsRecursive(child, extraction, styles_definition, style_base_run,
+                                         image_relationships, package_root_directory, word_directory);
                     para.text_runs = std::move(extraction.text_runs);
                     para.paragraph_format.page_break_after = extraction.contains_page_break;
 
-                    if (para.text_runs.empty()) continue;
-
-                    DocumentBlock block;
-                    block.block_element = para;
-                    cell_contents.push_back(block);
+                    if (!para.text_runs.empty()) {
+                        DocumentBlock block;
+                        block.block_element = para;
+                        cell_contents.push_back(block);
+                    }
+                    for (const InputImage& image : extraction.images) {
+                        DocumentBlock image_block;
+                        image_block.block_element = image;
+                        cell_contents.push_back(image_block);
+                    }
                 }
                 else if (name == "w:tbl") {
-                    InputTable nested_table = parseTable(child, numbering_definition, list_counters, styles_definition);
+                    InputTable nested_table = parseTable(child, numbering_definition, list_counters, styles_definition,
+                                                         image_relationships, package_root_directory, word_directory);
 
                     DocumentBlock block;
                     block.block_element = nested_table;
@@ -1061,7 +1637,10 @@ namespace DocumentReaders {
         InputTable parseTable(pugi::xml_node tbl_node,
                               const NumberingDefinition& numbering_definition,
                               ListNumberingCounters& list_counters,
-                              const StylesDefinition& styles_definition) {
+                              const StylesDefinition& styles_definition,
+                              const std::map<std::string, std::string>& image_relationships,
+                              const std::filesystem::path& package_root_directory,
+                              const std::filesystem::path& word_directory) {
             InputTable table;
             TableCellMargins table_default_margins;
             parseTableProperties(tbl_node, table, table_default_margins);
@@ -1079,6 +1658,7 @@ namespace DocumentReaders {
             for (pugi::xml_node tr_node = tbl_node.child("w:tr"); tr_node; tr_node = tr_node.next_sibling("w:tr")) {
                 RowBuildData row_data;
                 int grid_column_index = 0;
+                parseRowProperties(tr_node.child("w:trPr"), row_data.row);
 
                 for (pugi::xml_node tc_node = tr_node.child("w:tc"); tc_node; tc_node = tc_node.next_sibling("w:tc")) {
                     TableCell cell;
@@ -1103,7 +1683,9 @@ namespace DocumentReaders {
                     }
 
                     parseCellMargins(tcPr, table_default_margins, cell);
-                    parseCellContent(tc_node, cell.cell_contents, numbering_definition, list_counters, styles_definition);
+                    parseCellProperties(tcPr, cell);
+                    parseCellContent(tc_node, cell.cell_contents, numbering_definition, list_counters, styles_definition,
+                                     image_relationships, package_root_directory, word_directory);
 
                     row_data.row.table_cells.push_back(cell);
                     row_data.grid_column_indices.push_back(grid_column_index);
@@ -1175,6 +1757,8 @@ namespace DocumentReaders {
         StylesDefinition styles_definition;
         styles_definition.load(context.styles_xml_content, context.theme1_xml_content);
 
+        std::map<std::string, std::string> image_relationships = parseRelationshipMap(context.document_relationships_xml_content);
+
         pugi::xml_document doc;
         pugi::xml_parse_result result = doc.load_string(context.document_xml_content.c_str());
 
@@ -1208,6 +1792,7 @@ namespace DocumentReaders {
                 if (paragraph_sect_pr) {
                     InputSectionBreak section_break;
                     parsePageSetup(paragraph_sect_pr, section_break.section_page_setup);
+                    parseSectionBreakReferences(paragraph_sect_pr, section_break);
 
                     DocumentBlock section_break_block;
                     section_break_block.block_element = section_break;
@@ -1218,18 +1803,25 @@ namespace DocumentReaders {
                 styles_definition.applyRunDefaults(style_base_run, paragraph_style_id);
 
                 ParagraphExtraction extraction;
-                extractRunsRecursive(child, extraction, styles_definition, style_base_run);
+                extractRunsRecursive(child, extraction, styles_definition, style_base_run,
+                                     image_relationships, context.package_root_directory, context.word_directory);
                 para.text_runs = std::move(extraction.text_runs);
                 para.paragraph_format.page_break_after = extraction.contains_page_break;
 
-                if (para.text_runs.empty()) continue;
-
-                DocumentBlock block;
-                block.block_element = para;
-                output.document_blocks.push_back(block);
+                if (!para.text_runs.empty()) {
+                    DocumentBlock block;
+                    block.block_element = para;
+                    output.document_blocks.push_back(block);
+                }
+                for (const InputImage& image : extraction.images) {
+                    DocumentBlock image_block;
+                    image_block.block_element = image;
+                    output.document_blocks.push_back(image_block);
+                }
             }
             else if (name == "w:tbl") {
-                InputTable table = parseTable(child, numbering_definition, list_counters, styles_definition);
+                InputTable table = parseTable(child, numbering_definition, list_counters, styles_definition,
+                                              image_relationships, context.package_root_directory, context.word_directory);
 
                 DocumentBlock block;
                 block.block_element = table;
@@ -1237,10 +1829,67 @@ namespace DocumentReaders {
             }
         }
 
-        // Phần cuối cùng của tài liệu: w:sectPr là con trực tiếp của w:body
+        // Phần cuối cùng của tài liệu: w:sectPr là con trực tiếp của w:body.
+        // Lưu page setup cho toàn tài liệu và tạo một InputSectionBreak để các
+        // tham chiếu đầu/ chân trang (w:headerReference/w:footerReference) của
+        // phần cuối được xử lý giống như mọi phần khác.
         pugi::xml_node body_sect_pr = body.child("w:sectPr");
         if (body_sect_pr) {
-            parsePageSetup(body_sect_pr, output.page_setup);
+            InputSectionBreak section_break;
+            parsePageSetup(body_sect_pr, section_break.section_page_setup);
+            parseSectionBreakReferences(body_sect_pr, section_break);
+            output.page_setup = section_break.section_page_setup;
+
+            DocumentBlock section_break_block;
+            section_break_block.block_element = section_break;
+            output.document_blocks.push_back(section_break_block);
+        }
+
+        std::set<std::string> seen_header_footer_parts;
+        for (const DocumentBlock& block : output.document_blocks) {
+            if (std::holds_alternative<InputSectionBreak>(block.block_element)) {
+                InputSectionBreak section_break = std::get<InputSectionBreak>(block.block_element);
+                for (const HeaderFooterReference& header_reference : section_break.header_part_references) {
+                    if (header_reference.relationship_id.empty()) {
+                        continue;
+                    }
+                    std::string resolved_target = image_relationships.count(header_reference.relationship_id) > 0
+                        ? image_relationships.at(header_reference.relationship_id)
+                        : "";
+                    if (resolved_target.empty() || seen_header_footer_parts.count(resolved_target) > 0) {
+                        continue;
+                    }
+                    HeaderFooterPart part;
+                    part.part_name = resolved_target;
+                    parseHeaderFooterPart(context.package_root_directory, context.word_directory, resolved_target,
+                                          numbering_definition, list_counters, styles_definition,
+                                          image_relationships, part);
+                    if (!part.content.empty()) {
+                        output.header_footer_parts.push_back(part);
+                        seen_header_footer_parts.insert(resolved_target);
+                    }
+                }
+                for (const HeaderFooterReference& footer_reference : section_break.footer_part_references) {
+                    if (footer_reference.relationship_id.empty()) {
+                        continue;
+                    }
+                    std::string resolved_target = image_relationships.count(footer_reference.relationship_id) > 0
+                        ? image_relationships.at(footer_reference.relationship_id)
+                        : "";
+                    if (resolved_target.empty() || seen_header_footer_parts.count(resolved_target) > 0) {
+                        continue;
+                    }
+                    HeaderFooterPart part;
+                    part.part_name = resolved_target;
+                    parseHeaderFooterPart(context.package_root_directory, context.word_directory, resolved_target,
+                                          numbering_definition, list_counters, styles_definition,
+                                          image_relationships, part);
+                    if (!part.content.empty()) {
+                        output.header_footer_parts.push_back(part);
+                        seen_header_footer_parts.insert(resolved_target);
+                    }
+                }
+            }
         }
 
         return output;

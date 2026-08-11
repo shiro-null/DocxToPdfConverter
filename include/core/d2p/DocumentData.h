@@ -39,10 +39,17 @@ namespace CoreLogic {
     // MỚI THÊM VÀO: NGẮT PHẦN (SECTION BREAK)
     // Đánh dấu ranh giới giữa hai phần, kèm cấu hình trang của phần mới.
     // ============================================
+    struct HeaderFooterReference {
+        enum class ReferenceType { Default, First, Even };
+
+        ReferenceType reference_type = ReferenceType::Default;
+        std::string relationship_id;
+    };
+
     struct InputSectionBreak {
         PageSetup section_page_setup;
-        std::vector<std::string> header_part_references; // rId của header (điền ở bước đọc header/footer)
-        std::vector<std::string> footer_part_references; // rId của footer
+        std::vector<HeaderFooterReference> header_part_references;
+        std::vector<HeaderFooterReference> footer_part_references;
     };
 
     enum class UnderlineStyle {
@@ -72,6 +79,12 @@ namespace CoreLogic {
         std::string highlight_color;     // Tên màu đánh dấu (w:highlight) hoặc rỗng
         VerticalAlignment vertical_alignment = VerticalAlignment::Baseline; // w:vertAlign
         float character_spacing_in_points = 0.0f; // w:spacing (twips -> points)
+        float baseline_shift_in_points = 0.0f; // w:position (half-points -> points)
+        std::string shading_fill; // w:shd @w:fill
+        float kern_in_points = 0.0f; // w:kern
+        std::string complex_script_font;
+        float complex_script_font_size = 0.0f;
+        std::string language; // w:lang @w:val
     };
 
     struct TabStop {
@@ -83,10 +96,27 @@ namespace CoreLogic {
         LeaderType leader_type = LeaderType::None;
     };
 
+    struct ParagraphBorder {
+        bool has_border = false;
+        float thickness_in_points = 0.0f;
+        std::string color;
+    };
+
+    struct ParagraphBorders {
+        ParagraphBorder top;
+        ParagraphBorder bottom;
+        ParagraphBorder left;
+        ParagraphBorder right;
+    };
+
     struct ParagraphFormat {
         enum class AlignmentType { Left, Center, Right, Justify };
+        enum class LineSpacingRule { Proportional, Exact, AtLeast };
+
         AlignmentType alignment_type = AlignmentType::Left;
-        float line_spacing_multiplier = 1.0f; 
+        float line_spacing_multiplier = 1.0f;
+        LineSpacingRule line_spacing_rule = LineSpacingRule::Proportional;
+        float line_spacing_in_points = 0.0f;
         
         // Khoảng cách đoạn văn (Space Before / Space After)
         float space_before_in_points = 0.0f;
@@ -118,6 +148,11 @@ namespace CoreLogic {
         // MỚI THÊM VÀO: TAB STOP
         // ============================================
         std::vector<TabStop> tab_stops;
+
+        std::string shading_fill;
+        ParagraphBorders borders;
+        int outline_level = -1;
+        bool contextual_spacing = false;
     };
 
     struct InputParagraph {
@@ -129,6 +164,8 @@ namespace CoreLogic {
     // CẬP NHẬT: BỔ SUNG CĂN LỀ VÀ KHOẢNG HỞ CHO HÌNH ẢNH
     // ============================================
     struct InputImage {
+        enum class WrapType { None, Square, Tight, Through, TopBottom };
+
         std::string image_file_path; 
         float width_in_points = 0.0f;         
         float height_in_points = 0.0f;
@@ -136,6 +173,11 @@ namespace CoreLogic {
         ParagraphFormat::AlignmentType image_alignment = ParagraphFormat::AlignmentType::Center;
         float space_before_in_points = 0.0f;
         float space_after_in_points = 0.0f;
+        bool is_floating = false;
+        WrapType wrap_type = WrapType::None;
+        float offset_x_in_points = 0.0f;
+        float offset_y_in_points = 0.0f;
+        float rotation_degrees = 0.0f;
     };
 
     struct DocumentBlock; 
@@ -143,9 +185,25 @@ namespace CoreLogic {
     // ============================================
     // CẬP NHẬT: BỔ SUNG GỘP Ô VÀ LỀ ĐỆM CHO Ô BẢNG
     // ============================================
+    struct TableBorderEdge {
+        bool has_border = false;
+        float thickness_in_points = 0.0f;
+        std::string color;
+    };
+
+    struct TableBorders {
+        TableBorderEdge top;
+        TableBorderEdge bottom;
+        TableBorderEdge left;
+        TableBorderEdge right;
+    };
+
     struct TableCell {
+        enum class VerticalAlignment { Top, Middle, Bottom };
+
         std::vector<DocumentBlock> cell_contents; 
         float width_in_points = 0.0f; 
+        float width_percent = 0.0f;
         
         // Thuộc tính gộp ô (Merge cells)
         int column_span = 1; 
@@ -156,16 +214,26 @@ namespace CoreLogic {
         float padding_right_in_points = 4.0f;
         float padding_top_in_points = 4.0f;
         float padding_bottom_in_points = 4.0f;
+        VerticalAlignment vertical_alignment = VerticalAlignment::Top;
+        std::string shading_fill;
+        TableBorders borders;
     };
 
     struct TableRow {
+        enum class HeightRule { Auto, AtLeast, Exact };
+
         std::vector<TableCell> table_cells;
+        float height_in_points = 0.0f;
+        HeightRule height_rule = HeightRule::Auto;
+        bool is_header_row = false;
     };
 
     // ============================================
     // CẬP NHẬT: BỔ SUNG CĂN LỀ VÀ KHUNG CHO BẢNG
     // ============================================
     struct InputTable {
+        enum class LayoutType { Fixed, Autofit };
+
         std::vector<TableRow> table_rows;
         bool has_border_lines = true;
         float border_line_thickness = 1.0f;
@@ -179,15 +247,26 @@ namespace CoreLogic {
         // w:tblPr/w:tblInd (twips -> points)
         // ============================================
         float table_indent_in_points = 0.0f;
+        std::string table_style_id;
+        LayoutType layout_type = LayoutType::Fixed;
+        std::vector<float> grid_column_widths;
+        TableBorders borders;
+        float cell_spacing = 0.0f;
     };
 
     struct DocumentBlock {
         std::variant<InputParagraph, InputImage, InputTable, InputSectionBreak> block_element;
     };
 
+    struct HeaderFooterPart {
+        std::string part_name;
+        std::vector<DocumentBlock> content;
+    };
+
     struct DocumentDataInput {
         PageSetup page_setup; // Bổ sung cấu hình trang vào dữ liệu đầu vào
         std::vector<DocumentBlock> document_blocks;
+        std::vector<HeaderFooterPart> header_footer_parts;
     };
 
     // ========================================================
