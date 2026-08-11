@@ -26,6 +26,11 @@ add_executable(DocxToPdfConverter
     src/core/d2p/table_layout_calculator.cpp
     src/core/d2p/font_manager.cpp
     src/readers/d2p/docx_reader.cpp
+    src/readers/d2p/docx_styles.cpp
+    src/readers/d2p/docx_numbering.cpp
+    src/readers/d2p/docx_paragraphs.cpp
+    src/readers/d2p/docx_tables.cpp
+    src/readers/d2p/docx_sections.cpp
     src/readers/d2p/docx_unzip.cpp
     src/writers/d2p/docx_writers.cpp
 )
