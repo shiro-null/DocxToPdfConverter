@@ -260,6 +260,8 @@ namespace CoreLogic {
 
     struct HeaderFooterPart {
         std::string part_name;
+        HeaderFooterReference::ReferenceType reference_type = HeaderFooterReference::ReferenceType::Default;
+        bool is_footer = false;
         std::vector<DocumentBlock> content;
     };
 
