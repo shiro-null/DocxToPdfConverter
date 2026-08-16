@@ -13,6 +13,7 @@
 
 // Include all header‑only implementations used by the reader
 #include "readers/d2p/DocxReader.h"
+#include "readers/d2p/docx_internal.h"
 #include "readers/d2p/docx_numbering.h"
 #include "readers/d2p/docx_paragraphs.h"
 #include "readers/d2p/docx_sections.h"

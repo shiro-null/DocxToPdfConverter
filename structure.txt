@@ -30,6 +30,12 @@ Directories:
                 DocxReader.h
                 DocxUnzipper.h
                 IDocumentReader.h
+                docx_internal.h           (moved from src/readers/d2p)
+                docx_numbering.h          (moved from src/readers/d2p)
+                docx_paragraphs.h         (moved from src/readers/d2p)
+                docx_sections.h           (moved from src/readers/d2p)
+                docx_styles.h             (moved from src/readers/d2p)
+                docx_tables.h             (moved from src/readers/d2p)
 
         writers/
             d2p/
@@ -64,13 +70,7 @@ Directories:
 
         readers/
             d2p/
-                docx_internal.h
-                docx_numbering.cpp
-                docx_paragraphs.cpp
                 docx_reader.cpp
-                docx_sections.cpp
-                docx_styles.cpp
-                docx_tables.cpp
                 docx_unzip.cpp
 
         writers/
@@ -95,4 +95,9 @@ Notes:
 - This file records the `covert_pdf` sub-tree of the workspace.
 - Build artifacts (`build/`), local config (`.vscode/`), vcpkg downloads
     (`vcpkg_installed/`), executables and `test_data/unzip/` are gitignored and
-    intentionally omitted. Run `tree /F` from the repo root for a full snapshot.
+    intentionally omitted.
+- All internal Docx parser headers (docx_internal.h, docx_numbering.h, etc.) have
+    been moved from `src/readers/d2p/` to `include/readers/d2p/` to centralize
+    all public and internal includes under the `include/` root.
+- The corresponding implementations are header-only and are included directly
+    via `docx_reader.cpp`.
