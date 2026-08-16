@@ -12,11 +12,12 @@
 #include "readers/d2p/DocxReader.h"
 
 // Include all header‑only implementations used by the reader
-#include "docx_numbering.h"
-#include "docx_paragraphs.h"
-#include "docx_sections.h"
-#include "docx_styles.h"
-#include "docx_tables.h"
+#include "readers/d2p/DocxReader.h"
+#include "readers/d2p/docx_numbering.h"
+#include "readers/d2p/docx_paragraphs.h"
+#include "readers/d2p/docx_sections.h"
+#include "readers/d2p/docx_styles.h"
+#include "readers/d2p/docx_tables.h"
 
 using namespace CoreLogic;
 
