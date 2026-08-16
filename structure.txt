@@ -1,103 +1,1528 @@
-Folder PATH listing for repository: c:\Git_projects\tool_pdf\covert_pdf
-
-Files:
-    .gitignore
-    CMakeLists.txt
-    CMakePresets.json
-    main.cpp
-    readme.md
-    repomix-output.xml
-    structure.txt
-    vcpkg.json
-
-Directories:
-    build/
-        (build output; ignored by git)
-
-    include/
-        core/
-            d2p/
-                DocumentData.h
-                FontManager.h
-                ImageLayoutCalculator.h
-                LayoutEngine.h
-                PageManager.h
-                TableLayoutCalculator.h
-                TextLayoutCalculator.h
-
-        readers/
-            d2p/
-                DocxReader.h
-                DocxUnzipper.h
-                IDocumentReader.h
-                docx_internal.h           (moved from src/readers/d2p)
-                docx_numbering.h          (moved from src/readers/d2p)
-                docx_paragraphs.h         (moved from src/readers/d2p)
-                docx_sections.h           (moved from src/readers/d2p)
-                docx_styles.h             (moved from src/readers/d2p)
-                docx_tables.h             (moved from src/readers/d2p)
-
-        writers/
-            d2p/
-                IDocumentWriter.h
-                PdfWriter.h
-
-    script-project/
-        archive.txt
-        build guide.txt
-        challenge.txt
-        core_logic.md
-        core_optimized.md
-        corelogic.md
-        Ecma Office Open XML Part 1 - Fundamentals And Markup Language Reference.pdf
-        Ecma Office Open XML Part 2 - Open Packaging Conventions.pdf
-        pdf_to_docx_roadmap.md
-        roadmap_feature_paper.md
-        roadmap_xml.md
-        script.txt
-        step.txt
-        structur.txt
-
-    src/
-        core/
-            d2p/
-                font_manager.cpp
-                image_layout_calculator.cpp
-                layout_engine.cpp
-                page_manager.cpp
-                table_layout_calculator.cpp
-                text_layout_calculator.cpp
-
-        readers/
-            d2p/
-                docx_reader.cpp
-                docx_unzip.cpp
-
-        writers/
-            d2p/
-                docx_writers.cpp
-
-    test_data/
-        BM.01-QT.XN.202-Carcinoma nguyên phát ở CTC trên mẫu khoét chóp CTC.docx
-        BM.01-QT.XN.203-Carcinoma nguyên phát ở CTC trên bệnh phẩm cắt tử cung.docx
-        BM.01-QT.XN.204-Bệnh phẩm phẫu thuật sarcoma ở tử cung (1).docx
-        BM.01-QT.XN.205-Bệnh phẩm phẫu thuật u ác tính của nguyên bào nuôi thai kì.docx
-        BM.01-QT.XN.206-Bệnh phẩm phẫu thuật của carcinoma và carcinosarcoma ở NMTC.docx
-        BM.01-QT.XN.208-Bệnh phẩm phẫu thuật bệnh lí ác tính nguyên phát ở ODT, BT, PM.docx
-        SyntheticImages.docx
-        SyntheticImages.pdf
-        TestForTableRead.docx
-        TestForTableRead.pdf
-        TestForTexts.docx
-        TestForTexts.pdf
-
-Notes:
-- This file records the `covert_pdf` sub-tree of the workspace.
-- Build artifacts (`build/`), local config (`.vscode/`), vcpkg downloads
-    (`vcpkg_installed/`), executables and `test_data/unzip/` are gitignored and
-    intentionally omitted.
-- All internal Docx parser headers (docx_internal.h, docx_numbering.h, etc.) have
-    been moved from `src/readers/d2p/` to `include/readers/d2p/` to centralize
-    all public and internal includes under the `include/` root.
-- The corresponding implementations are header-only and are included directly
-    via `docx_reader.cpp`.
+Folder PATH listing for volume New Volume
+Volume serial number is 90B5-1190
+D:.
+│   .gitignore
+│   CMakeLists.txt
+│   CMakePresets.json
+│   main.cpp
+│   readme.md
+│   repomix-output.xml
+│   structure.txt
+│   vcpkg.json
+│   
+├───.vscode
+│       settings.json
+│       
+├───build
+│   │   ALL_BUILD.vcxproj
+│   │   ALL_BUILD.vcxproj.filters
+│   │   CMakeCache.txt
+│   │   cmake_install.cmake
+│   │   DocxToPdfConverter.sln
+│   │   DocxToPdfConverter.vcxproj
+│   │   DocxToPdfConverter.vcxproj.filters
+│   │   DocxUnzipper.vcxproj
+│   │   DocxUnzipper.vcxproj.filters
+│   │   linkerrors.txt
+│   │   TextExtractor.vcxproj
+│   │   TextExtractor.vcxproj.filters
+│   │   vcpkg-manifest-install.log
+│   │   XmlTreeDumper.vcxproj
+│   │   XmlTreeDumper.vcxproj.filters
+│   │   ZERO_CHECK.vcxproj
+│   │   ZERO_CHECK.vcxproj.filters
+│   │   
+│   ├───.cmake
+│   │   └───api
+│   │       └───v1
+│   │           ├───query
+│   │           │   └───client-vscode
+│   │           │           query.json
+│   │           │           
+│   │           └───reply
+│   │                   cache-v2-b9ee0d3989b2c8913e67.json
+│   │                   cmakeFiles-v1-8433b9351e533085d1fb.json
+│   │                   codemodel-v2-8c5289d7f7ffa9e975a8.json
+│   │                   directory-.-Debug-d0094a50bb2071803777.json
+│   │                   directory-.-MinSizeRel-d0094a50bb2071803777.json
+│   │                   directory-.-Release-d0094a50bb2071803777.json
+│   │                   directory-.-RelWithDebInfo-d0094a50bb2071803777.json
+│   │                   index-2026-07-29T15-41-33-0405.json
+│   │                   target-ALL_BUILD-Debug-b7ae9777879ece42ea3d.json
+│   │                   target-ALL_BUILD-MinSizeRel-b7ae9777879ece42ea3d.json
+│   │                   target-ALL_BUILD-Release-b7ae9777879ece42ea3d.json
+│   │                   target-ALL_BUILD-RelWithDebInfo-b7ae9777879ece42ea3d.json
+│   │                   target-DocxToPdfConverter-Debug-022a7c08dacd4ec3064a.json
+│   │                   target-DocxToPdfConverter-MinSizeRel-af5f4f8429b2cd7a16d2.json
+│   │                   target-DocxToPdfConverter-Release-ea51f2d666678dddc3e7.json
+│   │                   target-DocxToPdfConverter-RelWithDebInfo-1e248202f29402b06b0f.json
+│   │                   target-ZERO_CHECK-Debug-005d4a50113f19f11109.json
+│   │                   target-ZERO_CHECK-MinSizeRel-005d4a50113f19f11109.json
+│   │                   target-ZERO_CHECK-Release-005d4a50113f19f11109.json
+│   │                   target-ZERO_CHECK-RelWithDebInfo-005d4a50113f19f11109.json
+│   │                   toolchains-v1-a763c19e6ae5a4878159.json
+│   │                   
+│   ├───CMakeFiles
+│   │   │   cmake.check_cache
+│   │   │   CMakeConfigureLog.yaml
+│   │   │   generate.stamp
+│   │   │   generate.stamp.depend
+│   │   │   generate.stamp.list
+│   │   │   TargetDirectories.txt
+│   │   │   
+│   │   ├───1a4c2ec021866e991dfa68a29da6b2e2
+│   │   │       generate.stamp.rule
+│   │   │       
+│   │   ├───3.31.6-msvc6
+│   │   │   │   CMakeCCompiler.cmake
+│   │   │   │   CMakeCXXCompiler.cmake
+│   │   │   │   CMakeDetermineCompilerABI_C.bin
+│   │   │   │   CMakeDetermineCompilerABI_CXX.bin
+│   │   │   │   CMakeRCCompiler.cmake
+│   │   │   │   CMakeSystem.cmake
+│   │   │   │   VCTargetsPath.txt
+│   │   │   │   VCTargetsPath.vcxproj
+│   │   │   │   
+│   │   │   ├───CompilerIdC
+│   │   │   │   │   CMakeCCompilerId.c
+│   │   │   │   │   CompilerIdC.exe
+│   │   │   │   │   CompilerIdC.vcxproj
+│   │   │   │   │   
+│   │   │   │   ├───Debug
+│   │   │   │   │   │   CMakeCCompilerId.obj
+│   │   │   │   │   │   CompilerIdC.exe.recipe
+│   │   │   │   │   │   vcpkg.applocal.log
+│   │   │   │   │   │   
+│   │   │   │   │   └───CompilerIdC.tlog
+│   │   │   │   │           CL.command.1.tlog
+│   │   │   │   │           Cl.items.tlog
+│   │   │   │   │           CL.read.1.tlog
+│   │   │   │   │           CL.write.1.tlog
+│   │   │   │   │           CompilerIdC.lastbuildstate
+│   │   │   │   │           link.command.1.tlog
+│   │   │   │   │           link.read.1.tlog
+│   │   │   │   │           link.secondary.1.tlog
+│   │   │   │   │           link.write.1.tlog
+│   │   │   │   │           
+│   │   │   │   └───tmp
+│   │   │   ├───CompilerIdCXX
+│   │   │   │   │   CMakeCXXCompilerId.cpp
+│   │   │   │   │   CompilerIdCXX.exe
+│   │   │   │   │   CompilerIdCXX.vcxproj
+│   │   │   │   │   
+│   │   │   │   ├───Debug
+│   │   │   │   │   │   CMakeCXXCompilerId.obj
+│   │   │   │   │   │   CompilerIdCXX.exe.recipe
+│   │   │   │   │   │   vcpkg.applocal.log
+│   │   │   │   │   │   
+│   │   │   │   │   └───CompilerIdCXX.tlog
+│   │   │   │   │           CL.command.1.tlog
+│   │   │   │   │           Cl.items.tlog
+│   │   │   │   │           CL.read.1.tlog
+│   │   │   │   │           CL.write.1.tlog
+│   │   │   │   │           CompilerIdCXX.lastbuildstate
+│   │   │   │   │           link.command.1.tlog
+│   │   │   │   │           link.read.1.tlog
+│   │   │   │   │           link.secondary.1.tlog
+│   │   │   │   │           link.write.1.tlog
+│   │   │   │   │           
+│   │   │   │   └───tmp
+│   │   │   ├───VCTargetsPath
+│   │   │   │   └───x64
+│   │   │   │       └───Debug
+│   │   │   │           │   VCTargetsPath.recipe
+│   │   │   │           │   
+│   │   │   │           └───VCTargetsPath.tlog
+│   │   │   │                   VCTargetsPath.lastbuildstate
+│   │   │   │                   
+│   │   │   └───x64
+│   │   │       └───Debug
+│   │   └───pkgRedirects
+│   ├───Debug
+│   │       brotlicommon.dll
+│   │       brotlidec.dll
+│   │       bz2d.dll
+│   │       DocxToPdfConverter.exe
+│   │       DocxToPdfConverter.pdb
+│   │       DocxUnzipper.pdb
+│   │       freetyped.dll
+│   │       iconv-2.dll
+│   │       jpeg62.dll
+│   │       libcrypto-3-x64.dll
+│   │       liblzma.dll
+│   │       libpng16d.dll
+│   │       libxml2.dll
+│   │       miniz.dll
+│   │       podofo.dll
+│   │       pugixml.dll
+│   │       TextExtractor.exe
+│   │       TextExtractor.pdb
+│   │       tiffd.dll
+│   │       utf8proc.dll
+│   │       XmlTreeDumper.exe
+│   │       XmlTreeDumper.pdb
+│   │       zlibd1.dll
+│   │       
+│   ├───DocxToPdfConverter.dir
+│   │   └───Debug
+│   │       │   DocxToPdfConverter.exe.recipe
+│   │       │   DocxToPdfConverter.ilk
+│   │       │   docx_reader.obj
+│   │       │   docx_unzip.obj
+│   │       │   docx_writers.obj
+│   │       │   font_manager.obj
+│   │       │   image_layout_calculator.obj
+│   │       │   layout_engine.obj
+│   │       │   main.obj
+│   │       │   page_manager.obj
+│   │       │   table_layout_calculator.obj
+│   │       │   text_layout_calculator.obj
+│   │       │   vc143.pdb
+│   │       │   
+│   │       └───DocxToPd.A8A7AA36.tlog
+│   │               CL.command.1.tlog
+│   │               Cl.items.tlog
+│   │               CL.read.1.tlog
+│   │               CL.write.1.tlog
+│   │               CustomBuild.command.1.tlog
+│   │               CustomBuild.read.1.tlog
+│   │               CustomBuild.write.1.tlog
+│   │               DocxToPdfConverter.lastbuildstate
+│   │               link.command.1.tlog
+│   │               link.read.1.tlog
+│   │               link.secondary.1.tlog
+│   │               link.write.1.tlog
+│   │               
+│   ├───DocxUnzipper.dir
+│   │   └───Debug
+│   │       │   DocxUnzipper.exe.recipe
+│   │       │   docx_unzip.obj
+│   │       │   vc143.pdb
+│   │       │   
+│   │       └───DocxUnzipper.tlog
+│   │               CL.command.1.tlog
+│   │               Cl.items.tlog
+│   │               CL.read.1.tlog
+│   │               CL.write.1.tlog
+│   │               CustomBuild.command.1.tlog
+│   │               CustomBuild.read.1.tlog
+│   │               CustomBuild.write.1.tlog
+│   │               DocxUnzipper.lastbuildstate
+│   │               link.10444-cvtres.read.1.tlog
+│   │               link.10444-cvtres.write.1.tlog
+│   │               link.10444-rc.read.1.tlog
+│   │               link.10444-rc.write.1.tlog
+│   │               link.10444.read.1.tlog
+│   │               link.10444.read.2.tlog
+│   │               link.10444.write.1.tlog
+│   │               link.command.1.tlog
+│   │               link.read.1.tlog
+│   │               link.secondary.1.tlog
+│   │               link.write.1.tlog
+│   │               unsuccessfulbuild
+│   │               
+│   ├───TextExtractor.dir
+│   │   └───Debug
+│   │       │   TextExtractor.exe.recipe
+│   │       │   TextExtractor.ilk
+│   │       │   text_extractor.obj
+│   │       │   vc143.pdb
+│   │       │   
+│   │       └───TextExtractor.tlog
+│   │               CL.command.1.tlog
+│   │               Cl.items.tlog
+│   │               CL.read.1.tlog
+│   │               CL.write.1.tlog
+│   │               CustomBuild.command.1.tlog
+│   │               CustomBuild.read.1.tlog
+│   │               CustomBuild.write.1.tlog
+│   │               link.command.1.tlog
+│   │               link.read.1.tlog
+│   │               link.secondary.1.tlog
+│   │               link.write.1.tlog
+│   │               TextExtractor.lastbuildstate
+│   │               
+│   ├───vcpkg_installed
+│   │   ├───vcpkg
+│   │   │   │   compiler-file-hash-cache.json
+│   │   │   │   manifest-info.json
+│   │   │   │   status
+│   │   │   │   vcpkg-running.lock
+│   │   │   │   
+│   │   │   ├───info
+│   │   │   │       brotli_1.2.0_x64-windows.list
+│   │   │   │       bzip2_1.0.8_x64-windows.list
+│   │   │   │       date_3.0.4_x64-windows.list
+│   │   │   │       fast-float_8.2.5_x64-windows.list
+│   │   │   │       fmt_12.1.0_x64-windows.list
+│   │   │   │       freetype_2.14.3_x64-windows.list
+│   │   │   │       harfbuzz_13.0.1_x64-windows.list
+│   │   │   │       libiconv_1.18_x64-windows.list
+│   │   │   │       libjpeg-turbo_3.1.4.1_x64-windows.list
+│   │   │   │       liblzma_5.8.3_x64-windows.list
+│   │   │   │       libpng_1.6.58_x64-windows.list
+│   │   │   │       libxml2_2.15.2_x64-windows.list
+│   │   │   │       miniz_3.1.1_x64-windows.list
+│   │   │   │       openssl_3.6.2_x64-windows.list
+│   │   │   │       podofo_1.0.3_x64-windows.list
+│   │   │   │       pugixml_1.15_x64-windows.list
+│   │   │   │       tiff_4.7.1_x64-windows.list
+│   │   │   │       utf8proc_2.11.3_x64-windows.list
+│   │   │   │       utfcpp_4.0.9_x64-windows.list
+│   │   │   │       vcpkg-cmake-config_2024-05-23_x64-windows.list
+│   │   │   │       vcpkg-cmake-get-vars_2025-05-29_x64-windows.list
+│   │   │   │       vcpkg-cmake_2024-04-23_x64-windows.list
+│   │   │   │       vcpkg-tool-meson_1.9.0_x64-windows.list
+│   │   │   │       zlib_1.3.1_x64-windows.list
+│   │   │   │       
+│   │   │   └───updates
+│   │   └───x64-windows
+│   │       ├───bin
+│   │       │       brotlicommon.dll
+│   │       │       brotlicommon.pdb
+│   │       │       brotlidec.dll
+│   │       │       brotlidec.pdb
+│   │       │       brotlienc.dll
+│   │       │       brotlienc.pdb
+│   │       │       bz2.dll
+│   │       │       bz2.pdb
+│   │       │       charset-1.dll
+│   │       │       charset-1.pdb
+│   │       │       date-tz.dll
+│   │       │       date-tz.pdb
+│   │       │       fmt.dll
+│   │       │       fmt.pdb
+│   │       │       freetype.dll
+│   │       │       freetype.pdb
+│   │       │       harfbuzz-raster.dll
+│   │       │       harfbuzz-raster.pdb
+│   │       │       harfbuzz-subset.dll
+│   │       │       harfbuzz-subset.pdb
+│   │       │       harfbuzz-vector.dll
+│   │       │       harfbuzz-vector.pdb
+│   │       │       harfbuzz.dll
+│   │       │       harfbuzz.pdb
+│   │       │       iconv-2.dll
+│   │       │       iconv-2.pdb
+│   │       │       jpeg62.dll
+│   │       │       jpeg62.pdb
+│   │       │       legacy.dll
+│   │       │       legacy.pdb
+│   │       │       libcrypto-3-x64.dll
+│   │       │       libcrypto-3-x64.pdb
+│   │       │       liblzma.dll
+│   │       │       liblzma.pdb
+│   │       │       libpng16.dll
+│   │       │       libpng16.pdb
+│   │       │       libssl-3-x64.dll
+│   │       │       libssl-3-x64.pdb
+│   │       │       libxml2.dll
+│   │       │       libxml2.pdb
+│   │       │       miniz.dll
+│   │       │       miniz.pdb
+│   │       │       podofo.dll
+│   │       │       podofo.pdb
+│   │       │       pugixml.dll
+│   │       │       pugixml.pdb
+│   │       │       tiff.dll
+│   │       │       tiff.pdb
+│   │       │       turbojpeg.dll
+│   │       │       turbojpeg.pdb
+│   │       │       utf8proc.dll
+│   │       │       utf8proc.pdb
+│   │       │       zlib.pdb
+│   │       │       zlib1.dll
+│   │       │       
+│   │       ├───debug
+│   │       │   ├───bin
+│   │       │   │       brotlicommon.dll
+│   │       │   │       brotlicommon.pdb
+│   │       │   │       brotlidec.dll
+│   │       │   │       brotlidec.pdb
+│   │       │   │       brotlienc.dll
+│   │       │   │       brotlienc.pdb
+│   │       │   │       bz2d.dll
+│   │       │   │       bz2d.pdb
+│   │       │   │       charset-1.dll
+│   │       │   │       charset-1.pdb
+│   │       │   │       date-tz.dll
+│   │       │   │       date-tz.pdb
+│   │       │   │       fmtd.dll
+│   │       │   │       fmtd.pdb
+│   │       │   │       freetyped.dll
+│   │       │   │       freetyped.pdb
+│   │       │   │       harfbuzz-raster.dll
+│   │       │   │       harfbuzz-raster.pdb
+│   │       │   │       harfbuzz-subset.dll
+│   │       │   │       harfbuzz-subset.pdb
+│   │       │   │       harfbuzz-vector.dll
+│   │       │   │       harfbuzz-vector.pdb
+│   │       │   │       harfbuzz.dll
+│   │       │   │       harfbuzz.pdb
+│   │       │   │       iconv-2.dll
+│   │       │   │       iconv-2.pdb
+│   │       │   │       jpeg62.dll
+│   │       │   │       jpeg62.pdb
+│   │       │   │       legacy.dll
+│   │       │   │       legacy.pdb
+│   │       │   │       libcrypto-3-x64.dll
+│   │       │   │       libcrypto-3-x64.pdb
+│   │       │   │       liblzma.dll
+│   │       │   │       liblzma.pdb
+│   │       │   │       libpng16d.dll
+│   │       │   │       libpng16d.pdb
+│   │       │   │       libssl-3-x64.dll
+│   │       │   │       libssl-3-x64.pdb
+│   │       │   │       libxml2.dll
+│   │       │   │       libxml2.pdb
+│   │       │   │       miniz.dll
+│   │       │   │       podofo.dll
+│   │       │   │       podofo.pdb
+│   │       │   │       pugixml.dll
+│   │       │   │       pugixml.pdb
+│   │       │   │       tiffd.dll
+│   │       │   │       tiffd.pdb
+│   │       │   │       turbojpeg.dll
+│   │       │   │       turbojpeg.pdb
+│   │       │   │       utf8proc.dll
+│   │       │   │       utf8proc.pdb
+│   │       │   │       zlibd.pdb
+│   │       │   │       zlibd1.dll
+│   │       │   │       
+│   │       │   └───lib
+│   │       │       │   brotlicommon.lib
+│   │       │       │   brotlidec.lib
+│   │       │       │   brotlienc.lib
+│   │       │       │   bz2d.lib
+│   │       │       │   charset.lib
+│   │       │       │   date-tz.lib
+│   │       │       │   fmtd.lib
+│   │       │       │   freetyped.lib
+│   │       │       │   harfbuzz-raster.lib
+│   │       │       │   harfbuzz-subset.lib
+│   │       │       │   harfbuzz-vector.lib
+│   │       │       │   harfbuzz.lib
+│   │       │       │   iconv.lib
+│   │       │       │   jpeg.lib
+│   │       │       │   libcrypto.lib
+│   │       │       │   libpng16d.lib
+│   │       │       │   libssl.lib
+│   │       │       │   libxml2.lib
+│   │       │       │   lzma.lib
+│   │       │       │   miniz.lib
+│   │       │       │   podofo.lib
+│   │       │       │   pugixml.lib
+│   │       │       │   tiffd.lib
+│   │       │       │   turbojpeg.lib
+│   │       │       │   utf8proc.lib
+│   │       │       │   zlibd.lib
+│   │       │       │   
+│   │       │       └───pkgconfig
+│   │       │               bzip2.pc
+│   │       │               fmt.pc
+│   │       │               freetype2.pc
+│   │       │               harfbuzz-raster.pc
+│   │       │               harfbuzz-subset.pc
+│   │       │               harfbuzz-vector.pc
+│   │       │               harfbuzz.pc
+│   │       │               libbrotlicommon.pc
+│   │       │               libbrotlidec.pc
+│   │       │               libbrotlienc.pc
+│   │       │               libcrypto.pc
+│   │       │               libjpeg.pc
+│   │       │               liblzma.pc
+│   │       │               libpng.pc
+│   │       │               libpng16.pc
+│   │       │               libpodofo.pc
+│   │       │               libssl.pc
+│   │       │               libtiff-4.pc
+│   │       │               libturbojpeg.pc
+│   │       │               libutf8proc.pc
+│   │       │               libxml-2.0.pc
+│   │       │               miniz.pc
+│   │       │               openssl.pc
+│   │       │               pugixml.pc
+│   │       │               zlib.pc
+│   │       │               
+│   │       ├───include
+│   │       │   │   bzlib.h
+│   │       │   │   ft2build.h
+│   │       │   │   iconv.h
+│   │       │   │   jconfig.h
+│   │       │   │   jerror.h
+│   │       │   │   jmorecfg.h
+│   │       │   │   jpeglib.h
+│   │       │   │   libcharset.h
+│   │       │   │   localcharset.h
+│   │       │   │   lzma.h
+│   │       │   │   png.h
+│   │       │   │   pngconf.h
+│   │       │   │   pnglibconf.h
+│   │       │   │   pugiconfig.hpp
+│   │       │   │   pugixml.hpp
+│   │       │   │   tiff.h
+│   │       │   │   tiffconf.h
+│   │       │   │   tiffio.h
+│   │       │   │   tiffvers.h
+│   │       │   │   turbojpeg.h
+│   │       │   │   utf8proc.h
+│   │       │   │   zconf.h
+│   │       │   │   zlib.h
+│   │       │   │   
+│   │       │   ├───brotli
+│   │       │   │       decode.h
+│   │       │   │       encode.h
+│   │       │   │       port.h
+│   │       │   │       shared_dictionary.h
+│   │       │   │       types.h
+│   │       │   │       
+│   │       │   ├───date
+│   │       │   │       date.h
+│   │       │   │       islamic.h
+│   │       │   │       iso_week.h
+│   │       │   │       julian.h
+│   │       │   │       solar_hijri.h
+│   │       │   │       tz.h
+│   │       │   │       
+│   │       │   ├───fast_float
+│   │       │   │       ascii_number.h
+│   │       │   │       bigint.h
+│   │       │   │       constexpr_feature_detect.h
+│   │       │   │       decimal_to_binary.h
+│   │       │   │       digit_comparison.h
+│   │       │   │       fast_float.h
+│   │       │   │       fast_table.h
+│   │       │   │       float_common.h
+│   │       │   │       parse_number.h
+│   │       │   │       
+│   │       │   ├───fmt
+│   │       │   │       args.h
+│   │       │   │       base.h
+│   │       │   │       chrono.h
+│   │       │   │       color.h
+│   │       │   │       compile.h
+│   │       │   │       core.h
+│   │       │   │       format-inl.h
+│   │       │   │       format.h
+│   │       │   │       os.h
+│   │       │   │       ostream.h
+│   │       │   │       printf.h
+│   │       │   │       ranges.h
+│   │       │   │       std.h
+│   │       │   │       xchar.h
+│   │       │   │       
+│   │       │   ├───freetype
+│   │       │   │   │   freetype.h
+│   │       │   │   │   ftadvanc.h
+│   │       │   │   │   ftbbox.h
+│   │       │   │   │   ftbdf.h
+│   │       │   │   │   ftbitmap.h
+│   │       │   │   │   ftbzip2.h
+│   │       │   │   │   ftcache.h
+│   │       │   │   │   ftchapters.h
+│   │       │   │   │   ftcid.h
+│   │       │   │   │   ftcolor.h
+│   │       │   │   │   ftdriver.h
+│   │       │   │   │   fterrdef.h
+│   │       │   │   │   fterrors.h
+│   │       │   │   │   ftfntfmt.h
+│   │       │   │   │   ftgasp.h
+│   │       │   │   │   ftglyph.h
+│   │       │   │   │   ftgxval.h
+│   │       │   │   │   ftgzip.h
+│   │       │   │   │   ftimage.h
+│   │       │   │   │   ftincrem.h
+│   │       │   │   │   ftlcdfil.h
+│   │       │   │   │   ftlist.h
+│   │       │   │   │   ftlogging.h
+│   │       │   │   │   ftlzw.h
+│   │       │   │   │   ftmac.h
+│   │       │   │   │   ftmm.h
+│   │       │   │   │   ftmodapi.h
+│   │       │   │   │   ftmoderr.h
+│   │       │   │   │   ftotval.h
+│   │       │   │   │   ftoutln.h
+│   │       │   │   │   ftparams.h
+│   │       │   │   │   ftpfr.h
+│   │       │   │   │   ftrender.h
+│   │       │   │   │   ftsizes.h
+│   │       │   │   │   ftsnames.h
+│   │       │   │   │   ftstroke.h
+│   │       │   │   │   ftsynth.h
+│   │       │   │   │   ftsystem.h
+│   │       │   │   │   fttrigon.h
+│   │       │   │   │   fttypes.h
+│   │       │   │   │   ftwinfnt.h
+│   │       │   │   │   otsvg.h
+│   │       │   │   │   t1tables.h
+│   │       │   │   │   ttnameid.h
+│   │       │   │   │   tttables.h
+│   │       │   │   │   tttags.h
+│   │       │   │   │   
+│   │       │   │   └───config
+│   │       │   │           ftconfig.h
+│   │       │   │           ftheader.h
+│   │       │   │           ftmodule.h
+│   │       │   │           ftoption.h
+│   │       │   │           ftstdlib.h
+│   │       │   │           integer-types.h
+│   │       │   │           mac-support.h
+│   │       │   │           public-macros.h
+│   │       │   │           
+│   │       │   ├───harfbuzz
+│   │       │   │       hb-aat-layout.h
+│   │       │   │       hb-aat.h
+│   │       │   │       hb-blob.h
+│   │       │   │       hb-buffer.h
+│   │       │   │       hb-common.h
+│   │       │   │       hb-cplusplus.hh
+│   │       │   │       hb-deprecated.h
+│   │       │   │       hb-draw.h
+│   │       │   │       hb-face.h
+│   │       │   │       hb-features.h
+│   │       │   │       hb-font.h
+│   │       │   │       hb-ft.h
+│   │       │   │       hb-map.h
+│   │       │   │       hb-ot-color.h
+│   │       │   │       hb-ot-deprecated.h
+│   │       │   │       hb-ot-font.h
+│   │       │   │       hb-ot-layout.h
+│   │       │   │       hb-ot-math.h
+│   │       │   │       hb-ot-meta.h
+│   │       │   │       hb-ot-metrics.h
+│   │       │   │       hb-ot-name.h
+│   │       │   │       hb-ot-shape.h
+│   │       │   │       hb-ot-var.h
+│   │       │   │       hb-ot.h
+│   │       │   │       hb-paint.h
+│   │       │   │       hb-raster.h
+│   │       │   │       hb-script-list.h
+│   │       │   │       hb-set.h
+│   │       │   │       hb-shape-plan.h
+│   │       │   │       hb-shape.h
+│   │       │   │       hb-style.h
+│   │       │   │       hb-subset-serialize.h
+│   │       │   │       hb-subset.h
+│   │       │   │       hb-unicode.h
+│   │       │   │       hb-vector.h
+│   │       │   │       hb-version.h
+│   │       │   │       hb.h
+│   │       │   │       
+│   │       │   ├───libpng16
+│   │       │   │       png.h
+│   │       │   │       pngconf.h
+│   │       │   │       pnglibconf.h
+│   │       │   │       
+│   │       │   ├───libxml2
+│   │       │   │   └───libxml
+│   │       │   │           c14n.h
+│   │       │   │           catalog.h
+│   │       │   │           chvalid.h
+│   │       │   │           debugXML.h
+│   │       │   │           dict.h
+│   │       │   │           encoding.h
+│   │       │   │           entities.h
+│   │       │   │           globals.h
+│   │       │   │           hash.h
+│   │       │   │           HTMLparser.h
+│   │       │   │           HTMLtree.h
+│   │       │   │           list.h
+│   │       │   │           nanoftp.h
+│   │       │   │           nanohttp.h
+│   │       │   │           parser.h
+│   │       │   │           parserInternals.h
+│   │       │   │           pattern.h
+│   │       │   │           relaxng.h
+│   │       │   │           SAX.h
+│   │       │   │           SAX2.h
+│   │       │   │           schemasInternals.h
+│   │       │   │           schematron.h
+│   │       │   │           threads.h
+│   │       │   │           tree.h
+│   │       │   │           uri.h
+│   │       │   │           valid.h
+│   │       │   │           xinclude.h
+│   │       │   │           xlink.h
+│   │       │   │           xmlautomata.h
+│   │       │   │           xmlerror.h
+│   │       │   │           xmlexports.h
+│   │       │   │           xmlIO.h
+│   │       │   │           xmlmemory.h
+│   │       │   │           xmlmodule.h
+│   │       │   │           xmlreader.h
+│   │       │   │           xmlregexp.h
+│   │       │   │           xmlsave.h
+│   │       │   │           xmlschemas.h
+│   │       │   │           xmlschemastypes.h
+│   │       │   │           xmlstring.h
+│   │       │   │           xmlunicode.h
+│   │       │   │           xmlversion.h
+│   │       │   │           xmlwriter.h
+│   │       │   │           xpath.h
+│   │       │   │           xpathInternals.h
+│   │       │   │           xpointer.h
+│   │       │   │           
+│   │       │   ├───lzma
+│   │       │   │       base.h
+│   │       │   │       bcj.h
+│   │       │   │       block.h
+│   │       │   │       check.h
+│   │       │   │       container.h
+│   │       │   │       delta.h
+│   │       │   │       filter.h
+│   │       │   │       hardware.h
+│   │       │   │       index.h
+│   │       │   │       index_hash.h
+│   │       │   │       lzma12.h
+│   │       │   │       stream_flags.h
+│   │       │   │       version.h
+│   │       │   │       vli.h
+│   │       │   │       
+│   │       │   ├───miniz
+│   │       │   │       miniz.h
+│   │       │   │       miniz_common.h
+│   │       │   │       miniz_export.h
+│   │       │   │       miniz_tdef.h
+│   │       │   │       miniz_tinfl.h
+│   │       │   │       miniz_zip.h
+│   │       │   │       
+│   │       │   ├───openssl
+│   │       │   │       aes.h
+│   │       │   │       applink.c
+│   │       │   │       asn1.h
+│   │       │   │       asn1err.h
+│   │       │   │       asn1t.h
+│   │       │   │       async.h
+│   │       │   │       asyncerr.h
+│   │       │   │       bio.h
+│   │       │   │       bioerr.h
+│   │       │   │       blowfish.h
+│   │       │   │       bn.h
+│   │       │   │       bnerr.h
+│   │       │   │       buffer.h
+│   │       │   │       buffererr.h
+│   │       │   │       byteorder.h
+│   │       │   │       camellia.h
+│   │       │   │       cast.h
+│   │       │   │       cmac.h
+│   │       │   │       cmp.h
+│   │       │   │       cmperr.h
+│   │       │   │       cmp_util.h
+│   │       │   │       cms.h
+│   │       │   │       cmserr.h
+│   │       │   │       comp.h
+│   │       │   │       comperr.h
+│   │       │   │       conf.h
+│   │       │   │       conferr.h
+│   │       │   │       configuration.h
+│   │       │   │       conftypes.h
+│   │       │   │       conf_api.h
+│   │       │   │       core.h
+│   │       │   │       core_dispatch.h
+│   │       │   │       core_names.h
+│   │       │   │       core_object.h
+│   │       │   │       crmf.h
+│   │       │   │       crmferr.h
+│   │       │   │       crypto.h
+│   │       │   │       cryptoerr.h
+│   │       │   │       cryptoerr_legacy.h
+│   │       │   │       ct.h
+│   │       │   │       cterr.h
+│   │       │   │       decoder.h
+│   │       │   │       decodererr.h
+│   │       │   │       des.h
+│   │       │   │       dh.h
+│   │       │   │       dherr.h
+│   │       │   │       dsa.h
+│   │       │   │       dsaerr.h
+│   │       │   │       dtls1.h
+│   │       │   │       ebcdic.h
+│   │       │   │       ec.h
+│   │       │   │       ecdh.h
+│   │       │   │       ecdsa.h
+│   │       │   │       ecerr.h
+│   │       │   │       encoder.h
+│   │       │   │       encodererr.h
+│   │       │   │       engine.h
+│   │       │   │       engineerr.h
+│   │       │   │       err.h
+│   │       │   │       ess.h
+│   │       │   │       esserr.h
+│   │       │   │       evp.h
+│   │       │   │       evperr.h
+│   │       │   │       e_os2.h
+│   │       │   │       e_ostime.h
+│   │       │   │       fipskey.h
+│   │       │   │       fips_names.h
+│   │       │   │       hmac.h
+│   │       │   │       hpke.h
+│   │       │   │       http.h
+│   │       │   │       httperr.h
+│   │       │   │       idea.h
+│   │       │   │       indicator.h
+│   │       │   │       kdf.h
+│   │       │   │       kdferr.h
+│   │       │   │       lhash.h
+│   │       │   │       macros.h
+│   │       │   │       md2.h
+│   │       │   │       md4.h
+│   │       │   │       md5.h
+│   │       │   │       mdc2.h
+│   │       │   │       ml_kem.h
+│   │       │   │       modes.h
+│   │       │   │       objects.h
+│   │       │   │       objectserr.h
+│   │       │   │       obj_mac.h
+│   │       │   │       ocsp.h
+│   │       │   │       ocsperr.h
+│   │       │   │       opensslconf.h
+│   │       │   │       opensslv.h
+│   │       │   │       ossl_typ.h
+│   │       │   │       params.h
+│   │       │   │       param_build.h
+│   │       │   │       pem.h
+│   │       │   │       pem2.h
+│   │       │   │       pemerr.h
+│   │       │   │       pkcs12.h
+│   │       │   │       pkcs12err.h
+│   │       │   │       pkcs7.h
+│   │       │   │       pkcs7err.h
+│   │       │   │       proverr.h
+│   │       │   │       provider.h
+│   │       │   │       prov_ssl.h
+│   │       │   │       quic.h
+│   │       │   │       rand.h
+│   │       │   │       randerr.h
+│   │       │   │       rc2.h
+│   │       │   │       rc4.h
+│   │       │   │       rc5.h
+│   │       │   │       ripemd.h
+│   │       │   │       rsa.h
+│   │       │   │       rsaerr.h
+│   │       │   │       safestack.h
+│   │       │   │       seed.h
+│   │       │   │       self_test.h
+│   │       │   │       sha.h
+│   │       │   │       srp.h
+│   │       │   │       srtp.h
+│   │       │   │       ssl.h
+│   │       │   │       ssl2.h
+│   │       │   │       ssl3.h
+│   │       │   │       sslerr.h
+│   │       │   │       sslerr_legacy.h
+│   │       │   │       stack.h
+│   │       │   │       store.h
+│   │       │   │       storeerr.h
+│   │       │   │       symhacks.h
+│   │       │   │       thread.h
+│   │       │   │       tls1.h
+│   │       │   │       trace.h
+│   │       │   │       ts.h
+│   │       │   │       tserr.h
+│   │       │   │       txt_db.h
+│   │       │   │       types.h
+│   │       │   │       ui.h
+│   │       │   │       uierr.h
+│   │       │   │       whrlpool.h
+│   │       │   │       x509.h
+│   │       │   │       x509err.h
+│   │       │   │       x509v3.h
+│   │       │   │       x509v3err.h
+│   │       │   │       x509_acert.h
+│   │       │   │       x509_vfy.h
+│   │       │   │       __DECC_INCLUDE_EPILOGUE.H
+│   │       │   │       __DECC_INCLUDE_PROLOGUE.H
+│   │       │   │       
+│   │       │   ├───podofo
+│   │       │   │   │   podofo.h
+│   │       │   │   │   
+│   │       │   │   ├───3rdparty
+│   │       │   │   │       span.hpp
+│   │       │   │   │       
+│   │       │   │   ├───auxiliary
+│   │       │   │   │       basecompat.h
+│   │       │   │   │       basedefs.h
+│   │       │   │   │       baseincludes.h
+│   │       │   │   │       basetypes.h
+│   │       │   │   │       Corners.h
+│   │       │   │   │       EnumFlags.h
+│   │       │   │   │       InputDevice.h
+│   │       │   │   │       InputStream.h
+│   │       │   │   │       MathBase.h
+│   │       │   │   │       Matrix.h
+│   │       │   │   │       nullable.h
+│   │       │   │   │       OutputDevice.h
+│   │       │   │   │       OutputStream.h
+│   │       │   │   │       podofo_config.h
+│   │       │   │   │       Rect.h
+│   │       │   │   │       span.h
+│   │       │   │   │       StateStack.h
+│   │       │   │   │       StreamDevice.h
+│   │       │   │   │       StreamDeviceBase.h
+│   │       │   │   │       Vector2.h
+│   │       │   │   │       Version.h
+│   │       │   │   │       
+│   │       │   │   ├───main
+│   │       │   │   │       PdfAcroForm.h
+│   │       │   │   │       PdfAction.h
+│   │       │   │   │       PdfAnnotation.h
+│   │       │   │   │       PdfAnnotationActionBase.h
+│   │       │   │   │       PdfAnnotationCollection.h
+│   │       │   │   │       PdfAnnotationWidget.h
+│   │       │   │   │       PdfAnnotation_Types.h
+│   │       │   │   │       PdfArray.h
+│   │       │   │   │       PdfBaseDataTypes.h
+│   │       │   │   │       PdfButton.h
+│   │       │   │   │       PdfCanvas.h
+│   │       │   │   │       PdfCanvasInputDevice.h
+│   │       │   │   │       PdfCatalog.h
+│   │       │   │   │       PdfCharCodeMap.h
+│   │       │   │   │       PdfCheckBox.h
+│   │       │   │   │       PdfChoiceField.h
+│   │       │   │   │       PdfCIDToGIDMap.h
+│   │       │   │   │       PdfCMapEncoding.h
+│   │       │   │   │       PdfColor.h
+│   │       │   │   │       PdfColorSpace.h
+│   │       │   │   │       PdfColorSpaceFilter.h
+│   │       │   │   │       PdfComboBox.h
+│   │       │   │   │       PdfCommon.h
+│   │       │   │   │       PdfContents.h
+│   │       │   │   │       PdfContentStreamOperators.h
+│   │       │   │   │       PdfContentStreamReader.h
+│   │       │   │   │       PdfData.h
+│   │       │   │   │       PdfDataContainer.h
+│   │       │   │   │       PdfDate.h
+│   │       │   │   │       PdfDeclarations.h
+│   │       │   │   │       PdfDestination.h
+│   │       │   │   │       PdfDictionary.h
+│   │       │   │   │       PdfDifferenceEncoding.h
+│   │       │   │   │       PdfDocument.h
+│   │       │   │   │       PdfElement.h
+│   │       │   │   │       PdfEncoding.h
+│   │       │   │   │       PdfEncodingCommon.h
+│   │       │   │   │       PdfEncodingFactory.h
+│   │       │   │   │       PdfEncodingMap.h
+│   │       │   │   │       PdfEncodingMapFactory.h
+│   │       │   │   │       PdfEncrypt.h
+│   │       │   │   │       PdfEncryptSession.h
+│   │       │   │   │       PdfError.h
+│   │       │   │   │       PdfExtension.h
+│   │       │   │   │       PdfExtGState.h
+│   │       │   │   │       PdfExtGStateDefinition.h
+│   │       │   │   │       PdfField.h
+│   │       │   │   │       PdfFieldChildrenCollection.h
+│   │       │   │   │       PdfFileSpec.h
+│   │       │   │   │       PdfFont.h
+│   │       │   │   │       PdfFontCID.h
+│   │       │   │   │       PdfFontCIDCFF.h
+│   │       │   │   │       PdfFontCIDTrueType.h
+│   │       │   │   │       PdfFontManager.h
+│   │       │   │   │       PdfFontMetrics.h
+│   │       │   │   │       PdfFontMetricsFreetype.h
+│   │       │   │   │       PdfFontMetricsObject.h
+│   │       │   │   │       PdfFontMetricsStandard14.h
+│   │       │   │   │       PdfFontObject.h
+│   │       │   │   │       PdfFontSimple.h
+│   │       │   │   │       PdfFontTrueType.h
+│   │       │   │   │       PdfFontType1.h
+│   │       │   │   │       PdfFontType3.h
+│   │       │   │   │       PdfFunction.h
+│   │       │   │   │       PdfFunctionDefinition.h
+│   │       │   │   │       PdfGraphicsState.h
+│   │       │   │   │       PdfIdentityEncoding.h
+│   │       │   │   │       PdfImage.h
+│   │       │   │   │       PdfIndirectObjectList.h
+│   │       │   │   │       PdfInfo.h
+│   │       │   │   │       PdfListBox.h
+│   │       │   │   │       PdfMath.h
+│   │       │   │   │       PdfMemDocument.h
+│   │       │   │   │       PdfMemoryObjectStream.h
+│   │       │   │   │       PdfMetadata.h
+│   │       │   │   │       PdfMetadataStore.h
+│   │       │   │   │       PdfName.h
+│   │       │   │   │       PdfNameTree.h
+│   │       │   │   │       PdfNameTreeOperations.h
+│   │       │   │   │       PdfNameTrees.h
+│   │       │   │   │       PdfObject.h
+│   │       │   │   │       PdfObjectStream.h
+│   │       │   │   │       PdfObjectStreamProvider.h
+│   │       │   │   │       PdfOutlines.h
+│   │       │   │   │       PdfPage.h
+│   │       │   │   │       PdfPageCollection.h
+│   │       │   │   │       PdfPainter.h
+│   │       │   │   │       PdfPainterPath.h
+│   │       │   │   │       PdfPainterTextObject.h
+│   │       │   │   │       PdfPattern.h
+│   │       │   │   │       PdfPatternDefinition.h
+│   │       │   │   │       PdfPostScriptTokenizer.h
+│   │       │   │   │       PdfPredefinedEncoding.h
+│   │       │   │   │       PdfPredefinedToUnicodeCMap.h
+│   │       │   │   │       PdfPushButton.h
+│   │       │   │   │       PdfRadioButton.h
+│   │       │   │   │       PdfReference.h
+│   │       │   │   │       PdfResourceOperations.h
+│   │       │   │   │       PdfResources.h
+│   │       │   │   │       PdfSignature.h
+│   │       │   │   │       PdfSigner.h
+│   │       │   │   │       PdfSignerCms.h
+│   │       │   │   │       PdfSigningContext.h
+│   │       │   │   │       PdfStatefulEncrypt.h
+│   │       │   │   │       PdfStreamedDocument.h
+│   │       │   │   │       PdfString.h
+│   │       │   │   │       PdfStringStream.h
+│   │       │   │   │       PdfTextBox.h
+│   │       │   │   │       PdfTextState.h
+│   │       │   │   │       PdfTokenizer.h
+│   │       │   │   │       PdfTrailer.h
+│   │       │   │   │       PdfVariant.h
+│   │       │   │   │       PdfVariantStack.h
+│   │       │   │   │       PdfXMPPacket.h
+│   │       │   │   │       PdfXObject.h
+│   │       │   │   │       PdfXObjectForm.h
+│   │       │   │   │       PdfXObjectPostScript.h
+│   │       │   │   │       
+│   │       │   │   └───optional
+│   │       │   │           PdfConvert.h
+│   │       │   │           PdfNames.h
+│   │       │   │           PdfUtils.h
+│   │       │   │           
+│   │       │   └───utf8cpp
+│   │       │       │   utf8.h
+│   │       │       │   
+│   │       │       └───utf8
+│   │       │               checked.h
+│   │       │               core.h
+│   │       │               cpp11.h
+│   │       │               cpp17.h
+│   │       │               cpp20.h
+│   │       │               unchecked.h
+│   │       │               
+│   │       ├───lib
+│   │       │   │   brotlicommon.lib
+│   │       │   │   brotlidec.lib
+│   │       │   │   brotlienc.lib
+│   │       │   │   bz2.lib
+│   │       │   │   charset.lib
+│   │       │   │   date-tz.lib
+│   │       │   │   fmt.lib
+│   │       │   │   freetype.lib
+│   │       │   │   harfbuzz-raster.lib
+│   │       │   │   harfbuzz-subset.lib
+│   │       │   │   harfbuzz-vector.lib
+│   │       │   │   harfbuzz.lib
+│   │       │   │   iconv.lib
+│   │       │   │   jpeg.lib
+│   │       │   │   libcrypto.lib
+│   │       │   │   libpng16.lib
+│   │       │   │   libssl.lib
+│   │       │   │   libxml2.lib
+│   │       │   │   lzma.lib
+│   │       │   │   miniz.lib
+│   │       │   │   podofo.lib
+│   │       │   │   pugixml.lib
+│   │       │   │   tiff.lib
+│   │       │   │   turbojpeg.lib
+│   │       │   │   utf8proc.lib
+│   │       │   │   zlib.lib
+│   │       │   │   
+│   │       │   └───pkgconfig
+│   │       │           bzip2.pc
+│   │       │           fmt.pc
+│   │       │           freetype2.pc
+│   │       │           harfbuzz-raster.pc
+│   │       │           harfbuzz-subset.pc
+│   │       │           harfbuzz-vector.pc
+│   │       │           harfbuzz.pc
+│   │       │           libbrotlicommon.pc
+│   │       │           libbrotlidec.pc
+│   │       │           libbrotlienc.pc
+│   │       │           libcrypto.pc
+│   │       │           libjpeg.pc
+│   │       │           liblzma.pc
+│   │       │           libpng.pc
+│   │       │           libpng16.pc
+│   │       │           libpodofo.pc
+│   │       │           libssl.pc
+│   │       │           libtiff-4.pc
+│   │       │           libturbojpeg.pc
+│   │       │           libutf8proc.pc
+│   │       │           libxml-2.0.pc
+│   │       │           miniz.pc
+│   │       │           openssl.pc
+│   │       │           pugixml.pc
+│   │       │           zlib.pc
+│   │       │           
+│   │       ├───Program Files
+│   │       │   └───Common Files
+│   │       │       └───SSL
+│   │       │               ct_log_list.cnf
+│   │       │               ct_log_list.cnf.dist
+│   │       │               openssl.cnf
+│   │       │               openssl.cnf.dist
+│   │       │               
+│   │       ├───share
+│   │       │   ├───brotli
+│   │       │   │       copyright
+│   │       │   │       usage
+│   │       │   │       vcpkg.spdx.json
+│   │       │   │       vcpkg_abi_info.txt
+│   │       │   │       
+│   │       │   ├───bzip2
+│   │       │   │       copyright
+│   │       │   │       usage
+│   │       │   │       vcpkg.spdx.json
+│   │       │   │       vcpkg_abi_info.txt
+│   │       │   │       
+│   │       │   ├───date
+│   │       │   │       copyright
+│   │       │   │       dateConfig.cmake
+│   │       │   │       dateConfigVersion.cmake
+│   │       │   │       dateTargets-debug.cmake
+│   │       │   │       dateTargets-release.cmake
+│   │       │   │       dateTargets.cmake
+│   │       │   │       usage
+│   │       │   │       vcpkg.spdx.json
+│   │       │   │       vcpkg_abi_info.txt
+│   │       │   │       
+│   │       │   ├───doc
+│   │       │   │   └───xz
+│   │       │   │       │   AUTHORS
+│   │       │   │       │   COPYING
+│   │       │   │       │   COPYING.0BSD
+│   │       │   │       │   COPYING.GPLv2
+│   │       │   │       │   faq.txt
+│   │       │   │       │   history.txt
+│   │       │   │       │   lzma-file-format.txt
+│   │       │   │       │   NEWS
+│   │       │   │       │   README
+│   │       │   │       │   THANKS
+│   │       │   │       │   xz-file-format.txt
+│   │       │   │       │   
+│   │       │   │       └───examples
+│   │       │   │               00_README.txt
+│   │       │   │               01_compress_easy.c
+│   │       │   │               02_decompress.c
+│   │       │   │               03_compress_custom.c
+│   │       │   │               04_compress_easy_mt.c
+│   │       │   │               11_file_info.c
+│   │       │   │               Makefile
+│   │       │   │               
+│   │       │   ├───fast-float
+│   │       │   │       copyright
+│   │       │   │       usage
+│   │       │   │       vcpkg.spdx.json
+│   │       │   │       vcpkg_abi_info.txt
+│   │       │   │       
+│   │       │   ├───FastFloat
+│   │       │   │       FastFloatConfig.cmake
+│   │       │   │       FastFloatConfigVersion.cmake
+│   │       │   │       fast_float-targets.cmake
+│   │       │   │       
+│   │       │   ├───fmt
+│   │       │   │       copyright
+│   │       │   │       fmt-config-version.cmake
+│   │       │   │       fmt-config.cmake
+│   │       │   │       fmt-targets-debug.cmake
+│   │       │   │       fmt-targets-release.cmake
+│   │       │   │       fmt-targets.cmake
+│   │       │   │       usage
+│   │       │   │       vcpkg.spdx.json
+│   │       │   │       vcpkg_abi_info.txt
+│   │       │   │       
+│   │       │   ├───freetype
+│   │       │   │       copyright
+│   │       │   │       freetype-config-version.cmake
+│   │       │   │       freetype-config.cmake
+│   │       │   │       freetype-targets-debug.cmake
+│   │       │   │       freetype-targets-release.cmake
+│   │       │   │       freetype-targets.cmake
+│   │       │   │       usage
+│   │       │   │       vcpkg-cmake-wrapper.cmake
+│   │       │   │       vcpkg.spdx.json
+│   │       │   │       vcpkg_abi_info.txt
+│   │       │   │       
+│   │       │   ├───harfbuzz
+│   │       │   │       copyright
+│   │       │   │       harfbuzzConfig.cmake
+│   │       │   │       usage
+│   │       │   │       vcpkg.spdx.json
+│   │       │   │       vcpkg_abi_info.txt
+│   │       │   │       
+│   │       │   ├───iconv
+│   │       │   │       vcpkg-cmake-wrapper.cmake
+│   │       │   │       
+│   │       │   ├───jpeg
+│   │       │   │       vcpkg-cmake-wrapper.cmake
+│   │       │   │       
+│   │       │   ├───libiconv
+│   │       │   │       copyright
+│   │       │   │       usage
+│   │       │   │       vcpkg.spdx.json
+│   │       │   │       vcpkg_abi_info.txt
+│   │       │   │       
+│   │       │   ├───libjpeg-turbo
+│   │       │   │       copyright
+│   │       │   │       libjpeg-turboConfig.cmake
+│   │       │   │       libjpeg-turboConfigVersion.cmake
+│   │       │   │       libjpeg-turboTargets-debug.cmake
+│   │       │   │       libjpeg-turboTargets-release.cmake
+│   │       │   │       libjpeg-turboTargets.cmake
+│   │       │   │       usage
+│   │       │   │       vcpkg.spdx.json
+│   │       │   │       vcpkg_abi_info.txt
+│   │       │   │       
+│   │       │   ├───liblzma
+│   │       │   │       copyright
+│   │       │   │       liblzma-config-version.cmake
+│   │       │   │       liblzma-config.cmake
+│   │       │   │       liblzma-targets-debug.cmake
+│   │       │   │       liblzma-targets-release.cmake
+│   │       │   │       liblzma-targets.cmake
+│   │       │   │       usage
+│   │       │   │       vcpkg-cmake-wrapper.cmake
+│   │       │   │       vcpkg.spdx.json
+│   │       │   │       vcpkg_abi_info.txt
+│   │       │   │       
+│   │       │   ├───libpng
+│   │       │   │       copyright
+│   │       │   │       libpng-config.cmake
+│   │       │   │       libpng16-debug.cmake
+│   │       │   │       libpng16-release.cmake
+│   │       │   │       libpng16.cmake
+│   │       │   │       usage
+│   │       │   │       vcpkg.spdx.json
+│   │       │   │       vcpkg_abi_info.txt
+│   │       │   │       
+│   │       │   ├───libxml2
+│   │       │   │       copyright
+│   │       │   │       libxml2-config-version.cmake
+│   │       │   │       libxml2-config.cmake
+│   │       │   │       libxml2-export-debug.cmake
+│   │       │   │       libxml2-export-release.cmake
+│   │       │   │       libxml2-export.cmake
+│   │       │   │       usage
+│   │       │   │       vcpkg-cmake-wrapper.cmake
+│   │       │   │       vcpkg.spdx.json
+│   │       │   │       vcpkg_abi_info.txt
+│   │       │   │       
+│   │       │   ├───miniz
+│   │       │   │       copyright
+│   │       │   │       minizConfig.cmake
+│   │       │   │       minizConfigVersion.cmake
+│   │       │   │       minizTargets-debug.cmake
+│   │       │   │       minizTargets-release.cmake
+│   │       │   │       minizTargets.cmake
+│   │       │   │       vcpkg.spdx.json
+│   │       │   │       vcpkg_abi_info.txt
+│   │       │   │       
+│   │       │   ├───openssl
+│   │       │   │       copyright
+│   │       │   │       OpenSSLConfig.cmake
+│   │       │   │       OpenSSLConfigVersion.cmake
+│   │       │   │       usage
+│   │       │   │       vcpkg-cmake-wrapper.cmake
+│   │       │   │       vcpkg.spdx.json
+│   │       │   │       vcpkg_abi_info.txt
+│   │       │   │       
+│   │       │   ├───png
+│   │       │   │       PNGConfig.cmake
+│   │       │   │       PNGConfigVersion.cmake
+│   │       │   │       PNGTargets-debug.cmake
+│   │       │   │       PNGTargets-release.cmake
+│   │       │   │       PNGTargets.cmake
+│   │       │   │       vcpkg-cmake-wrapper.cmake
+│   │       │   │       
+│   │       │   ├───podofo
+│   │       │   │       copyright
+│   │       │   │       podofo-config-version.cmake
+│   │       │   │       podofo-config.cmake
+│   │       │   │       podofo-targets-debug.cmake
+│   │       │   │       podofo-targets-release.cmake
+│   │       │   │       podofo-targets.cmake
+│   │       │   │       usage
+│   │       │   │       vcpkg.spdx.json
+│   │       │   │       vcpkg_abi_info.txt
+│   │       │   │       
+│   │       │   ├───pugixml
+│   │       │   │       copyright
+│   │       │   │       pugixml-config-version.cmake
+│   │       │   │       pugixml-config.cmake
+│   │       │   │       pugixml-targets-debug.cmake
+│   │       │   │       pugixml-targets-release.cmake
+│   │       │   │       pugixml-targets.cmake
+│   │       │   │       vcpkg.spdx.json
+│   │       │   │       vcpkg_abi_info.txt
+│   │       │   │       
+│   │       │   ├───tiff
+│   │       │   │       copyright
+│   │       │   │       usage
+│   │       │   │       vcpkg-cmake-wrapper.cmake
+│   │       │   │       vcpkg.spdx.json
+│   │       │   │       vcpkg_abi_info.txt
+│   │       │   │       
+│   │       │   ├───unofficial-brotli
+│   │       │   │       unofficial-brotli-config-debug.cmake
+│   │       │   │       unofficial-brotli-config-release.cmake
+│   │       │   │       unofficial-brotli-config.cmake
+│   │       │   │       
+│   │       │   ├───unofficial-utf8proc
+│   │       │   │       unofficial-utf8proc-config.cmake
+│   │       │   │       
+│   │       │   ├───utf8cpp
+│   │       │   │       utf8cppConfig.cmake
+│   │       │   │       utf8cppConfigVersion.cmake
+│   │       │   │       utf8cppTargets.cmake
+│   │       │   │       
+│   │       │   ├───utf8proc
+│   │       │   │       copyright
+│   │       │   │       utf8proc-config-version.cmake
+│   │       │   │       utf8proc-config.cmake
+│   │       │   │       utf8proc-targets-debug.cmake
+│   │       │   │       utf8proc-targets-release.cmake
+│   │       │   │       utf8proc-targets.cmake
+│   │       │   │       vcpkg.spdx.json
+│   │       │   │       vcpkg_abi_info.txt
+│   │       │   │       
+│   │       │   ├───utfcpp
+│   │       │   │       copyright
+│   │       │   │       vcpkg.spdx.json
+│   │       │   │       vcpkg_abi_info.txt
+│   │       │   │       
+│   │       │   ├───vcpkg-cmake
+│   │       │   │       copyright
+│   │       │   │       vcpkg-port-config.cmake
+│   │       │   │       vcpkg.spdx.json
+│   │       │   │       vcpkg_abi_info.txt
+│   │       │   │       vcpkg_cmake_build.cmake
+│   │       │   │       vcpkg_cmake_configure.cmake
+│   │       │   │       vcpkg_cmake_install.cmake
+│   │       │   │       
+│   │       │   ├───vcpkg-cmake-config
+│   │       │   │       copyright
+│   │       │   │       vcpkg-port-config.cmake
+│   │       │   │       vcpkg.spdx.json
+│   │       │   │       vcpkg_abi_info.txt
+│   │       │   │       vcpkg_cmake_config_fixup.cmake
+│   │       │   │       
+│   │       │   ├───vcpkg-cmake-get-vars
+│   │       │   │   │   cmake-get-vars.cmake.in
+│   │       │   │   │   copyright
+│   │       │   │   │   vcpkg-port-config.cmake
+│   │       │   │   │   vcpkg.spdx.json
+│   │       │   │   │   vcpkg_abi_info.txt
+│   │       │   │   │   vcpkg_cmake_get_vars.cmake
+│   │       │   │   │   
+│   │       │   │   └───cmake_get_vars
+│   │       │   │           CMakeLists.txt
+│   │       │   │           
+│   │       │   ├───vcpkg-tool-meson
+│   │       │   │       adjust-args.patch
+│   │       │   │       adjust-python-dep.patch
+│   │       │   │       copyright
+│   │       │   │       meson-56879d5.diff
+│   │       │   │       meson-intl.patch
+│   │       │   │       meson.template.in
+│   │       │   │       remove-pkgconfig-specialization.patch
+│   │       │   │       vcpkg-port-config.cmake
+│   │       │   │       vcpkg.spdx.json
+│   │       │   │       vcpkg_abi_info.txt
+│   │       │   │       vcpkg_configure_meson.cmake
+│   │       │   │       vcpkg_install_meson.cmake
+│   │       │   │       
+│   │       │   └───zlib
+│   │       │           copyright
+│   │       │           usage
+│   │       │           vcpkg-cmake-wrapper.cmake
+│   │       │           vcpkg.spdx.json
+│   │       │           vcpkg_abi_info.txt
+│   │       │           
+│   │       └───tools
+│   │           ├───brotli
+│   │           │       brotli.exe
+│   │           │       brotlicommon.dll
+│   │           │       brotlidec.dll
+│   │           │       brotlienc.dll
+│   │           │       
+│   │           ├───bzip2
+│   │           │       bzip2.exe
+│   │           │       bzip2recover.exe
+│   │           │       
+│   │           └───libiconv
+│   │               ├───bin
+│   │               │       iconv-2.dll
+│   │               │       iconv.exe
+│   │               │       
+│   │               └───debug
+│   │                   └───bin
+│   │                           iconv-2.dll
+│   │                           iconv.exe
+│   │                           
+│   ├───x64
+│   │   └───Debug
+│   │       ├───ALL_BUILD
+│   │       │   │   ALL_BUILD.recipe
+│   │       │   │   
+│   │       │   └───ALL_BUILD.tlog
+│   │       │           ALL_BUILD.lastbuildstate
+│   │       │           CustomBuild.command.1.tlog
+│   │       │           CustomBuild.read.1.tlog
+│   │       │           CustomBuild.write.1.tlog
+│   │       │           
+│   │       └───ZERO_CHECK
+│   │           │   ZERO_CHECK.recipe
+│   │           │   
+│   │           └───ZERO_CHECK.tlog
+│   │                   CustomBuild.command.1.tlog
+│   │                   CustomBuild.read.1.tlog
+│   │                   CustomBuild.write.1.tlog
+│   │                   ZERO_CHECK.lastbuildstate
+│   │                   
+│   └───XmlTreeDumper.dir
+│       └───Debug
+│           │   vc143.pdb
+│           │   XmlTreeDumper.exe.recipe
+│           │   XmlTreeDumper.ilk
+│           │   xml_tree_dumper.obj
+│           │   
+│           └───XmlTreeDumper.tlog
+│                   CL.command.1.tlog
+│                   Cl.items.tlog
+│                   CL.read.1.tlog
+│                   CL.write.1.tlog
+│                   CustomBuild.command.1.tlog
+│                   CustomBuild.read.1.tlog
+│                   CustomBuild.write.1.tlog
+│                   link.command.1.tlog
+│                   link.read.1.tlog
+│                   link.secondary.1.tlog
+│                   link.write.1.tlog
+│                   XmlTreeDumper.lastbuildstate
+│                   
+├───include
+│   ├───core
+│   │   ├───d2p
+│   │   │       DocumentData.h
+│   │   │       FontManager.h
+│   │   │       ImageLayoutCalculator.h
+│   │   │       LayoutEngine.h
+│   │   │       PageManager.h
+│   │   │       TableLayoutCalculator.h
+│   │   │       TextLayoutCalculator.h
+│   │   │       
+│   │   └───p2d
+│   ├───readers
+│   │   ├───d2p
+│   │   │       DocxReader.h
+│   │   │       DocxUnzipper.h
+│   │   │       docx_internal.h
+│   │   │       docx_numbering.h
+│   │   │       docx_paragraphs.h
+│   │   │       docx_sections.h
+│   │   │       docx_styles.h
+│   │   │       docx_tables.h
+│   │   │       IDocumentReader.h
+│   │   │       
+│   │   └───p2d
+│   └───writers
+│       ├───d2p
+│       │       IDocumentWriter.h
+│       │       PdfWriter.h
+│       │       
+│       └───p2d
+├───script-project
+│       archive.txt
+│       build guide.txt
+│       challenge.txt
+│       corelogic.md
+│       core_logic.md
+│       core_optimized.md
+│       Ecma Office Open XML Part 1 - Fundamentals And Markup Language Reference.pdf
+│       Ecma Office Open XML Part 2 - Open Packaging Conventions.pdf
+│       pdf_to_docx_roadmap.md
+│       roadmap_feature_paper.md
+│       roadmap_xml.md
+│       script.txt
+│       step.txt
+│       structur.txt
+│       
+├───src
+│   ├───core
+│   │   ├───d2p
+│   │   │       font_manager.cpp
+│   │   │       image_layout_calculator.cpp
+│   │   │       layout_engine.cpp
+│   │   │       page_manager.cpp
+│   │   │       table_layout_calculator.cpp
+│   │   │       text_layout_calculator.cpp
+│   │   │       
+│   │   └───p2d
+│   ├───readers
+│   │   ├───d2p
+│   │   │       docx_internal.cpp
+│   │   │       docx_numbering.cpp
+│   │   │       docx_paragraphs.cpp
+│   │   │       docx_reader.cpp
+│   │   │       docx_sections.cpp
+│   │   │       docx_styles.cpp
+│   │   │       docx_tables.cpp
+│   │   │       docx_unzip.cpp
+│   │   │       
+│   │   └───p2d
+│   └───writers
+│       ├───d2p
+│       │       docx_writers.cpp
+│       │       
+│       └───p2d
+└───test_data
+    │   BM.01-QT.XN.202-Carcinoma nguyên phát ở CTC trên mẫu khoét chóp CTC.docx
+    │   BM.01-QT.XN.203-Carcinoma nguyên phát ở CTC trên bệnh phẩm cắt tử cung.docx
+    │   BM.01-QT.XN.204-Bệnh phẩm phẫu thuật sarcoma ở tử cung (1).docx
+    │   BM.01-QT.XN.205-Bệnh phẩm phẫu thuật u ác tính của nguyên bào nuôi thai kì.docx
+    │   BM.01-QT.XN.206-Bệnh phẩm phẫu thuật của carcinoma và carcinosarcoma ở NMTC.docx
+    │   BM.01-QT.XN.208-Bệnh phẩm phẫu thuật bệnh lí ác tính nguyên phát ở ODT, BT, PM.docx
+    │   
+    └───unzip
+        └───BM.01-QT.XN.203-Carcinoma nguyên phát ở CTC trên bệnh phẩm cắt tử cung
+            │   [Content_Types].xml
+            │   
+            ├───customXml
+            │   │   item1.xml
+            │   │   itemProps1.xml
+            │   │   
+            │   └───_rels
+            │           item1.xml.rels
+            │           
+            ├───docProps
+            │       app.xml
+            │       core.xml
+            │       
+            ├───word
+            │   │   document.xml
+            │   │   endnotes.xml
+            │   │   fontTable.xml
+            │   │   footer1.xml
+            │   │   footnotes.xml
+            │   │   numbering.xml
+            │   │   settings.xml
+            │   │   styles.xml
+            │   │   webSettings.xml
+            │   │   
+            │   ├───glossary
+            │   │   │   document.xml
+            │   │   │   fontTable.xml
+            │   │   │   settings.xml
+            │   │   │   styles.xml
+            │   │   │   webSettings.xml
+            │   │   │   
+            │   │   └───_rels
+            │   │           document.xml.rels
+            │   │           
+            │   ├───theme
+            │   │       theme1.xml
+            │   │       
+            │   └───_rels
+            │           document.xml.rels
+            │           
+            └───_rels
+                    .rels
+                    
