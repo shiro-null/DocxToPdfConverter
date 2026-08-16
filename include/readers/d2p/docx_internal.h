@@ -30,10 +30,10 @@ namespace internal {
     // THÔNG TIN MỘT CẤP DANH SÁCH
     // ===================================================================
     struct NumberingLevel {
-        std::string num_fmt = "decimal";
-        std::string lvl_text = "%1.";
+        std::string number_format = "decimal";
+        std::string level_text = "%1.";
         int start_value = 1;
-        float indent_left_in_points = 0.0f;
+        float indent_left_in_points = 0.0f;          // <-- giữ tên cũ
         float hanging_indent_in_points = 0.0f;
         std::string font_family;
     };
@@ -44,11 +44,11 @@ namespace internal {
     class NumberingDefinition {
     public:
         void load(const std::string& numbering_xml_content);
-        const NumberingLevel* getLevel(int num_id, int ilvl) const;
+        const NumberingLevel* getLevel(int numbering_id, int level_index) const;
 
     private:
-        std::map<int, int> num_id_to_abstract_;
-        std::map<int, std::array<NumberingLevel, 9>> abstract_levels_;
+        std::map<int, int> numbering_id_to_abstract_id_;
+        std::map<int, std::array<NumberingLevel, 9>> abstract_numbering_levels_;
     };
 
     // ===================================================================
@@ -56,8 +56,8 @@ namespace internal {
     // ===================================================================
     class ListNumberingCounters {
     public:
-        int get(int num_id, int ilvl) const;
-        void advance(int num_id, int ilvl, int start_value);
+        int get(int numbering_id, int level_index) const;
+        void advance(int numbering_id, int level_index, int start_value);
 
     private:
         std::map<int, std::array<int, 9>> counters_;
@@ -70,8 +70,8 @@ namespace internal {
         std::string style_id;
         std::string style_type;
         std::string based_on;
-        pugi::xml_node pPr_node;
-        pugi::xml_node rPr_node;
+        pugi::xml_node paragraph_properties_node;
+        pugi::xml_node run_properties_node;
     };
 
     class StylesDefinition {
@@ -86,11 +86,11 @@ namespace internal {
     private:
         std::vector<StyleDefinition> collectStyleChain(const std::string& style_id) const;
 
-        pugi::xml_document styles_doc_;
+        pugi::xml_document styles_document_;
         ThemeFonts theme_fonts_;
         std::map<std::string, StyleDefinition> styles_;
-        pugi::xml_node doc_defaults_rpr_node_;
-        pugi::xml_node doc_defaults_ppr_node_;
+        pugi::xml_node default_run_properties_node_;
+        pugi::xml_node default_paragraph_properties_node_;
     };
 
     // ===================================================================
@@ -103,67 +103,10 @@ namespace internal {
     };
 
     // ===================================================================
-    // KHAI BÁO CÁC HÀM PHÂN TÍCH DÙNG CHUNG
+    // HÀM TIỆN ÍCH DÙNG CHUNG (cần thiết)
     // ===================================================================
-    void extractParagraphProperties(pugi::xml_node p_node, CoreLogic::InputParagraph& para);
-
-    void applyParagraphNumbering(pugi::xml_node p_node, CoreLogic::InputParagraph& para,
-                                 const NumberingDefinition& definition,
-                                 ListNumberingCounters& counters);
-
-    void parseRunProperties(pugi::xml_node rPr, CoreLogic::InputTextRun& run, const ThemeFonts& theme);
-
-    void parseParagraphPropertiesInto(pugi::xml_node pPr, CoreLogic::ParagraphFormat& format);
-
-    void extractRunsRecursive(pugi::xml_node node, ParagraphExtraction& extraction,
-                              const StylesDefinition& styles_definition,
-                              const CoreLogic::InputTextRun& style_base_run,
-                              const std::map<std::string, std::string>& image_relationships,
-                              const std::filesystem::path& package_root_directory,
-                              const std::filesystem::path& word_directory);
-
-    CoreLogic::InputTable parseTable(pugi::xml_node tbl_node,
-                                     const NumberingDefinition& numbering_definition,
-                                     ListNumberingCounters& list_counters,
-                                     const StylesDefinition& styles_definition,
-                                     const std::map<std::string, std::string>& image_relationships,
-                                     const std::filesystem::path& package_root_directory,
-                                     const std::filesystem::path& word_directory);
-
-    void parseCellContent(pugi::xml_node tc_node, std::vector<CoreLogic::DocumentBlock>& cell_contents,
-                          const NumberingDefinition& numbering_definition,
-                          ListNumberingCounters& list_counters,
-                          const StylesDefinition& styles_definition,
-                          const std::map<std::string, std::string>& image_relationships,
-                          const std::filesystem::path& package_root_directory,
-                          const std::filesystem::path& word_directory);
-
-    void parsePageSetup(pugi::xml_node sect_pr_node, CoreLogic::PageSetup& page_setup);
-
-    void parseSectionBreakReferences(pugi::xml_node sect_pr_node, CoreLogic::InputSectionBreak& section_break);
-
-    void parseHeaderFooterPart(const std::filesystem::path& package_root_directory,
-                               const std::filesystem::path& word_directory,
-                               const std::string& relationship_target,
-                               const NumberingDefinition& numbering_definition,
-                               ListNumberingCounters& list_counters,
-                               const StylesDefinition& styles_definition,
-                               const std::map<std::string, std::string>& image_relationships,
-                               CoreLogic::HeaderFooterPart& header_footer_part);
-
-    void appendBlocksFromContentNode(pugi::xml_node content_node,
-                                     std::vector<CoreLogic::DocumentBlock>& blocks,
-                                     const NumberingDefinition& numbering_definition,
-                                     ListNumberingCounters& list_counters,
-                                     const StylesDefinition& styles_definition,
-                                     const std::map<std::string, std::string>& image_relationships,
-                                     const std::filesystem::path& package_root_directory,
-                                     const std::filesystem::path& word_directory);
-
-    std::map<std::string, std::string> parseRelationshipMap(const std::string& rels_xml_content);
-
     std::filesystem::path resolveRelationshipTargetPath(const std::filesystem::path& package_root_directory,
-                                                        const std::filesystem::path& word_directory,
+                                                        const std::filesystem::path& content_directory,
                                                         const std::string& target);
 
     std::string read_text_file_from_path(const std::filesystem::path& file_path);

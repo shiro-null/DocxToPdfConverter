@@ -1,4 +1,5 @@
 #include "readers/d2p/docx_internal.h"
+#include "readers/d2p/docx_styles.h"   // để dùng parseRunProperties, parseParagraphPropertiesInto
 
 #include <pugixml.hpp>
 #include <set>
@@ -6,14 +7,16 @@
 namespace DocumentReaders {
 namespace internal {
 
-// ======================== ThemeFonts ========================
+// ============================================================
+// ThemeFonts
+// ============================================================
 void ThemeFonts::load(const std::string& theme_xml_content) {
     if (theme_xml_content.empty()) return;
 
-    pugi::xml_document doc;
-    if (!doc.load_string(theme_xml_content.c_str())) return;
+    pugi::xml_document document;
+    if (!document.load_string(theme_xml_content.c_str())) return;
 
-    pugi::xml_node font_scheme_node = doc.child("a:theme").child("a:themeElements").child("a:fontScheme");
+    pugi::xml_node font_scheme_node = document.child("a:theme").child("a:themeElements").child("a:fontScheme");
     if (!font_scheme_node) return;
 
     pugi::xml_node major_font_node = font_scheme_node.child("a:majorFont");
@@ -37,14 +40,16 @@ std::string ThemeFonts::resolve(const std::string& theme_name) const {
     return "";
 }
 
-// ======================== NumberingDefinition ========================
+// ============================================================
+// NumberingDefinition
+// ============================================================
 void NumberingDefinition::load(const std::string& numbering_xml_content) {
     if (numbering_xml_content.empty()) return;
 
-    pugi::xml_document doc;
-    if (!doc.load_string(numbering_xml_content.c_str())) return;
+    pugi::xml_document document;
+    if (!document.load_string(numbering_xml_content.c_str())) return;
 
-    pugi::xml_node numbering_node = doc.child("w:numbering");
+    pugi::xml_node numbering_node = document.child("w:numbering");
     if (!numbering_node) return;
 
     for (pugi::xml_node abstract_node = numbering_node.child("w:abstractNum");
@@ -53,76 +58,90 @@ void NumberingDefinition::load(const std::string& numbering_xml_content) {
         if (abstract_id < 0) continue;
 
         std::array<NumberingLevel, 9> levels;
-        for (pugi::xml_node lvl_node = abstract_node.child("w:lvl");
-             lvl_node; lvl_node = lvl_node.next_sibling("w:lvl")) {
-            int ilvl = lvl_node.attribute("w:ilvl").as_int(-1);
-            if (ilvl < 0 || ilvl >= 9) continue;
+        for (pugi::xml_node level_node = abstract_node.child("w:lvl");
+             level_node; level_node = level_node.next_sibling("w:lvl")) {
+            int level_index = level_node.attribute("w:ilvl").as_int(-1);
+            if (level_index < 0 || level_index >= 9) continue;
 
-            NumberingLevel& level = levels[ilvl];
-            pugi::xml_node num_fmt_node = lvl_node.child("w:numFmt");
-            if (num_fmt_node) level.num_fmt = num_fmt_node.attribute("w:val").as_string("decimal");
-            pugi::xml_node lvl_text_node = lvl_node.child("w:lvlText");
-            if (lvl_text_node) level.lvl_text = lvl_text_node.attribute("w:val").as_string("%1.");
-            pugi::xml_node start_node = lvl_node.child("w:start");
-            if (start_node) level.start_value = start_node.attribute("w:val").as_int(1);
-
-            pugi::xml_node ind_node = lvl_node.child("w:pPr").child("w:ind");
-            if (ind_node) {
-                level.indent_left_in_points = ind_node.attribute("w:left").as_int() / 20.0f;
-                level.hanging_indent_in_points = ind_node.attribute("w:hanging").as_int() / 20.0f;
+            NumberingLevel& current_level = levels[level_index];
+            pugi::xml_node number_format_node = level_node.child("w:numFmt");
+            if (number_format_node) {
+                current_level.number_format = number_format_node.attribute("w:val").as_string("decimal");
+            }
+            pugi::xml_node level_text_node = level_node.child("w:lvlText");
+            if (level_text_node) {
+                current_level.level_text = level_text_node.attribute("w:val").as_string("%1.");
+            }
+            pugi::xml_node start_node = level_node.child("w:start");
+            if (start_node) {
+                current_level.start_value = start_node.attribute("w:val").as_int(1);
             }
 
-            pugi::xml_node r_fonts_node = lvl_node.child("w:rPr").child("w:rFonts");
-            if (r_fonts_node) level.font_family = r_fonts_node.attribute("w:ascii").as_string();
+            pugi::xml_node indent_node = level_node.child("w:pPr").child("w:ind");
+            if (indent_node) {
+                current_level.indent_left_in_points = indent_node.attribute("w:left").as_int() / 20.0f;
+                current_level.hanging_indent_in_points = indent_node.attribute("w:hanging").as_int() / 20.0f;
+            }
+
+            pugi::xml_node fonts_node = level_node.child("w:rPr").child("w:rFonts");
+            if (fonts_node) {
+                current_level.font_family = fonts_node.attribute("w:ascii").as_string();
+            }
         }
-        abstract_levels_[abstract_id] = levels;
+        abstract_numbering_levels_[abstract_id] = levels;
     }
 
-    for (pugi::xml_node num_node = numbering_node.child("w:num");
-         num_node; num_node = num_node.next_sibling("w:num")) {
-        int num_id = num_node.attribute("w:numId").as_int(-1);
-        pugi::xml_node abstract_id_node = num_node.child("w:abstractNumId");
-        if (num_id < 0 || !abstract_id_node) continue;
-        num_id_to_abstract_[num_id] = abstract_id_node.attribute("w:val").as_int(-1);
+    for (pugi::xml_node number_node = numbering_node.child("w:num");
+         number_node; number_node = number_node.next_sibling("w:num")) {
+        int numbering_id = number_node.attribute("w:numId").as_int(-1);
+        pugi::xml_node abstract_id_node = number_node.child("w:abstractNumId");
+        if (numbering_id < 0 || !abstract_id_node) continue;
+        numbering_id_to_abstract_id_[numbering_id] = abstract_id_node.attribute("w:val").as_int(-1);
     }
 }
 
-const NumberingLevel* NumberingDefinition::getLevel(int num_id, int ilvl) const {
-    auto num_to_abstract_it = num_id_to_abstract_.find(num_id);
-    if (num_to_abstract_it == num_id_to_abstract_.end()) return nullptr;
-    auto abstract_it = abstract_levels_.find(num_to_abstract_it->second);
-    if (abstract_it == abstract_levels_.end()) return nullptr;
-    if (ilvl < 0 || ilvl >= 9) return nullptr;
-    return &abstract_it->second[ilvl];
+const NumberingLevel* NumberingDefinition::getLevel(int numbering_id, int level_index) const {
+    auto it = numbering_id_to_abstract_id_.find(numbering_id);
+    if (it == numbering_id_to_abstract_id_.end()) return nullptr;
+    auto abstract_it = abstract_numbering_levels_.find(it->second);
+    if (abstract_it == abstract_numbering_levels_.end()) return nullptr;
+    if (level_index < 0 || level_index >= 9) return nullptr;
+    return &abstract_it->second[level_index];
 }
 
-// ======================== ListNumberingCounters ========================
-int ListNumberingCounters::get(int num_id, int ilvl) const {
-    auto it = counters_.find(num_id);
+// ============================================================
+// ListNumberingCounters
+// ============================================================
+int ListNumberingCounters::get(int numbering_id, int level_index) const {
+    auto it = counters_.find(numbering_id);
     if (it == counters_.end()) return 0;
-    if (ilvl < 0 || ilvl >= 9) return 0;
-    return it->second[ilvl];
+    if (level_index < 0 || level_index >= 9) return 0;
+    return it->second[level_index];
 }
 
-void ListNumberingCounters::advance(int num_id, int ilvl, int start_value) {
-    std::array<int, 9>& counters = counters_[num_id];
-    counters[ilvl] = (counters[ilvl] == 0) ? start_value : (counters[ilvl] + 1);
-    for (int k = ilvl + 1; k < 9; ++k) counters[k] = 0;
+void ListNumberingCounters::advance(int numbering_id, int level_index, int start_value) {
+    std::array<int, 9>& counters = counters_[numbering_id];
+    counters[level_index] = (counters[level_index] == 0) ? start_value : (counters[level_index] + 1);
+    for (int k = level_index + 1; k < 9; ++k) {
+        counters[k] = 0;
+    }
 }
 
-// ======================== StylesDefinition ========================
+// ============================================================
+// StylesDefinition
+// ============================================================
 void StylesDefinition::load(const std::string& styles_xml_content, const std::string& theme_xml_content) {
     theme_fonts_.load(theme_xml_content);
     if (styles_xml_content.empty()) return;
-    if (!styles_doc_.load_string(styles_xml_content.c_str())) return;
+    if (!styles_document_.load_string(styles_xml_content.c_str())) return;
 
-    pugi::xml_node styles_node = styles_doc_.child("w:styles");
+    pugi::xml_node styles_node = styles_document_.child("w:styles");
     if (!styles_node) return;
 
     pugi::xml_node defaults_node = styles_node.child("w:docDefaults");
     if (defaults_node) {
-        doc_defaults_rpr_node_ = defaults_node.child("w:rPrDefault").child("w:rPr");
-        doc_defaults_ppr_node_ = defaults_node.child("w:pPrDefault").child("w:pPr");
+        default_run_properties_node_ = defaults_node.child("w:rPrDefault").child("w:rPr");
+        default_paragraph_properties_node_ = defaults_node.child("w:pPrDefault").child("w:pPr");
     }
 
     for (pugi::xml_node style_node = styles_node.child("w:style");
@@ -131,9 +150,11 @@ void StylesDefinition::load(const std::string& styles_xml_content, const std::st
         definition.style_id = style_node.attribute("w:styleId").as_string();
         definition.style_type = style_node.attribute("w:type").as_string();
         pugi::xml_node based_on_node = style_node.child("w:basedOn");
-        if (based_on_node) definition.based_on = based_on_node.attribute("w:val").as_string();
-        definition.pPr_node = style_node.child("w:pPr");
-        definition.rPr_node = style_node.child("w:rPr");
+        if (based_on_node) {
+            definition.based_on = based_on_node.attribute("w:val").as_string();
+        }
+        definition.paragraph_properties_node = style_node.child("w:pPr");
+        definition.run_properties_node = style_node.child("w:rPr");
         styles_[definition.style_id] = definition;
     }
 }
@@ -143,29 +164,29 @@ const ThemeFonts& StylesDefinition::themeFonts() const {
 }
 
 void StylesDefinition::applyParagraphStyleBase(CoreLogic::ParagraphFormat& format, const std::string& paragraph_style_id) const {
-    if (doc_defaults_ppr_node_) {
-        parseParagraphPropertiesInto(doc_defaults_ppr_node_, format);
+    if (default_paragraph_properties_node_) {
+        parseParagraphPropertiesInto(default_paragraph_properties_node_, format);
     }
     const std::vector<StyleDefinition> chain = collectStyleChain(paragraph_style_id);
     for (auto it = chain.rbegin(); it != chain.rend(); ++it) {
-        parseParagraphPropertiesInto(it->pPr_node, format);
+        parseParagraphPropertiesInto(it->paragraph_properties_node, format);
     }
 }
 
 void StylesDefinition::applyRunDefaults(CoreLogic::InputTextRun& run, const std::string& paragraph_style_id) const {
-    if (doc_defaults_rpr_node_) {
-        parseRunProperties(doc_defaults_rpr_node_, run, theme_fonts_);
+    if (default_run_properties_node_) {
+        parseRunProperties(default_run_properties_node_, run, theme_fonts_);
     }
     const std::vector<StyleDefinition> chain = collectStyleChain(paragraph_style_id);
     for (auto it = chain.rbegin(); it != chain.rend(); ++it) {
-        parseRunProperties(it->rPr_node, run, theme_fonts_);
+        parseRunProperties(it->run_properties_node, run, theme_fonts_);
     }
 }
 
 void StylesDefinition::applyCharacterStyleBase(CoreLogic::InputTextRun& run, const std::string& character_style_id) const {
     const std::vector<StyleDefinition> chain = collectStyleChain(character_style_id);
     for (auto it = chain.rbegin(); it != chain.rend(); ++it) {
-        parseRunProperties(it->rPr_node, run, theme_fonts_);
+        parseRunProperties(it->run_properties_node, run, theme_fonts_);
     }
 }
 
