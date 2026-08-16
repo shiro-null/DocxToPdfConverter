@@ -17,10 +17,5 @@ public:
     CoreLogic::DocumentDataInput Parse(const std::filesystem::path& extracted_docx_directory) override;
 };
 
-// =========================================================================
-// THÊM MỚI: Khai báo hàm tự do (free function)
-// Hàm này được định nghĩa ở file docx_reader.cpp
-// =========================================================================
-CoreLogic::DocumentDataInput parseWordDocument(const std::filesystem::path& extracted_docx_directory);
 
 } // namespace DocumentReaders
