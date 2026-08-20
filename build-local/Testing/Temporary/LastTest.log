@@ -1,0 +1,21 @@
+Start testing: Aug 20 22:16 SE Asia Standard Time
+----------------------------------------------------------
+1/1 Testing: WriterTests
+1/1 Test: WriterTests
+Command: "C:/Users/Akama Asumi/Documents/Nerissa Roventcroft/covert_pdf/build-local/Debug/WriterTests.exe"
+Directory: C:/Users/Akama Asumi/Documents/Nerissa Roventcroft/covert_pdf/build-local/Debug
+"WriterTests" start time: Aug 20 22:16 SE Asia Standard Time
+Output:
+----------------------------------------------------------
+[PdfWriter][INFO] PDF written successfully: C:\Users\AKAMAA~1\AppData\Local\Temp\writer-integration.pdf
+[PdfWriter][ERROR][page=1][block=text#1] Text content is empty.
+Writer tests passed.
+<end of output>
+Test time =   0.22 sec
+----------------------------------------------------------
+Test Passed.
+"WriterTests" end time: Aug 20 22:16 SE Asia Standard Time
+"WriterTests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Aug 20 22:16 SE Asia Standard Time

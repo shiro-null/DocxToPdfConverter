@@ -126,6 +126,7 @@ namespace CoreLogic {
     // ========================================================
 
     struct OutputTextBlock {
+        // Coordinates are PDF points in a lower-left-origin space. Y is the text baseline.
         std::string text_content;
         std::string font_family;
         float font_size;
@@ -137,6 +138,7 @@ namespace CoreLogic {
     };
 
     struct OutputImage {
+        // coordinate_x/coordinate_y identify the lower-left corner of the image rectangle.
         std::string image_file_path;
         float coordinate_x;
         float coordinate_y;
@@ -145,6 +147,7 @@ namespace CoreLogic {
     };
 
     struct OutputLine {
+        // Both endpoints are expressed in the same lower-left-origin PDF coordinate space.
         float start_coordinate_x;
         float start_coordinate_y;
         float end_coordinate_x;
