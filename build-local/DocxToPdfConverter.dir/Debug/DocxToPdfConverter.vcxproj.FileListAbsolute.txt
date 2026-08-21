@@ -14,3 +14,4 @@ C:\Users\Akama Asumi\Documents\Nerissa Roventcroft\covert_pdf\build-local\Debug\
 C:\Users\Akama Asumi\Documents\Nerissa Roventcroft\covert_pdf\build-local\Debug\brotlicommon.dll
 C:\Users\Akama Asumi\Documents\Nerissa Roventcroft\covert_pdf\build-local\Debug\miniz.dll
 C:\Users\Akama Asumi\Documents\Nerissa Roventcroft\covert_pdf\build-local\Debug\pugixml.dll
+C:\Users\Akama Asumi\Documents\Nerissa Roventcroft\covert_pdf\build-local\DocxToPdfConverter.dir\Debug\DocxToPd.F3E7F8A9.Up2Date

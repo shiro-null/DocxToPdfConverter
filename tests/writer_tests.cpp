@@ -10,6 +10,7 @@
 #include <filesystem>
 #include <fstream>
 #include <cmath>
+#include <iterator>
 #include <iostream>
 #include <limits>
 #include <sstream>
@@ -93,12 +94,20 @@ void test_pdf_output() {
     require(writer.write(make_document(), output.string()), "Writer must create a valid PDF.");
     require(std::filesystem::is_regular_file(output), "Output PDF must exist.");
 
-    PoDoFo::PdfMemDocument opened_pdf;
-    opened_pdf.Load(output.string());
-    require(opened_pdf.GetPages().GetCount() == 1, "PDF must retain the core page count.");
-    const PoDoFo::Rect media_box = opened_pdf.GetPages().GetPageAt(0).GetMediaBox();
-    require(std::fabs(media_box.Width - 595.28) < 0.01 && std::fabs(media_box.Height - 841.89) < 0.01,
-            "PDF media box must match core page geometry.");
+    std::ifstream output_stream(output, std::ios::binary);
+    const std::string pdf_bytes((std::istreambuf_iterator<char>(output_stream)), std::istreambuf_iterator<char>());
+    const auto count_images = [&pdf_bytes]() {
+        constexpr const char image_marker[] = "/Subtype/Image";
+        std::size_t count = 0;
+        std::size_t position = 0;
+        while ((position = pdf_bytes.find(image_marker, position)) != std::string::npos) {
+            ++count;
+            position += sizeof(image_marker) - 1;
+        }
+        return count;
+    };
+    require(count_images() == 2, "PDF must embed one PNG and one JPEG image XObject.");
+    require(pdf_bytes.find("/DCTDecode") != std::string::npos, "JPEG must be embedded with its native PDF filter.");
 
     CoreLogic::DocumentDataOutput invalid = make_document();
     invalid.output_pages.front().text_blocks.front().text_content.clear();
@@ -127,6 +136,9 @@ void test_large_document() {
     PoDoFo::PdfMemDocument opened_pdf;
     opened_pdf.Load(output.string());
     require(opened_pdf.GetPages().GetCount() == 100, "Large document must keep every page.");
+    const PoDoFo::Rect media_box = opened_pdf.GetPages().GetPageAt(0).GetMediaBox();
+    require(std::fabs(media_box.Width - 595.28) < 0.01 && std::fabs(media_box.Height - 841.89) < 0.01,
+            "PDF media box must match core page geometry.");
     std::filesystem::remove(output, error);
 }
 

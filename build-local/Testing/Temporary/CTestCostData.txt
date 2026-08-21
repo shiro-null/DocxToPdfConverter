@@ -1,2 +1,3 @@
-WriterTests 1 0.218146
+WriterTests 1 0
 ---
+WriterTests

@@ -44,7 +44,8 @@ bool WriterFacade::write(const CoreLogic::DocumentDataOutput& document_data_outp
         PdfObjectGraphBuilder object_graph;
         FontResourceResolver fonts(object_graph.document(), diagnostics);
         ContentStreamComposer composer;
-        for (const PageRenderPlan& plan : page_plans) {
+        for (std::size_t page_index = 0; page_index < page_plans.size(); ++page_index) {
+            const PageRenderPlan& plan = page_plans[page_index];
             auto& page = object_graph.create_page(plan.width, plan.height);
             composer.compose(plan, page, fonts, object_graph);
         }

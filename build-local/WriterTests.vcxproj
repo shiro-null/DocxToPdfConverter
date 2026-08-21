@@ -129,6 +129,8 @@
       <Command>setlocal
 "C:\Program Files\CMake\bin\cmake.exe" -E copy_directory "C:/Users/Akama Asumi/Documents/Nerissa Roventcroft/covert_pdf/assets/fonts" "C:/Users/Akama Asumi/Documents/Nerissa Roventcroft/covert_pdf/build-local/Debug/assets/fonts"
 if %errorlevel% neq 0 goto :cmEnd
+"C:\Program Files\CMake\bin\cmake.exe" -E copy_directory "C:/Users/Akama Asumi/Documents/Nerissa Roventcroft/covert_pdf/tests/fixtures" "C:/Users/Akama Asumi/Documents/Nerissa Roventcroft/covert_pdf/build-local/Debug/fixtures"
+if %errorlevel% neq 0 goto :cmEnd
 :cmEnd
 endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
 :cmErrorLevel
@@ -199,6 +201,8 @@ if %errorlevel% neq 0 goto :VCEnd</Command>
       <Message></Message>
       <Command>setlocal
 "C:\Program Files\CMake\bin\cmake.exe" -E copy_directory "C:/Users/Akama Asumi/Documents/Nerissa Roventcroft/covert_pdf/assets/fonts" "C:/Users/Akama Asumi/Documents/Nerissa Roventcroft/covert_pdf/build-local/Release/assets/fonts"
+if %errorlevel% neq 0 goto :cmEnd
+"C:\Program Files\CMake\bin\cmake.exe" -E copy_directory "C:/Users/Akama Asumi/Documents/Nerissa Roventcroft/covert_pdf/tests/fixtures" "C:/Users/Akama Asumi/Documents/Nerissa Roventcroft/covert_pdf/build-local/Release/fixtures"
 if %errorlevel% neq 0 goto :cmEnd
 :cmEnd
 endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
@@ -271,6 +275,8 @@ if %errorlevel% neq 0 goto :VCEnd</Command>
       <Command>setlocal
 "C:\Program Files\CMake\bin\cmake.exe" -E copy_directory "C:/Users/Akama Asumi/Documents/Nerissa Roventcroft/covert_pdf/assets/fonts" "C:/Users/Akama Asumi/Documents/Nerissa Roventcroft/covert_pdf/build-local/MinSizeRel/assets/fonts"
 if %errorlevel% neq 0 goto :cmEnd
+"C:\Program Files\CMake\bin\cmake.exe" -E copy_directory "C:/Users/Akama Asumi/Documents/Nerissa Roventcroft/covert_pdf/tests/fixtures" "C:/Users/Akama Asumi/Documents/Nerissa Roventcroft/covert_pdf/build-local/MinSizeRel/fixtures"
+if %errorlevel% neq 0 goto :cmEnd
 :cmEnd
 endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
 :cmErrorLevel
@@ -340,6 +346,8 @@ if %errorlevel% neq 0 goto :VCEnd</Command>
       <Message></Message>
       <Command>setlocal
 "C:\Program Files\CMake\bin\cmake.exe" -E copy_directory "C:/Users/Akama Asumi/Documents/Nerissa Roventcroft/covert_pdf/assets/fonts" "C:/Users/Akama Asumi/Documents/Nerissa Roventcroft/covert_pdf/build-local/RelWithDebInfo/assets/fonts"
+if %errorlevel% neq 0 goto :cmEnd
+"C:\Program Files\CMake\bin\cmake.exe" -E copy_directory "C:/Users/Akama Asumi/Documents/Nerissa Roventcroft/covert_pdf/tests/fixtures" "C:/Users/Akama Asumi/Documents/Nerissa Roventcroft/covert_pdf/build-local/RelWithDebInfo/fixtures"
 if %errorlevel% neq 0 goto :cmEnd
 :cmEnd
 endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
