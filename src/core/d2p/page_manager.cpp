@@ -15,6 +15,22 @@ namespace CoreLogic {
                 document_output_reference.output_pages.push_back(current_page_reference);
             }
         }
+
+        // Dập các khối đầu/ chân trang đã tính toán sẵn tọa độ lên trang hiện tại
+        void stamp_bands_onto_page(const OutputPage& header_band, const OutputPage& footer_band, OutputPage& target_page) {
+            target_page.text_blocks.insert(target_page.text_blocks.end(),
+                                           header_band.text_blocks.begin(), header_band.text_blocks.end());
+            target_page.text_blocks.insert(target_page.text_blocks.end(),
+                                           footer_band.text_blocks.begin(), footer_band.text_blocks.end());
+            target_page.image_blocks.insert(target_page.image_blocks.end(),
+                                            header_band.image_blocks.begin(), header_band.image_blocks.end());
+            target_page.image_blocks.insert(target_page.image_blocks.end(),
+                                            footer_band.image_blocks.begin(), footer_band.image_blocks.end());
+            target_page.line_blocks.insert(target_page.line_blocks.end(),
+                                           header_band.line_blocks.begin(), header_band.line_blocks.end());
+            target_page.line_blocks.insert(target_page.line_blocks.end(),
+                                           footer_band.line_blocks.begin(), footer_band.line_blocks.end());
+        }
     }
 
     PageManager::PageManager() {
@@ -26,12 +42,22 @@ namespace CoreLogic {
         reset_page_manager_state();
     }
 
+    void PageManager::install_header_footer_bands(const OutputPage& input_header_band, const OutputPage& input_footer_band) {
+        header_band = input_header_band;
+        footer_band = input_footer_band;
+        // Trang đầu tiên được tạo từ trước (khi khởi tạo cấu hình) nên cần
+        // dập lại lên trang hiện tại; các trang sau được dập khi tạo mới.
+        stamp_bands_onto_page(header_band, footer_band, current_output_page);
+    }
+
     void PageManager::reset_page_manager_state() {
         document_data_output.output_pages.clear();
         current_output_page = OutputPage();
         
         current_output_page.page_width_in_points = current_page_setup.page_width_in_points;
         current_output_page.page_height_in_points = current_page_setup.page_height_in_points;
+
+        stamp_bands_onto_page(header_band, footer_band, current_output_page);
 
         current_coordinate_y = current_page_setup.page_height_in_points - current_page_setup.margin_top_in_points;
     }
@@ -44,6 +70,8 @@ namespace CoreLogic {
         
         current_output_page.page_width_in_points = current_page_setup.page_width_in_points;
         current_output_page.page_height_in_points = current_page_setup.page_height_in_points;
+
+        stamp_bands_onto_page(header_band, footer_band, current_output_page);
 
         current_coordinate_y = current_page_setup.page_height_in_points - current_page_setup.margin_top_in_points;
     }

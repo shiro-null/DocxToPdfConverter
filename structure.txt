@@ -40,22 +40,22 @@ D:.
 │   │           │           query.json
 │   │           │           
 │   │           └───reply
-│   │                   cache-v2-f431943eac86b66bddb7.json
-│   │                   cmakeFiles-v1-dfec20df52801d5abe62.json
-│   │                   codemodel-v2-8f5dc5f861da7b351446.json
+│   │                   cache-v2-b9ee0d3989b2c8913e67.json
+│   │                   cmakeFiles-v1-8433b9351e533085d1fb.json
+│   │                   codemodel-v2-8c5289d7f7ffa9e975a8.json
 │   │                   directory-.-Debug-d0094a50bb2071803777.json
 │   │                   directory-.-MinSizeRel-d0094a50bb2071803777.json
 │   │                   directory-.-Release-d0094a50bb2071803777.json
 │   │                   directory-.-RelWithDebInfo-d0094a50bb2071803777.json
-│   │                   index-2026-07-29T14-36-53-0997.json
+│   │                   index-2026-07-29T15-41-33-0405.json
 │   │                   target-ALL_BUILD-Debug-b7ae9777879ece42ea3d.json
 │   │                   target-ALL_BUILD-MinSizeRel-b7ae9777879ece42ea3d.json
 │   │                   target-ALL_BUILD-Release-b7ae9777879ece42ea3d.json
 │   │                   target-ALL_BUILD-RelWithDebInfo-b7ae9777879ece42ea3d.json
-│   │                   target-DocxToPdfConverter-Debug-63422ecf81a0d7e88b86.json
-│   │                   target-DocxToPdfConverter-MinSizeRel-a7ce3ab637be1ec52dda.json
-│   │                   target-DocxToPdfConverter-Release-0d74023f38c246782a75.json
-│   │                   target-DocxToPdfConverter-RelWithDebInfo-4e662bd0afb6d6e9fa55.json
+│   │                   target-DocxToPdfConverter-Debug-022a7c08dacd4ec3064a.json
+│   │                   target-DocxToPdfConverter-MinSizeRel-af5f4f8429b2cd7a16d2.json
+│   │                   target-DocxToPdfConverter-Release-ea51f2d666678dddc3e7.json
+│   │                   target-DocxToPdfConverter-RelWithDebInfo-1e248202f29402b06b0f.json
 │   │                   target-ZERO_CHECK-Debug-005d4a50113f19f11109.json
 │   │                   target-ZERO_CHECK-MinSizeRel-005d4a50113f19f11109.json
 │   │                   target-ZERO_CHECK-Release-005d4a50113f19f11109.json
@@ -169,6 +169,7 @@ D:.
 │   │       │   DocxToPdfConverter.ilk
 │   │       │   docx_reader.obj
 │   │       │   docx_unzip.obj
+│   │       │   docx_writers.obj
 │   │       │   font_manager.obj
 │   │       │   image_layout_calculator.obj
 │   │       │   layout_engine.obj
@@ -1413,6 +1414,12 @@ D:.
 │   │   ├───d2p
 │   │   │       DocxReader.h
 │   │   │       DocxUnzipper.h
+│   │   │       docx_internal.h
+│   │   │       docx_numbering.h
+│   │   │       docx_paragraphs.h
+│   │   │       docx_sections.h
+│   │   │       docx_styles.h
+│   │   │       docx_tables.h
 │   │   │       IDocumentReader.h
 │   │   │       
 │   │   └───p2d
@@ -1451,7 +1458,13 @@ D:.
 │   │   └───p2d
 │   ├───readers
 │   │   ├───d2p
+│   │   │       docx_internal.cpp
+│   │   │       docx_numbering.cpp
+│   │   │       docx_paragraphs.cpp
 │   │   │       docx_reader.cpp
+│   │   │       docx_sections.cpp
+│   │   │       docx_styles.cpp
+│   │   │       docx_tables.cpp
 │   │   │       docx_unzip.cpp
 │   │   │       
 │   │   └───p2d
