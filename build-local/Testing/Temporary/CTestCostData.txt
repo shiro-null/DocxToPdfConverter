@@ -1,3 +1,0 @@
-WriterTests 1 0
----
-WriterTests

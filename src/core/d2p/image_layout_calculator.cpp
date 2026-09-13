@@ -66,6 +66,11 @@ namespace CoreLogic {
         output_image.width_in_points = calculated_width;
         output_image.height_in_points = calculated_height;
 
+        // Bắt đầu phần bổ sung dữ liệu theo yêu cầu
+        output_image.rotation_degrees = input_image.rotation_degrees;
+        output_image.is_floating = input_image.is_floating;
+        // Kết thúc phần bổ sung
+
         document_page_manager.add_image_block_to_current_page(output_image);
 
         document_page_manager.set_current_coordinate_y(calculated_coordinate_y - input_image.space_after_in_points);

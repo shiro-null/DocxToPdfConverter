@@ -1,6 +1,7 @@
 # Bỏ qua thư mục chứa kết quả biên dịch
 build/
 out/
+build-local/
 
 # Bỏ qua thư mục cấu hình cá nhân của VS Code
 .vscode/

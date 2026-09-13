@@ -121,6 +121,11 @@ namespace CoreLogic {
         save_current_page_to_output_if_not_empty(current_output_page, document_data_output);
     }
 
+    void PageManager::add_rectangle_block_to_current_page(const OutputRectangle& rectangle_block_information) {
+        // Xin phép đẩy dữ liệu của khối hình chữ nhật màu nền vào danh sách của trang giấy hiện tại đang được xử lý
+        this->current_output_page.rectangle_blocks.push_back(rectangle_block_information);
+    }
+
     DocumentDataOutput PageManager::get_total_document_output() const {
         return document_data_output;
     }

@@ -30,6 +30,8 @@ namespace CoreLogic {
         void reset_page_manager_state();
         void process_new_page_creation();
 
+        void add_rectangle_block_to_current_page(const OutputRectangle& rectangle_block_information);
+
         // Lưu các khối đầu/ chân trang để dập lên từng trang (gọi trước khi xử lý nội dung)
         void install_header_footer_bands(const OutputPage& input_header_band, const OutputPage& input_footer_band);
 

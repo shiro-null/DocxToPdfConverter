@@ -275,14 +275,28 @@ namespace CoreLogic {
     // PHẦN 2: DỮ LIỆU ĐẦU RA (SAU KHI ĐÃ TÍNH TOÁN TỌA ĐỘ)
     // ========================================================
 
+    struct OutputRectangle {
+        float coordinate_x;
+        float coordinate_y;
+        float width_in_points;
+        float height_in_points;
+        std::string fill_color;
+    };
+
     struct OutputTextBlock {
-        // Coordinates are PDF points in a lower-left-origin space. Y is the text baseline.
         std::string text_content;
         std::string font_family;
         float font_size;
         bool is_bold;
         bool is_italic;
         bool is_underline;
+        
+        // Bắt đầu phần bổ sung dữ liệu theo yêu cầu
+        std::string text_color;
+        bool is_strikethrough;
+        float character_spacing_in_points;
+        // Kết thúc phần bổ sung
+        
         float coordinate_x;
         float coordinate_y;
     };
@@ -294,6 +308,10 @@ namespace CoreLogic {
         float coordinate_y;
         float width_in_points;
         float height_in_points;
+        // Bắt đầu phần bổ sung dữ liệu theo yêu cầu
+        float rotation_degrees;
+        bool is_floating;
+        // Kết thúc phần bổ sung
     };
 
     struct OutputLine {
@@ -313,6 +331,9 @@ namespace CoreLogic {
         std::vector<OutputTextBlock> text_blocks;
         std::vector<OutputImage> image_blocks;
         std::vector<OutputLine> line_blocks; 
+        // Bắt đầu phần bổ sung dữ liệu theo yêu cầu
+        std::vector<OutputRectangle> rectangle_blocks;
+        // Kết thúc phần bổ sung
     };
 
     struct DocumentDataOutput {

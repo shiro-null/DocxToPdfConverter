@@ -272,6 +272,11 @@ namespace CoreLogic {
                     finalized_text_block.is_bold = finalized_word.original_text_format.is_bold;
                     finalized_text_block.is_italic = finalized_word.original_text_format.is_italic;
                     finalized_text_block.is_underline = finalized_word.original_text_format.is_underline;
+                    // Bắt đầu phần bổ sung dữ liệu theo yêu cầu
+                    finalized_text_block.text_color = finalized_word.original_text_format.text_color;
+                    finalized_text_block.is_strikethrough = finalized_word.original_text_format.is_strikethrough;
+                    finalized_text_block.character_spacing_in_points = finalized_word.original_text_format.character_spacing_in_points;
+                    // Kết thúc phần bổ sung
                     finalized_text_block.coordinate_x = current_coordinate_x;
                     
                     // (Lưu ý: Tọa độ Y thì mày tự xử theo đúng logic của từng hàm vẽ đoạn văn hoặc vẽ trong bảng nha)
@@ -290,6 +295,23 @@ namespace CoreLogic {
             float calculated_line_height = processing_line.maximum_font_size_in_line * input_paragraph.paragraph_format.line_spacing_multiplier;
             current_coordinate_y = current_coordinate_y - calculated_line_height;
             is_first_line_of_paragraph = false;
+        }
+
+        // Tiến hành kiểm tra và khởi tạo khối màu nền cho toàn bộ đoạn văn bản nếu tồn tại mã màu
+        if (input_paragraph.paragraph_format.shading_fill.empty() == false) {
+            OutputRectangle paragraph_background_rectangle;
+            paragraph_background_rectangle.coordinate_x = margin_left_coordinate;
+            
+            // Tọa độ trục Y bắt đầu của hình chữ nhật được tính từ mép dưới cùng của đoạn văn
+            paragraph_background_rectangle.coordinate_y = current_coordinate_y;
+            paragraph_background_rectangle.width_in_points = absolute_maximum_page_width;
+            
+            // Chiều cao tổng thể là điểm bắt đầu trừ đi điểm kết thúc của nội dung văn bản
+            float starting_coordinate_y = page_manager_reference.get_current_coordinate_y() - input_paragraph.paragraph_format.space_before_in_points;
+            paragraph_background_rectangle.height_in_points = starting_coordinate_y - current_coordinate_y;
+            paragraph_background_rectangle.fill_color = input_paragraph.paragraph_format.shading_fill;
+            
+            page_manager_reference.add_rectangle_block_to_current_page(paragraph_background_rectangle);
         }
 
         current_coordinate_y = current_coordinate_y - input_paragraph.paragraph_format.space_after_in_points;
@@ -370,6 +392,10 @@ namespace CoreLogic {
                     finalized_text_block.is_bold = finalized_word.original_text_format.is_bold;
                     finalized_text_block.is_italic = finalized_word.original_text_format.is_italic;
                     finalized_text_block.is_underline = finalized_word.original_text_format.is_underline;
+                    // Xin phép bổ sung các thuộc tính định dạng chữ chi tiết theo yêu cầu của hệ thống
+                    finalized_text_block.text_color = finalized_word.original_text_format.text_color;
+                    finalized_text_block.is_strikethrough = finalized_word.original_text_format.is_strikethrough;
+                    finalized_text_block.character_spacing_in_points = finalized_word.original_text_format.character_spacing_in_points;//
                     finalized_text_block.coordinate_x = current_coordinate_x;
                     
                     // Đoạn văn trong ô bảng sẽ mốc tọa độ dựa trên baseline chuẩn của font size
@@ -389,6 +415,20 @@ namespace CoreLogic {
             current_cursor_coordinate_y = current_cursor_coordinate_y - calculated_line_height;
             total_consumed_height = total_consumed_height + calculated_line_height;
             is_first_line_of_paragraph = false;
+        }
+
+        // Tiến hành kiểm tra và khởi tạo khối màu nền cho toàn bộ đoạn văn bản bên trong ô giới hạn
+        if (input_paragraph.paragraph_format.shading_fill.empty() == false) {
+            OutputRectangle paragraph_background_rectangle;
+            paragraph_background_rectangle.coordinate_x = start_coordinate_x;
+            paragraph_background_rectangle.coordinate_y = current_cursor_coordinate_y;
+            paragraph_background_rectangle.width_in_points = available_maximum_width_in_points;
+            
+            float starting_coordinate_y = start_coordinate_y - input_paragraph.paragraph_format.space_before_in_points;
+            paragraph_background_rectangle.height_in_points = starting_coordinate_y - current_cursor_coordinate_y;
+            paragraph_background_rectangle.fill_color = input_paragraph.paragraph_format.shading_fill;
+            
+            page_manager_reference.add_rectangle_block_to_current_page(paragraph_background_rectangle);
         }
 
         total_consumed_height = total_consumed_height + input_paragraph.paragraph_format.space_after_in_points;
