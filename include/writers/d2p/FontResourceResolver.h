@@ -20,6 +20,7 @@ public:
 
 private:
     struct FontKey {
+        std::string font_family;
         bool bold = false;
         bool italic = false;
 

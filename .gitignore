@@ -13,4 +13,5 @@ vcpkg_installed/
 *.exe
 *.pdb
 *.ilk
+*.tmp
 test_data/unzip/

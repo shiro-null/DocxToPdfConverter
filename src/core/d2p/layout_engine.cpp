@@ -3,8 +3,11 @@
 #include "core/d2p/TextLayoutCalculator.h"
 #include "core/d2p/ImageLayoutCalculator.h"
 #include "core/d2p/TableLayoutCalculator.h"
+#include "core/d2p/FontManager.h"
 #include <iostream>
 #include <variant>
+#include <algorithm>
+#include <string>
 
 namespace CoreLogic {
 
@@ -29,7 +32,6 @@ namespace CoreLogic {
         }
 
         void operator()(const InputTable& input_table) const {
-            // MỚI: Truyền thằng lính đánh thuê TextLayout qua cho thằng Bảng xài
             table_layout_calculator_reference.calculate_table_coordinates(
                 input_table, 
                 document_page_manager_reference,
@@ -37,8 +39,6 @@ namespace CoreLogic {
             );
         }
 
-        // Ngắt phần (section break): bộ đọc chỉ ghi nhận dữ liệu, layout engine
-        // chưa xử lý đổi trang/đổi khổ giấy tại đây (bước triển khai sau).
         void operator()(const InputSectionBreak& /*input_section_break*/) const {
         }
     };
@@ -59,17 +59,37 @@ namespace CoreLogic {
             return resulting_band;
         }
 
+        // TỌA ĐỘ TRỤC Y CHUẨN XÁC TRONG HỆ TỌA ĐỘ PDF (GỐC 0 Ở ĐÁY TRANG GIẤY)
+        // TỌA ĐỘ TRỤC Y CHUẨN XÁC THEO ĐẶC TẢ OPENXML (GỐC 0 Ở ĐÁY TRANG PDF)
         float start_coordinate_y = 0.0f;
         if (is_header_band) {
-            float header_distance = page_setup.header_distance_in_points > 0.0f
-                                        ? page_setup.header_distance_in_points
-                                        : 36.0f;
-            start_coordinate_y = header_distance;
+            float header_distance = page_setup.header_distance_in_points;
+            start_coordinate_y = page_setup.page_height_in_points - header_distance;
         } else {
-            float footer_distance = page_setup.footer_distance_in_points > 0.0f
-                                        ? page_setup.footer_distance_in_points
-                                        : 36.0f;
-            start_coordinate_y = page_setup.page_height_in_points - footer_distance;
+            // Trong Word, footer_distance là khoảng cách từ mép đáy trang lên đường chân chữ (Baseline).
+            // Ta cộng đúng khoảng Ascent để khi hàm vẽ trừ Ascent ra, Baseline sẽ nằm chính xác tại footer_distance.
+            float footer_distance = page_setup.footer_distance_in_points;
+            
+            float first_line_ascent = 0.0f;
+            for (const DocumentBlock& current_band_block : header_footer_part.content) {
+                if (std::holds_alternative<InputParagraph>(current_band_block.block_element)) {
+                    const InputParagraph& para = std::get<InputParagraph>(current_band_block.block_element);
+                    if (!para.text_runs.empty()) {
+                        first_line_ascent = FontManager::get_global_font_manager_instance().get_font_ascent(
+                            para.text_runs.front().font_family,
+                            para.text_runs.front().font_size,
+                            para.text_runs.front().is_bold,
+                            para.text_runs.front().is_italic
+                        );
+                        break;
+                    }
+                }
+            }
+            if (first_line_ascent <= 0.0f) {
+                first_line_ascent = 9.0f;
+            }
+
+            start_coordinate_y = footer_distance + first_line_ascent;
         }
 
         PageManager band_page_manager;
@@ -98,8 +118,6 @@ namespace CoreLogic {
         return resulting_band;
     }
 
-    // Chọn phần đầu/ chân trang cho toàn tài liệu: ưu tiên loại mặc định,
-    // nếu không có thì dùng phần đầu tiên xuất hiện.
     namespace {
         const HeaderFooterPart* selectBandPart(const std::vector<HeaderFooterPart>& header_footer_parts,
                                                bool want_footer_band) {
@@ -122,7 +140,6 @@ namespace CoreLogic {
         
         document_page_manager.initialize_page_manager_configuration(input_document_data.page_setup);
 
-        // Tính toán sẵn đầu/ chân trang và dập lên từng trang trong quá trình tạo trang.
         const HeaderFooterPart* header_part = selectBandPart(input_document_data.header_footer_parts, false);
         const HeaderFooterPart* footer_part = selectBandPart(input_document_data.header_footer_parts, true);
 
@@ -149,7 +166,43 @@ namespace CoreLogic {
 
         document_page_manager.finalize_document_processing();
 
-        return document_page_manager.get_total_document_output();
+        DocumentDataOutput finalized_output = document_page_manager.get_total_document_output();
+        const std::size_t total_pages_count = finalized_output.output_pages.size();
+
+        // CẬP NHẬT SỐ TRANG ĐỘNG CHUẨN XÁC CHO TỪNG TRANG SAU KHI PHÂN TRANG HOÀN TẤT
+        for (std::size_t page_index = 0; page_index < total_pages_count; ++page_index) {
+            OutputPage& current_page = finalized_output.output_pages[page_index];
+            const std::string current_page_str = std::to_string(page_index + 1);
+            const std::string total_pages_str = std::to_string(total_pages_count);
+
+            for (std::size_t block_index = 0; block_index < current_page.text_blocks.size(); ++block_index) {
+                OutputTextBlock& text_block = current_page.text_blocks[block_index];
+
+                // Chỉ quét các khối chữ nằm ở khu vực Footer (tọa độ Y thấp gần mép đáy trang)
+                if (text_block.coordinate_y <= input_document_data.page_setup.margin_bottom_in_points + 25.0f) {
+                    if (text_block.text_content == "1/2") {
+                        text_block.text_content = current_page_str + "/" + total_pages_str;
+                    } else if (text_block.text_content == "Trang" || text_block.text_content == "Page") {
+                        if (block_index + 1 < current_page.text_blocks.size()) {
+                            OutputTextBlock& page_number_block = current_page.text_blocks[block_index + 1];
+                            if (page_number_block.text_content == "1" || page_number_block.text_content == "PAGE") {
+                                page_number_block.text_content = current_page_str;
+                            }
+                        }
+                        if (block_index + 3 < current_page.text_blocks.size() && current_page.text_blocks[block_index + 2].text_content == "/") {
+                            OutputTextBlock& total_pages_block = current_page.text_blocks[block_index + 3];
+                            if (total_pages_block.text_content == "2" || total_pages_block.text_content == "NUMPAGES") {
+                                total_pages_block.text_content = total_pages_str;
+                            }
+                        }
+                    } else if (text_block.text_content == "NUMPAGES") {
+                        text_block.text_content = total_pages_str;
+                    }
+                }
+            }
+        }
+
+        return finalized_output;
     }
 
 } // Kết thúc không gian tên CoreLogic

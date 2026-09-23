@@ -1,4 +1,5 @@
 #include "readers/d2p/docx_sections.h"
+#include "readers/d2p/docx_internal.h"
 #include "readers/d2p/docx_styles.h"
 #include "readers/d2p/docx_numbering.h"
 #include "readers/d2p/docx_paragraphs.h"
@@ -86,7 +87,7 @@ void parsePageSetup(pugi::xml_node section_properties_node, CoreLogic::PageSetup
 }
 
 // ===================================================================
-// parseNodeIntoBlocks (DRY – gộp logic xử lý node)
+// parseNodeIntoBlocks
 // ===================================================================
 void parseNodeIntoBlocks(pugi::xml_node node,
                          std::vector<CoreLogic::DocumentBlock>& output_blocks,
@@ -103,15 +104,35 @@ void parseNodeIntoBlocks(pugi::xml_node node,
 
         if (node_name == "w:p") {
             CoreLogic::InputParagraph paragraph;
-            std::string paragraph_style_id;
+            std::string paragraph_style_id = "";
+            
             pugi::xml_node style_node = child.child("w:pPr").child("w:pStyle");
-            if (style_node) paragraph_style_id = style_node.attribute("w:val").as_string();
-            styles_definition.applyParagraphStyleBase(paragraph.paragraph_format, paragraph_style_id);
+            if (style_node) {
+                paragraph_style_id = style_node.attribute("w:val").as_string();
+            }
+
+            if (paragraph_style_id.empty() == false) {
+                styles_definition.applyParagraphStyleBase(paragraph.paragraph_format, paragraph_style_id);
+            }
+
             extractParagraphProperties(child, paragraph);
             applyParagraphNumbering(child, paragraph, numbering_definition, list_counters);
 
+            
+
             CoreLogic::InputTextRun base_run;
             styles_definition.applyRunDefaults(base_run, paragraph_style_id);
+
+            // Chuẩn OpenXML: Các đoạn văn thuộc danh sách (w:numPr) hoặc có cờ contextualSpacing
+            // sẽ tự động triệt tiêu khoảng cách dãn đoạn (space_after / space_before) giữa các mục
+            pugi::xml_node paragraph_properties_node = child.child("w:pPr");
+            if (paragraph_properties_node) {
+                if (paragraph_properties_node.child("w:numPr") || 
+                    paragraph_properties_node.child("w:contextualSpacing") ||
+                    (paragraph_properties_node.child("w:ind") && !paragraph_properties_node.child("w:spacing"))) {
+                    paragraph.paragraph_format.contextual_spacing = true;
+                }
+            }
 
             ParagraphExtraction extraction;
             extractRunsRecursive(child, extraction, styles_definition, base_run,
@@ -119,15 +140,22 @@ void parseNodeIntoBlocks(pugi::xml_node node,
             paragraph.text_runs = std::move(extraction.text_runs);
             paragraph.paragraph_format.page_break_after = extraction.contains_page_break;
 
-            if (!paragraph.text_runs.empty()) {
-                CoreLogic::DocumentBlock block;
-                block.block_element = paragraph;
-                output_blocks.push_back(block);
+            // Nếu đoạn văn bản rỗng (người dùng bấm Enter chừa chỗ), giữ lại một run rỗng
+            // mang toàn bộ định dạng chuẩn của ký hiệu đoạn văn (base_run) để Core tính toán
+            if (paragraph.text_runs.empty() == true) {
+                CoreLogic::InputTextRun empty_run = base_run;
+                empty_run.text_content = "";
+                paragraph.text_runs.push_back(empty_run);
             }
+
+            CoreLogic::DocumentBlock block;
+            block.block_element = paragraph;
+            output_blocks.push_back(block);
+
             for (const CoreLogic::InputImage& image : extraction.images) {
-                CoreLogic::DocumentBlock block;
-                block.block_element = image;
-                output_blocks.push_back(block);
+                CoreLogic::DocumentBlock image_block;
+                image_block.block_element = image;
+                output_blocks.push_back(image_block);
             }
         }
         else if (node_name == "w:tbl") {
@@ -152,7 +180,7 @@ void parseNodeIntoBlocks(pugi::xml_node node,
 }
 
 // ===================================================================
-// appendBlocksFromContentNode (tái sử dụng parseNodeIntoBlocks)
+// appendBlocksFromContentNode
 // ===================================================================
 void appendBlocksFromContentNode(pugi::xml_node content_node,
                                  std::vector<CoreLogic::DocumentBlock>& blocks,

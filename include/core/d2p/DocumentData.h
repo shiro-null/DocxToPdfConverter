@@ -62,7 +62,7 @@ namespace CoreLogic {
 
     struct InputTextRun {
         std::string text_content;
-        std::string font_family = "Helvetica"; // ĐỔI TỪ "Arial" SANG "Helvetica"
+        std::string font_family = "Time New Roman"; // ĐỔI TỪ "Arial" SANG "Helvetica"
         float font_size = 12.0f;
         bool is_bold = false;
         bool is_italic = false;
@@ -299,6 +299,9 @@ namespace CoreLogic {
         
         float coordinate_x;
         float coordinate_y;
+
+        // Bổ sung đường dẫn tập tin phông chữ thực tế từ hệ điều hành
+        std::string font_file_path;
     };
 
     struct OutputImage {

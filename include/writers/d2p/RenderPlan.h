@@ -19,6 +19,7 @@ struct RenderTextCommand {
     bool is_italic = false;
     bool is_underline = false;
     RenderPoint baseline;
+    std :: string font_file_path = ""; //đường dẫn file phông chữ
 };
 
 struct RenderLineCommand {

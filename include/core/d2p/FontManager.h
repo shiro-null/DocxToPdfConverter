@@ -19,15 +19,42 @@ namespace CoreLogic {
 
         static FontManager& get_global_font_manager_instance();
 
-        PoDoFo::PdfFont* get_or_load_font_pointer(const std::string& font_family_name);
+        PoDoFo::PdfFont* get_or_load_font_pointer(
+            const std::string& font_family_name,
+            bool is_bold = false,
+            bool is_italic = false
+        );
 
-        // Hàm hỗ trợ đếm chuẩn số lượng ký tự Unicode trong chuỗi UTF-8
         std::size_t calculate_utf8_character_code_point_count(const std::string& input_utf8_text_content);
 
         float calculate_text_width_in_points(
             const std::string& text_content, 
             const std::string& font_family_name, 
-            float font_size_in_points
+            float font_size_in_points,
+            bool is_bold = false,
+            bool is_italic = false
+        );
+
+        // Truy vấn khoảng cách dòng thực tế từ bảng thông số Typography của file font
+        float get_font_line_spacing(
+            const std::string& font_family_name,
+            float font_size_in_points,
+            bool is_bold = false,
+            bool is_italic = false
+        );
+
+        // Truy vấn độ cao ngọn chữ (Ascent) thực tế từ file font để định vị baseline chính xác
+        float get_font_ascent(
+            const std::string& font_family_name,
+            float font_size_in_points,
+            bool is_bold = false,
+            bool is_italic = false
+        );
+
+        std::string get_font_file_path(
+            const std::string& font_family_name,
+            bool is_bold = false,
+            bool is_italic = false
         );
     };
 

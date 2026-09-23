@@ -133,7 +133,7 @@ namespace {
                 extraction.text_runs.push_back(run);
             }
             else if (node_name == "w:tab") {
-                run.text_content = "    ";
+                run.text_content = "\t";
                 extraction.text_runs.push_back(run);
             }
         }

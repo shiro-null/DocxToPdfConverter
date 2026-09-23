@@ -1,4 +1,6 @@
 #include "readers/d2p/docx_styles.h"
+#include <algorithm>
+#include <cmath>
 
 namespace DocumentReaders {
 namespace internal {
@@ -57,18 +59,37 @@ void parseRunProperties(pugi::xml_node run_properties, CoreLogic::InputTextRun& 
         std::string ascii_font = fonts_node.attribute("w:ascii").as_string();
         std::string h_ansi_font = fonts_node.attribute("w:hAnsi").as_string();
         std::string east_asia_font = fonts_node.attribute("w:eastAsia").as_string();
+        std::string complex_script_font = fonts_node.attribute("w:cs").as_string();
+
         if (ascii_font.empty()) ascii_font = theme.resolve(fonts_node.attribute("w:asciiTheme").as_string());
         if (h_ansi_font.empty()) h_ansi_font = theme.resolve(fonts_node.attribute("w:hAnsiTheme").as_string());
         if (east_asia_font.empty()) east_asia_font = theme.resolve(fonts_node.attribute("w:eastAsiaTheme").as_string());
+
         if (!ascii_font.empty()) run.font_family = ascii_font;
         else if (!h_ansi_font.empty()) run.font_family = h_ansi_font;
         else if (!east_asia_font.empty()) run.font_family = east_asia_font;
+
+        if (!complex_script_font.empty()) {
+            run.complex_script_font = complex_script_font;
+        }
     }
 
+    // 1. Cỡ chữ dành cho hệ Latinh / tiếng Việt (w:sz)
     pugi::xml_node size_node = run_properties.child("w:sz");
     if (size_node) {
         int size_value = size_node.attribute("w:val").as_int();
-        if (size_value > 0) run.font_size = size_value / 2.0f;
+        if (size_value > 0) {
+            run.font_size = size_value / 2.0f;
+        }
+    }
+
+    // 2. Cỡ chữ dành riêng cho hệ Complex Script (Ả Rập, Thái, Do Thái) (w:szCs)
+    pugi::xml_node complex_script_size_node = run_properties.child("w:szCs");
+    if (complex_script_size_node) {
+        int complex_script_size_value = complex_script_size_node.attribute("w:val").as_int();
+        if (complex_script_size_value > 0) {
+            run.complex_script_font_size = complex_script_size_value / 2.0f;
+        }
     }
 
     run.is_bold = isFormattingEnabled(run_properties.child("w:b"));
@@ -126,17 +147,6 @@ void parseRunProperties(pugi::xml_node run_properties, CoreLogic::InputTextRun& 
     if (kern_node) {
         int kern_value = kern_node.attribute("w:val").as_int();
         if (kern_value > 0) run.kern_in_points = kern_value / 20.0f;
-    }
-
-    pugi::xml_node complex_script_fonts_node = run_properties.child("w:rFonts");
-    if (complex_script_fonts_node) {
-        run.complex_script_font = complex_script_fonts_node.attribute("w:cs").as_string();
-    }
-
-    pugi::xml_node complex_script_size_node = run_properties.child("w:szCs");
-    if (complex_script_size_node) {
-        int size_value = complex_script_size_node.attribute("w:val").as_int();
-        if (size_value > 0) run.complex_script_font_size = size_value / 2.0f;
     }
 
     pugi::xml_node language_node = run_properties.child("w:lang");
@@ -226,20 +236,63 @@ void parseParagraphPropertiesInto(pugi::xml_node paragraph_properties, CoreLogic
     pugi::xml_node tabs_node = paragraph_properties.child("w:tabs");
     if (tabs_node) {
         for (pugi::xml_node tab_node = tabs_node.child("w:tab"); tab_node; tab_node = tab_node.next_sibling("w:tab")) {
-            CoreLogic::TabStop tab_stop;
-            tab_stop.position_in_points = tab_node.attribute("w:pos").as_int() / 20.0f;
-            std::string tab_value = tab_node.attribute("w:val").as_string();
-            if (tab_value == "center") tab_stop.alignment_type = CoreLogic::TabStop::AlignmentType::Center;
-            else if (tab_value == "right") tab_stop.alignment_type = CoreLogic::TabStop::AlignmentType::Right;
-            else if (tab_value == "decimal") tab_stop.alignment_type = CoreLogic::TabStop::AlignmentType::Decimal;
-            else if (tab_value == "bar") tab_stop.alignment_type = CoreLogic::TabStop::AlignmentType::Bar;
-            std::string leader_value = tab_node.attribute("w:leader").as_string();
-            if (leader_value == "dot") tab_stop.leader_type = CoreLogic::TabStop::LeaderType::Dot;
-            else if (leader_value == "hyphen") tab_stop.leader_type = CoreLogic::TabStop::LeaderType::Hyphen;
-            else if (leader_value == "underscore") tab_stop.leader_type = CoreLogic::TabStop::LeaderType::Underscore;
-            else if (leader_value == "middleDot") tab_stop.leader_type = CoreLogic::TabStop::LeaderType::MiddleDot;
-            format.tab_stops.push_back(tab_stop);
+            const std::string tab_value = tab_node.attribute("w:val").as_string("left");
+            const float position_in_points = tab_node.attribute("w:pos").as_int() / 20.0f;
+
+            if (tab_value == "clear") {
+                format.tab_stops.erase(
+                    std::remove_if(format.tab_stops.begin(), format.tab_stops.end(),
+                        [position_in_points](const CoreLogic::TabStop& existing_tab_stop) {
+                            return std::abs(existing_tab_stop.position_in_points - position_in_points) < 1.0f;
+                        }),
+                    format.tab_stops.end()
+                );
+                continue;
+            }
+
+            format.tab_stops.erase(
+                std::remove_if(format.tab_stops.begin(), format.tab_stops.end(),
+                    [position_in_points](const CoreLogic::TabStop& existing_tab_stop) {
+                        return std::abs(existing_tab_stop.position_in_points - position_in_points) < 1.0f;
+                    }),
+                format.tab_stops.end()
+            );
+
+            CoreLogic::TabStop newly_created_tab_stop;
+            newly_created_tab_stop.position_in_points = position_in_points;
+
+            if (tab_value == "center") {
+                newly_created_tab_stop.alignment_type = CoreLogic::TabStop::AlignmentType::Center;
+            } else if (tab_value == "right") {
+                newly_created_tab_stop.alignment_type = CoreLogic::TabStop::AlignmentType::Right;
+            } else if (tab_value == "decimal") {
+                newly_created_tab_stop.alignment_type = CoreLogic::TabStop::AlignmentType::Decimal;
+            } else if (tab_value == "bar") {
+                newly_created_tab_stop.alignment_type = CoreLogic::TabStop::AlignmentType::Bar;
+            } else {
+                newly_created_tab_stop.alignment_type = CoreLogic::TabStop::AlignmentType::Left;
+            }
+
+            const std::string leader_value = tab_node.attribute("w:leader").as_string();
+            if (leader_value == "dot") {
+                newly_created_tab_stop.leader_type = CoreLogic::TabStop::LeaderType::Dot;
+            } else if (leader_value == "hyphen") {
+                newly_created_tab_stop.leader_type = CoreLogic::TabStop::LeaderType::Hyphen;
+            } else if (leader_value == "underscore") {
+                newly_created_tab_stop.leader_type = CoreLogic::TabStop::LeaderType::Underscore;
+            } else if (leader_value == "middleDot") {
+                newly_created_tab_stop.leader_type = CoreLogic::TabStop::LeaderType::MiddleDot;
+            } else {
+                newly_created_tab_stop.leader_type = CoreLogic::TabStop::LeaderType::None;
+            }
+
+            format.tab_stops.push_back(newly_created_tab_stop);
         }
+
+        std::sort(format.tab_stops.begin(), format.tab_stops.end(),
+            [](const CoreLogic::TabStop& first_tab_stop, const CoreLogic::TabStop& second_tab_stop) {
+                return first_tab_stop.position_in_points < second_tab_stop.position_in_points;
+            });
     }
 }
 
