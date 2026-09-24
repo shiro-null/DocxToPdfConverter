@@ -60,6 +60,12 @@ add_executable(DocxToPdfConverter
     src/readers/d2p/docx_sections.cpp
     src/readers/d2p/docx_styles.cpp
     src/readers/d2p/docx_tables.cpp
+    include/core/d2p/TextTokenizer.h
+    include/core/d2p/ParagraphLineBreaker.h
+    src/core/d2p/text_tokenizer.cpp
+    src/core/d2p/paragraph_line_breaker.cpp
+    include/core/d2p/FontCatalogResolver.h
+    src/core/d2p/font_catalog_resolver.cpp
 )
 
 target_link_libraries(DocxToPdfConverter PRIVATE freetype harfbuzz::harfbuzz podofo::podofo miniz::miniz pugixml)
