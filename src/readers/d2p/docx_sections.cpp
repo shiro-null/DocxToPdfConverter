@@ -4,6 +4,7 @@
 #include "readers/d2p/docx_numbering.h"
 #include "readers/d2p/docx_paragraphs.h"
 #include "readers/d2p/docx_tables.h"
+#include "core/d2p/DiagnosticLog.h"
 
 namespace DocumentReaders {
 namespace internal {
@@ -96,7 +97,8 @@ void parseNodeIntoBlocks(pugi::xml_node node,
                          const StylesDefinition& styles_definition,
                          const std::map<std::string, std::string>& image_relationships,
                          const std::filesystem::path& package_root_directory,
-                         const std::filesystem::path& content_directory) {
+                         const std::filesystem::path& content_directory,
+                         const std::string& region) {
     if (!node) return;
 
     for (pugi::xml_node child = node.first_child(); child; child = child.next_sibling()) {
@@ -151,11 +153,36 @@ void parseNodeIntoBlocks(pugi::xml_node node,
             CoreLogic::DocumentBlock block;
             block.block_element = paragraph;
             output_blocks.push_back(block);
+            std::string paragraph_text;
+            for (const CoreLogic::InputTextRun& run : paragraph.text_runs) {
+                paragraph_text += run.text_content;
+            }
+            if (paragraph_text.size() > 240) {
+                paragraph_text.resize(240);
+            }
+            const bool is_pre_text = region == "header" || region == "footer";
+            const bool is_document_start = region == "body" && output_blocks.size() <= 3;
+            CoreLogic::DiagnosticLog::append(
+                "DocxReader",
+                "event=block type=paragraph region=" + region
+                    + (is_pre_text ? " role=pre_text" : "")
+                    + (is_document_start ? " position=document_start" : "")
+                    + " index=" + std::to_string(output_blocks.size() - 1)
+                    + " runs=" + std::to_string(paragraph.text_runs.size())
+                    + " list_item=" + std::to_string(paragraph.paragraph_format.is_list_item)
+                    + " list_prefix=" + paragraph.paragraph_format.list_prefix_text
+                    + " text=" + paragraph_text);
 
             for (const CoreLogic::InputImage& image : extraction.images) {
                 CoreLogic::DocumentBlock image_block;
                 image_block.block_element = image;
                 output_blocks.push_back(image_block);
+                CoreLogic::DiagnosticLog::append(
+                    "DocxReader",
+                    "event=block type=image region=" + region
+                        + " index=" + std::to_string(output_blocks.size() - 1)
+                        + " width=" + std::to_string(image.width_in_points)
+                        + " height=" + std::to_string(image.height_in_points));
             }
         }
         else if (node_name == "w:tbl") {
@@ -165,6 +192,11 @@ void parseNodeIntoBlocks(pugi::xml_node node,
             CoreLogic::DocumentBlock block;
             block.block_element = table;
             output_blocks.push_back(block);
+            CoreLogic::DiagnosticLog::append(
+                "DocxReader",
+                "event=block type=table region=" + region
+                    + " index=" + std::to_string(output_blocks.size() - 1)
+                    + " rows=" + std::to_string(table.table_rows.size()));
         }
         else if (node_name == "w:sdt") {
             pugi::xml_node sdt_properties = child.child("w:sdtPr");
@@ -173,7 +205,7 @@ void parseNodeIntoBlocks(pugi::xml_node node,
             if (sdt_content) {
                 parseNodeIntoBlocks(sdt_content, output_blocks, numbering_definition,
                                     list_counters, styles_definition, image_relationships,
-                                    package_root_directory, content_directory);
+                                    package_root_directory, content_directory, region);
             }
         }
     }
@@ -189,11 +221,12 @@ void appendBlocksFromContentNode(pugi::xml_node content_node,
                                  const StylesDefinition& styles_definition,
                                  const std::map<std::string, std::string>& image_relationships,
                                  const std::filesystem::path& package_root_directory,
-                                 const std::filesystem::path& content_directory) {
+                                 const std::filesystem::path& content_directory,
+                                 const std::string& region) {
     if (!content_node) return;
     parseNodeIntoBlocks(content_node, blocks, numbering_definition, list_counters,
                         styles_definition, image_relationships,
-                        package_root_directory, content_directory);
+                        package_root_directory, content_directory, region);
 }
 
 // ===================================================================
@@ -222,7 +255,8 @@ void parseHeaderFooterPart(const std::filesystem::path& package_root_directory,
 
     appendBlocksFromContentNode(content_node, header_footer_part.content, numbering_definition,
                                 list_counters, styles_definition, image_relationships,
-                                package_root_directory, content_directory);
+                                package_root_directory, content_directory,
+                                header_footer_part.is_footer ? "footer" : "header");
 }
 
 } // namespace internal

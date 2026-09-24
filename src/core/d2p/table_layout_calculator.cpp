@@ -1,4 +1,5 @@
 #include "core/d2p/TableLayoutCalculator.h"
+#include "core/d2p/DiagnosticLog.h"
 #include "core/d2p/TextLayoutCalculator.h"
 #include <variant>
 #include <vector>
@@ -109,6 +110,11 @@ namespace CoreLogic {
                         top_border_line.end_coordinate_y = cell_top_coordinate_y;
                         top_border_line.line_thickness = input_table.border_line_thickness;
                         document_page_manager.add_line_block_to_current_page(top_border_line);
+                        DiagnosticLog::append("TableLayout", "event=geometry type=line edge=top"
+                            " x1=" + std::to_string(top_border_line.start_coordinate_x)
+                            + " y1=" + std::to_string(top_border_line.start_coordinate_y)
+                            + " x2=" + std::to_string(top_border_line.end_coordinate_x)
+                            + " y2=" + std::to_string(top_border_line.end_coordinate_y));
                     }
 
                     OutputLine bottom_border_line;
@@ -118,6 +124,11 @@ namespace CoreLogic {
                     bottom_border_line.end_coordinate_y = cell_bottom_coordinate_y;
                     bottom_border_line.line_thickness = input_table.border_line_thickness;
                     document_page_manager.add_line_block_to_current_page(bottom_border_line);
+                    DiagnosticLog::append("TableLayout", "event=geometry type=line edge=bottom"
+                        " x1=" + std::to_string(bottom_border_line.start_coordinate_x)
+                        + " y1=" + std::to_string(bottom_border_line.start_coordinate_y)
+                        + " x2=" + std::to_string(bottom_border_line.end_coordinate_x)
+                        + " y2=" + std::to_string(bottom_border_line.end_coordinate_y));
 
                     if (current_cell_index_number == 0) {
                         OutputLine left_border_line;
@@ -127,6 +138,11 @@ namespace CoreLogic {
                         left_border_line.end_coordinate_y = cell_bottom_coordinate_y;
                         left_border_line.line_thickness = input_table.border_line_thickness;
                         document_page_manager.add_line_block_to_current_page(left_border_line);
+                        DiagnosticLog::append("TableLayout", "event=geometry type=line edge=left"
+                            " x1=" + std::to_string(left_border_line.start_coordinate_x)
+                            + " y1=" + std::to_string(left_border_line.start_coordinate_y)
+                            + " x2=" + std::to_string(left_border_line.end_coordinate_x)
+                            + " y2=" + std::to_string(left_border_line.end_coordinate_y));
                     }
 
                     OutputLine right_border_line;
@@ -136,6 +152,11 @@ namespace CoreLogic {
                     right_border_line.end_coordinate_y = cell_bottom_coordinate_y;
                     right_border_line.line_thickness = input_table.border_line_thickness;
                     document_page_manager.add_line_block_to_current_page(right_border_line);
+                    DiagnosticLog::append("TableLayout", "event=geometry type=line edge=right"
+                        " x1=" + std::to_string(right_border_line.start_coordinate_x)
+                        + " y1=" + std::to_string(right_border_line.start_coordinate_y)
+                        + " x2=" + std::to_string(right_border_line.end_coordinate_x)
+                        + " y2=" + std::to_string(right_border_line.end_coordinate_y));
                 }
 
                 float current_cell_text_cursor_y = row_start_coordinate_y - current_table_cell.padding_top_in_points;

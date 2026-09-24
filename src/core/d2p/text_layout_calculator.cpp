@@ -1,5 +1,6 @@
 #include "core/d2p/TextLayoutCalculator.h"
 #include "core/d2p/FontManager.h"
+#include "core/d2p/DiagnosticLog.h"
 #include <iostream>
 #include <cmath>
 #include <algorithm>
@@ -437,6 +438,23 @@ namespace CoreLogic {
         float absolute_maximum_page_width = margin_right_coordinate - margin_left_coordinate;
 
         std::vector<LineInformation> all_lines_in_paragraph = build_lines_for_paragraph(input_paragraph, absolute_maximum_page_width);
+
+        std::string paragraph_sample;
+        for (const auto& run : input_paragraph.text_runs) {
+            if (run.text_content.empty() == false) {
+                paragraph_sample = run.text_content.substr(0, std::min<std::size_t>(40, run.text_content.length()));
+                break;
+            }
+        }
+        DiagnosticLog::append(
+            "TextLayout",
+            "event=block type=paragraph lines=" + std::to_string(all_lines_in_paragraph.size())
+                + " current_y=" + std::to_string(page_manager_reference.get_current_coordinate_y())
+                + " keep_lines=" + std::to_string(input_paragraph.paragraph_format.keep_lines)
+                + " keep_with_next=" + std::to_string(input_paragraph.paragraph_format.keep_with_next)
+                + " page_break_before=" + std::to_string(input_paragraph.paragraph_format.page_break_before)
+                + " page_break_after=" + std::to_string(input_paragraph.paragraph_format.page_break_after)
+                + " sample=" + paragraph_sample);
         
         float current_coordinate_y = page_manager_reference.get_current_coordinate_y();
         const float start_y_before_paragraph = current_coordinate_y;
@@ -452,6 +470,28 @@ namespace CoreLogic {
 
         const float bottom_page_margin_limit = page_manager_reference.get_margin_bottom_coordinate();
 
+        float total_paragraph_height = effective_space_before;
+        for (const LineInformation& line : all_lines_in_paragraph) {
+            total_paragraph_height += calculate_dynamic_line_height(line, input_paragraph.paragraph_format);
+        }
+        total_paragraph_height += input_paragraph.paragraph_format.contextual_spacing
+            ? 0.0f
+            : input_paragraph.paragraph_format.space_after_in_points;
+        const float usable_page_height = margin_top_coordinate - bottom_page_margin_limit;
+        if (input_paragraph.paragraph_format.keep_lines == true
+            && total_paragraph_height <= usable_page_height
+            && current_coordinate_y - total_paragraph_height < bottom_page_margin_limit) {
+            DiagnosticLog::append(
+                "TextLayout",
+                "event=page_break reason=keep_lines block_height="
+                    + std::to_string(total_paragraph_height)
+                    + " remaining_height="
+                    + std::to_string(current_coordinate_y - bottom_page_margin_limit));
+            page_manager_reference.process_new_page_creation();
+            current_coordinate_y = page_manager_reference.get_current_coordinate_y();
+            effective_space_before = 0.0f;
+        }
+
         bool is_first_line_of_paragraph = true;
         
         for (unsigned int line_index_number = 0; line_index_number < all_lines_in_paragraph.size(); line_index_number = line_index_number + 1) {
@@ -460,6 +500,13 @@ namespace CoreLogic {
             float calculated_line_height = calculate_dynamic_line_height(processing_line, input_paragraph.paragraph_format);
 
             if (current_coordinate_y - calculated_line_height < bottom_page_margin_limit) {
+                DiagnosticLog::append(
+                    "TextLayout",
+                    "event=page_break reason=remaining_height current_y="
+                        + std::to_string(current_coordinate_y)
+                        + " line_height=" + std::to_string(calculated_line_height)
+                        + " bottom_limit=" + std::to_string(bottom_page_margin_limit)
+                        + " line_index=" + std::to_string(line_index_number));
                 page_manager_reference.process_new_page_creation();
                 current_coordinate_y = page_manager_reference.get_current_coordinate_y(); 
             }
@@ -635,6 +682,14 @@ namespace CoreLogic {
             paragraph_background_rectangle.fill_color = input_paragraph.paragraph_format.shading_fill;
             
             page_manager_reference.add_rectangle_block_to_current_page(paragraph_background_rectangle);
+            DiagnosticLog::append(
+                "TextLayout",
+                "event=geometry type=rectangle source=paragraph x="
+                    + std::to_string(paragraph_background_rectangle.coordinate_x)
+                    + " y=" + std::to_string(paragraph_background_rectangle.coordinate_y)
+                    + " width=" + std::to_string(paragraph_background_rectangle.width_in_points)
+                    + " height=" + std::to_string(paragraph_background_rectangle.height_in_points)
+                    + " fill=" + paragraph_background_rectangle.fill_color);
         }
 
         float effective_space_after = input_paragraph.paragraph_format.contextual_spacing ? 0.0f : input_paragraph.paragraph_format.space_after_in_points;
@@ -649,16 +704,23 @@ namespace CoreLogic {
                 break;
             }
         }
-        std::cout << "[LAYOUT TRACE] Text: '" << sample_text 
-                  << "' | Size: " << (input_paragraph.text_runs.empty() ? 0.0f : input_paragraph.text_runs.front().font_size)
-                  << " | LineHeight: " << (all_lines_in_paragraph.empty() ? 0.0f : calculate_dynamic_line_height(all_lines_in_paragraph[0], input_paragraph.paragraph_format))
-                  << " | SpBefore: " << effective_space_before
-                  << " | SpAfter: " << effective_space_after
-                  << " | LineMul: " << input_paragraph.paragraph_format.line_spacing_multiplier
-                  << " | TotalDropY: " << total_y_dropped_for_this_paragraph
-                  << "\n";
+        DiagnosticLog::append(
+            "TextLayout",
+            "event=block_complete type=paragraph lines=" + std::to_string(all_lines_in_paragraph.size())
+                + " line_height=" + std::to_string(all_lines_in_paragraph.empty()
+                    ? 0.0f
+                    : calculate_dynamic_line_height(all_lines_in_paragraph[0], input_paragraph.paragraph_format))
+                + " space_before=" + std::to_string(effective_space_before)
+                + " space_after=" + std::to_string(effective_space_after)
+                + " total_drop_y=" + std::to_string(total_y_dropped_for_this_paragraph)
+                + " sample=" + sample_text);
 
         page_manager_reference.set_current_coordinate_y(current_coordinate_y);
+
+        if (input_paragraph.paragraph_format.page_break_after == true) {
+            DiagnosticLog::append("TextLayout", "event=page_break reason=explicit_after");
+            page_manager_reference.process_new_page_creation();
+        }
     }
 
     float TextLayoutCalculator::calculate_paragraph_height_within_bounded_box(

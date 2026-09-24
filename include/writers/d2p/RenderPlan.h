@@ -35,7 +35,14 @@ struct RenderImageCommand {
     float height = 0.0f;
 };
 
-using RenderCommand = std::variant<RenderLineCommand, RenderImageCommand, RenderTextCommand>;
+struct RenderRectangleCommand {
+    RenderPoint lower_left;
+    float width = 0.0f;
+    float height = 0.0f;
+    std::string fill_color;
+};
+
+using RenderCommand = std::variant<RenderLineCommand, RenderImageCommand, RenderRectangleCommand, RenderTextCommand>;
 
 struct PageRenderPlan {
     float width = 0.0f;

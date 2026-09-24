@@ -1,5 +1,7 @@
 #include "core/d2p/PageManager.h"
 
+#include "core/d2p/DiagnosticLog.h"
+
 namespace CoreLogic {
 
     namespace {
@@ -10,7 +12,8 @@ namespace CoreLogic {
         ) {
             if (current_page_reference.text_blocks.empty() == false || 
                 current_page_reference.image_blocks.empty() == false || 
-                current_page_reference.line_blocks.empty() == false) {
+                current_page_reference.line_blocks.empty() == false ||
+                current_page_reference.rectangle_blocks.empty() == false) {
                 
                 document_output_reference.output_pages.push_back(current_page_reference);
             }
@@ -30,6 +33,12 @@ namespace CoreLogic {
                                            header_band.line_blocks.begin(), header_band.line_blocks.end());
             target_page.line_blocks.insert(target_page.line_blocks.end(),
                                            footer_band.line_blocks.begin(), footer_band.line_blocks.end());
+                target_page.rectangle_blocks.insert(target_page.rectangle_blocks.end(),
+                                                    header_band.rectangle_blocks.begin(),
+                                                    header_band.rectangle_blocks.end());
+                target_page.rectangle_blocks.insert(target_page.rectangle_blocks.end(),
+                                                    footer_band.rectangle_blocks.begin(),
+                                                    footer_band.rectangle_blocks.end());
         }
     }
 
@@ -63,6 +72,11 @@ namespace CoreLogic {
     }
 
     void PageManager::process_new_page_creation() {
+        DiagnosticLog::append(
+            "PageManager",
+            "event=page_transition from_page=" + std::to_string(document_data_output.output_pages.size() + 1)
+                + " current_y=" + std::to_string(current_coordinate_y));
+
         // Gọi hàm trợ giúp để khử trùng lặp logic code
         save_current_page_to_output_if_not_empty(current_output_page, document_data_output);
         

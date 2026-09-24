@@ -8,10 +8,15 @@
 
 namespace fs = std::filesystem;
 namespace DocumentReaders {
-    bool DocxUnzipper::extract_docx(const fs::path& docx_path, const fs::path& output_dir) {
+    bool DocxUnzipper::extract_docx(const fs::path& docx_path,
+                                    const fs::path& output_dir,
+                                    std::ostream& diagnostic_output) {
+        ReaderDiagnostics diagnostics(diagnostic_output);
         std::ifstream input_file_stream(docx_path, std::ios::binary | std::ios::ate);
         if (input_file_stream.is_open() == false) {
-            std::cerr << "Loi: Khong the mo file docx de doc\n";
+            diagnostics.report(ReaderDiagnosticLevel::Error,
+                               {"DocxUnzipper", "open", docx_path.generic_string(), ""},
+                               "Khong the mo file docx de doc");
             return false;
         }
         
@@ -20,7 +25,9 @@ namespace DocumentReaders {
         
         std::vector<char> file_buffer(file_size);
         if (input_file_stream.read(file_buffer.data(), file_size).fail() == true) {
-            std::cerr << "Loi: Doc file docx that bai\n";
+            diagnostics.report(ReaderDiagnosticLevel::Error,
+                               {"DocxUnzipper", "read", docx_path.generic_string(), ""},
+                               "Doc file docx that bai");
             return false;
         }
 
@@ -28,7 +35,9 @@ namespace DocumentReaders {
         memset(&zip_archive_data, 0, sizeof(zip_archive_data));
 
         if (mz_zip_reader_init_mem(&zip_archive_data, file_buffer.data(), file_size, 0) == false) {
-            std::cerr << "Loi: Khoi tao bo giai nen zip that bai\n";
+            diagnostics.report(ReaderDiagnosticLevel::Error,
+                               {"DocxUnzipper", "zip", docx_path.generic_string(), ""},
+                               "Khoi tao bo giai nen zip that bai");
             return false;
         }
 
@@ -60,7 +69,9 @@ namespace DocumentReaders {
                     output_file_stream.write(static_cast<const char*>(extracted_data_buffer), uncompressed_data_size);
                     output_file_stream.close();
                 } else {
-                    std::cerr << "[WARN] Khong the tao file con: " << current_file_name << "\n";
+                    diagnostics.report(ReaderDiagnosticLevel::Warning,
+                                       {"DocxUnzipper", "extract", docx_path.generic_string(), current_file_name},
+                                       "Khong the tao file con");
                 }
                 mz_free(extracted_data_buffer);
             } else if (uncompressed_data_size == 0) {

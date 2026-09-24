@@ -21,7 +21,8 @@ void parseNodeIntoBlocks(pugi::xml_node node,
                          const StylesDefinition& styles_definition,
                          const std::map<std::string, std::string>& image_relationships,
                          const std::filesystem::path& package_root_directory,
-                         const std::filesystem::path& content_directory);
+                         const std::filesystem::path& content_directory,
+                         const std::string& region = "body");
 
 void appendBlocksFromContentNode(pugi::xml_node content_node,
                                  std::vector<CoreLogic::DocumentBlock>& blocks,
@@ -30,7 +31,8 @@ void appendBlocksFromContentNode(pugi::xml_node content_node,
                                  const StylesDefinition& styles_definition,
                                  const std::map<std::string, std::string>& image_relationships,
                                  const std::filesystem::path& package_root_directory,
-                                 const std::filesystem::path& content_directory);
+                                 const std::filesystem::path& content_directory,
+                                 const std::string& region);
 
 void parseHeaderFooterPart(const std::filesystem::path& package_root_directory,
                            const std::filesystem::path& content_directory,

@@ -97,7 +97,9 @@ CoreLogic::DocumentDataInput DocxReader::Parse(const std::filesystem::path& docx
 
     std::ifstream input_file_stream(docx_file_path, std::ios::binary | std::ios::ate);
     if (input_file_stream.is_open() == false) {
-        std::cerr << "Loi Giai Doan 1: Khong the mo file DOCX de doc vao RAM!\n";
+        diagnostics.report(ReaderDiagnosticLevel::Error,
+                           {"DocxReader", "open", docx_file_path.generic_string(), ""},
+                           "Khong the mo file DOCX de doc vao RAM");
         return document_data_output;
     }
     std::streamsize file_size = input_file_stream.tellg();
@@ -105,14 +107,18 @@ CoreLogic::DocumentDataInput DocxReader::Parse(const std::filesystem::path& docx
     
     std::vector<char> file_buffer(file_size);
     if (input_file_stream.read(file_buffer.data(), file_size).fail() == true) {
-        std::cerr << "Loi Giai Doan 1: Khong the tai du lieu file DOCX vao RAM!\n";
+        diagnostics.report(ReaderDiagnosticLevel::Error,
+                           {"DocxReader", "read", docx_file_path.generic_string(), ""},
+                           "Khong the tai du lieu file DOCX vao RAM");
         return document_data_output;
     }
 
     mz_zip_archive zip_archive_data;
     memset(&zip_archive_data, 0, sizeof(zip_archive_data));
     if (mz_zip_reader_init_mem(&zip_archive_data, file_buffer.data(), file_size, 0) == false) {
-        std::cerr << "Loi Giai Doan 1: Khoi tao bo giai nen ZIP tren RAM that bai!\n";
+        diagnostics.report(ReaderDiagnosticLevel::Error,
+                           {"DocxReader", "zip", docx_file_path.generic_string(), ""},
+                           "Khoi tao bo giai nen ZIP tren RAM that bai");
         return document_data_output;
     }
 
@@ -183,7 +189,9 @@ CoreLogic::DocumentDataInput DocxReader::Parse(const std::filesystem::path& docx
     word_processing_context.theme1_xml_content = find_file_in_ram("theme1.xml");
 
     if (word_processing_context.document_xml_content.empty() == true) {
-        std::cerr << "Loi Giai Doan 2: Khong the doc duoc noi dung document.xml tu RAM!\n";
+        diagnostics.report(ReaderDiagnosticLevel::Error,
+                           {"DocxReader", "document_xml", docx_file_path.generic_string(), "word/document.xml"},
+                           "Khong the doc duoc noi dung document.xml tu RAM");
         return document_data_output;
     }
 
@@ -198,13 +206,17 @@ CoreLogic::DocumentDataInput DocxReader::Parse(const std::filesystem::path& docx
 
     pugi::xml_document xml_document_object;
     if (xml_document_object.load_string(word_processing_context.document_xml_content.c_str()) == false) {
-        std::cerr << "Loi phan tich cau truc XML document.xml!\n";
+        diagnostics.report(ReaderDiagnosticLevel::Error,
+                           {"DocxReader", "xml", docx_file_path.generic_string(), "word/document.xml"},
+                           "Loi phan tich cau truc XML document.xml");
         return document_data_output;
     }
 
     pugi::xml_node document_body_node = xml_document_object.child("w:document").child("w:body");
     if (document_body_node == false) {
-        std::cerr << "Canh bao: Khong tim thay the <w:body>!\n";
+        diagnostics.report(ReaderDiagnosticLevel::Warning,
+                           {"DocxReader", "xml", docx_file_path.generic_string(), "word/document.xml"},
+                           "Khong tim thay the <w:body>");
         return document_data_output;
     }
 

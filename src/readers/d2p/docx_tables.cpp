@@ -196,7 +196,7 @@ void parseCellContent(pugi::xml_node cell_node, std::vector<CoreLogic::DocumentB
     // Sử dụng parseNodeIntoBlocks để xử lý nội dung ô
     parseNodeIntoBlocks(cell_node, cell_contents, numbering_definition, list_counters,
                         styles_definition, image_relationships,
-                        package_root_directory, content_directory);
+                        package_root_directory, content_directory, "table_cell");
 }
 
 // ============================================================

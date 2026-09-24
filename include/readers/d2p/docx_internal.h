@@ -112,4 +112,4 @@ namespace internal {
     std::string read_text_file_from_path(const std::filesystem::path& file_path);
 
 } // namespace internal
-} // namespace DocumentReaders
+} // namespace DocumentReader

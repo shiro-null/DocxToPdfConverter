@@ -10,7 +10,8 @@ PageRenderPlan PageRenderPlanner::create_plan(const CoreLogic::OutputPage& page)
     PageRenderPlan plan;
     plan.width = page.page_width_in_points;
     plan.height = page.page_height_in_points;
-    plan.commands.reserve(page.line_blocks.size() + page.image_blocks.size() + page.text_blocks.size());
+    plan.commands.reserve(page.line_blocks.size() + page.image_blocks.size()
+                          + page.rectangle_blocks.size() + page.text_blocks.size());
 
     for (const CoreLogic::OutputLine& line : page.line_blocks) {
         plan.commands.emplace_back(RenderLineCommand {
@@ -25,6 +26,14 @@ PageRenderPlan PageRenderPlanner::create_plan(const CoreLogic::OutputPage& page)
             coordinate_adapter.to_pdf_point(image.coordinate_x, image.coordinate_y),
             image.width_in_points,
             image.height_in_points
+        });
+    }
+    for (const CoreLogic::OutputRectangle& rectangle : page.rectangle_blocks) {
+        plan.commands.emplace_back(RenderRectangleCommand {
+            coordinate_adapter.to_pdf_point(rectangle.coordinate_x, rectangle.coordinate_y),
+            rectangle.width_in_points,
+            rectangle.height_in_points,
+            rectangle.fill_color
         });
     }
     for (const CoreLogic::OutputTextBlock& text : page.text_blocks) {

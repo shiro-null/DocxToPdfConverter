@@ -10,6 +10,7 @@
 
 // Cập nhật thư mục theo đúng quy hoạch kiến trúc
 #include "core/d2p/DocumentData.h"
+#include "core/d2p/DiagnosticLog.h"
 #include "core/d2p/LayoutEngine.h"
 #include "readers/d2p/IDocumentReader.h"
 #include "readers/d2p/DocxReader.h" // Không cần DocxUnzipper.h nữa
@@ -47,6 +48,8 @@ CoreLogic::DocumentDataInput generate_mock_document_data() {
 }
 
 int main(int argument_count, char* argument_values[]) {
+    CoreLogic::DiagnosticLog::reset();
+
     if (argument_count < 2) {
         std::cerr << "Loi: Ban chua cung cap che do chay hoac duong dan!\n";
         return 1;

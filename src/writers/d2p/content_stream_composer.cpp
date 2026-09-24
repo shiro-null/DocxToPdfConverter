@@ -1,6 +1,7 @@
 #include "writers/d2p/ContentStreamComposer.h"
 #include "writers/d2p/FontResourceResolver.h"
 #include "writers/d2p/PdfObjectGraphBuilder.h"
+#include "core/d2p/DiagnosticLog.h"
 
 #include <podofo/podofo.h>
 #include <variant>
@@ -10,6 +11,30 @@
 
 namespace DocumentWriters {
 namespace {
+
+PoDoFo::PdfColor parse_hex_color(const std::string& color) {
+    if (color.size() != 6) {
+        return PoDoFo::PdfColor(1.0, 1.0, 1.0);
+    }
+    try {
+        const unsigned long value = std::stoul(color, nullptr, 16);
+        return PoDoFo::PdfColor(
+            static_cast<double>((value >> 16) & 0xFF) / 255.0,
+            static_cast<double>((value >> 8) & 0xFF) / 255.0,
+            static_cast<double>(value & 0xFF) / 255.0);
+    } catch (const std::exception&) {
+        return PoDoFo::PdfColor(1.0, 1.0, 1.0);
+    }
+}
+
+void draw_rectangle(PoDoFo::PdfPainter& painter, const RenderRectangleCommand& command) {
+    painter.GraphicsState.SetNonStrokingColor(parse_hex_color(command.fill_color));
+    painter.DrawRectangle(command.lower_left.x,
+                          command.lower_left.y,
+                          command.width,
+                          command.height,
+                          PoDoFo::PdfPathDrawMode::Fill);
+}
 
 // Hàm hỗ trợ giải mã và làm sạch chuỗi ký tự UTF-8, loại bỏ các ký tự điều khiển gây sập bộ mã hóa CID
 std::string sanitize_utf8_text_for_font_rendering(const std::string& input_text_content, const PoDoFo::PdfFont& target_font) {
@@ -102,11 +127,12 @@ void draw_text(PoDoFo::PdfPainter& painter,
         return;
     }
 
-    std::cout << "[DEBUG FONT] Text: '" 
-              << command.text.substr(0, std::min<std::size_t>(15, command.text.length()))
-              << "' | Family: '" << command.font_family 
-              << "' | Size: " << command.font_size 
-              << " | Bold: " << (command.is_bold ? "Yes" : "No") << "\n";
+    CoreLogic::DiagnosticLog::append(
+        "PdfWriter",
+        "event=text font_family=" + command.font_family
+            + " font_size=" + std::to_string(command.font_size)
+            + " bold=" + std::to_string(command.is_bold)
+            + " sample=" + command.text.substr(0, std::min<std::size_t>(15, command.text.length())));
 
     PoDoFo::PdfFont& font = fonts.resolve(command);
     
@@ -152,6 +178,8 @@ void ContentStreamComposer::compose(const PageRenderPlan& plan,
                                   item.lower_left.y,
                                   item.width / image.GetWidth(),
                                   item.height / image.GetHeight());
+            } else if constexpr (std::is_same_v<Command, RenderRectangleCommand>) {
+                draw_rectangle(painter, item);
             } else {
                 draw_text(painter, item, fonts);
             }

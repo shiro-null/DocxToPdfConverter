@@ -51,8 +51,10 @@ add_executable(DocxToPdfConverter
     src/core/d2p/image_layout_calculator.cpp
     src/core/d2p/table_layout_calculator.cpp
     src/core/d2p/font_manager.cpp
+    src/core/d2p/diagnostic_log.cpp
     src/readers/d2p/docx_reader.cpp
     src/readers/d2p/docx_unzip.cpp
+    src/readers/d2p/reader_diagnostics.cpp
     ${WRITER_SOURCES}
     src/readers/d2p/docx_internal.cpp
     src/readers/d2p/docx_numbering.cpp
@@ -73,6 +75,7 @@ add_custom_command(TARGET DocxToPdfConverter POST_BUILD
 if(BUILD_TESTING)
     add_executable(WriterTests
         tests/writer_tests.cpp
+        src/core/d2p/diagnostic_log.cpp
         ${WRITER_SOURCES}
     )
     target_link_libraries(WriterTests PRIVATE podofo::podofo)
@@ -86,6 +89,23 @@ if(BUILD_TESTING)
     )
     add_test(NAME WriterTests COMMAND WriterTests)
     set_tests_properties(WriterTests PROPERTIES WORKING_DIRECTORY $<TARGET_FILE_DIR:WriterTests>)
+
+    add_executable(ReaderTests
+        tests/reader_tests.cpp
+        src/core/d2p/diagnostic_log.cpp
+        src/readers/d2p/docx_reader.cpp
+        src/readers/d2p/docx_unzip.cpp
+        src/readers/d2p/reader_diagnostics.cpp
+        src/readers/d2p/docx_internal.cpp
+        src/readers/d2p/docx_numbering.cpp
+        src/readers/d2p/docx_paragraphs.cpp
+        src/readers/d2p/docx_sections.cpp
+        src/readers/d2p/docx_styles.cpp
+        src/readers/d2p/docx_tables.cpp
+    )
+    target_link_libraries(ReaderTests PRIVATE miniz::miniz pugixml)
+    add_test(NAME ReaderTests COMMAND ReaderTests)
+    set_tests_properties(ReaderTests PROPERTIES WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 endif()
 
 message(STATUS "BIEN DICH TOAN BO DU AN D2P THANH KHOI THONG NHAT")

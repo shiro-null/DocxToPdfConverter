@@ -4,6 +4,7 @@
 #include "core/d2p/ImageLayoutCalculator.h"
 #include "core/d2p/TableLayoutCalculator.h"
 #include "core/d2p/FontManager.h"
+#include "core/d2p/DiagnosticLog.h"
 #include <iostream>
 #include <variant>
 #include <algorithm>
@@ -94,6 +95,11 @@ namespace CoreLogic {
 
         PageManager band_page_manager;
         band_page_manager.initialize_page_manager_configuration(page_setup);
+        DiagnosticLog::append(
+            "LayoutEngine",
+            std::string("event=band region=") + (is_header_band ? "header" : "footer")
+                + " role=pre_text part=" + header_footer_part.part_name
+                + " blocks=" + std::to_string(header_footer_part.content.size()));
 
         for (const DocumentBlock& current_band_block : header_footer_part.content) {
             if (std::holds_alternative<InputParagraph>(current_band_block.block_element)) {
@@ -151,6 +157,10 @@ namespace CoreLogic {
         if (footer_part != nullptr) {
             footer_band = buildHeaderFooterBand(*footer_part, input_document_data.page_setup, false);
         }
+        DiagnosticLog::append(
+            "LayoutEngine",
+            "event=regions header=" + std::to_string(header_part != nullptr)
+                + " footer=" + std::to_string(footer_part != nullptr));
         document_page_manager.install_header_footer_bands(header_band, footer_band);
 
         DocumentBlockVisitor current_block_visitor = {

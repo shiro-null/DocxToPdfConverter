@@ -1,5 +1,6 @@
 #include "readers/d2p/docx_paragraphs.h"
 #include "readers/d2p/docx_styles.h" // parseRunProperties, resolveRelationshipTargetPath
+#include "core/d2p/DiagnosticLog.h"
 #include <sstream>
 
 namespace DocumentReaders {
@@ -88,6 +89,14 @@ namespace {
                         image.rotation_degrees = rotation_node.text().as_float();
                     extraction.images.push_back(image);
                 }
+            } else {
+                const bool has_line_geometry = findFirstDescendant(drawing_node, "a:ln")
+                    || findFirstDescendant(drawing_node, "a:prstGeom");
+                CoreLogic::DiagnosticLog::append(
+                    "DocxReader",
+                    std::string("event=unsupported_drawing type=")
+                        + (has_line_geometry ? "shape_or_line" : "drawing")
+                        + " reason=no_image_relationship");
             }
         }
 
@@ -111,6 +120,12 @@ namespace {
                     }
                     extraction.images.push_back(image);
                 }
+            } else {
+                CoreLogic::DiagnosticLog::append(
+                    "DocxReader",
+                    std::string("event=unsupported_vml type=")
+                        + (findFirstDescendant(pict_node, "v:line") ? "line" : "shape")
+                        + " reason=no_image_data");
             }
         }
 
