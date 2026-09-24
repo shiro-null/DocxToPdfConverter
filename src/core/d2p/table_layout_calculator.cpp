@@ -1,15 +1,11 @@
 #include "core/d2p/TableLayoutCalculator.h"
-#include "core/d2p/DiagnosticLog.h"
 #include "core/d2p/TextLayoutCalculator.h"
 #include <variant>
 #include <vector>
+#include <algorithm>
+#include <iostream>
 
 namespace CoreLogic {
-
-    namespace {
-        // Khử số ma thuật: Chiều cao tối thiểu của một hàng bảng
-        const float MINIMUM_TABLE_ROW_HEIGHT_IN_POINTS = 20.0f;
-    }
 
     void TableLayoutCalculator::calculate_table_coordinates(
         const InputTable& input_table, 
@@ -19,10 +15,26 @@ namespace CoreLogic {
         document_page_manager.decrease_current_coordinate_y(input_table.space_before_in_points);
 
         if (input_table.table_rows.empty() == true) {
+            document_page_manager.record_layout_diagnostic_entry(
+                DiagnosticSeverityLevel::Warning,
+                "TableLayoutCalculator",
+                "Bang bieu khong chua bat ky hang nao (table_rows rong)."
+            );
             return;
         }
 
-        // Vấn đề 3: Tính độ rộng lớn nhất bằng cách quét toàn bộ các hàng thay vì chỉ lấy hàng đầu tiên
+        const float available_page_width = 
+            document_page_manager.get_margin_right_coordinate() - document_page_manager.get_margin_left_coordinate();
+
+        if (available_page_width <= 0.0f) {
+            document_page_manager.record_layout_diagnostic_entry(
+                DiagnosticSeverityLevel::Critical,
+                "TableLayoutCalculator",
+                "Be rong kha dung cua trang giay cho bang bieu <= 0.0f."
+            );
+            return;
+        }
+
         float maximum_table_width_in_points = 0.0f;
         for (const auto& current_table_row : input_table.table_rows) {
             float current_row_width_in_points = 0.0f;
@@ -34,11 +46,20 @@ namespace CoreLogic {
             }
         }
 
-        float available_page_width = document_page_manager.get_margin_right_coordinate() - document_page_manager.get_margin_left_coordinate();
+        if (maximum_table_width_in_points <= 0.0f) {
+            document_page_manager.record_layout_diagnostic_entry(
+                DiagnosticSeverityLevel::Error,
+                "TableLayoutCalculator",
+                "Tong do rong cac o trong bang bieu bang 0.0f. Du lieu w:tblGrid hoac w:tcW bi thieu tu XML."
+            );
+            return;
+        }
+
         float table_start_coordinate_x = document_page_manager.get_margin_left_coordinate();
 
         if (input_table.table_alignment == ParagraphFormat::AlignmentType::Center) {
-            table_start_coordinate_x = document_page_manager.get_margin_left_coordinate() + (available_page_width - maximum_table_width_in_points) / 2.0f;
+            table_start_coordinate_x = document_page_manager.get_margin_left_coordinate() 
+                                     + (available_page_width - maximum_table_width_in_points) / 2.0f;
         } else if (input_table.table_alignment == ParagraphFormat::AlignmentType::Right) {
             table_start_coordinate_x = document_page_manager.get_margin_right_coordinate() - maximum_table_width_in_points;
         }
@@ -47,26 +68,34 @@ namespace CoreLogic {
 
         for (const auto& current_table_row : input_table.table_rows) {
             float row_start_coordinate_y = document_page_manager.get_current_coordinate_y();
-            float current_cell_coordinate_x = table_start_coordinate_x;
             
-            // Xài hằng số khai báo ở trên thay vì số ma thuật
-            float maximum_row_height = MINIMUM_TABLE_ROW_HEIGHT_IN_POINTS;
+            // XÁC ĐỊNH CHIỀU CAO HÀNG TỪ CẤU HÌNH XML (w:trHeight) NẾU CÓ, KHÔNG DÙNG SỐ MA THUẬT 20.0f
+            float resolved_row_height_in_points = 0.0f;
+            if (current_table_row.height_rule == TableRow::HeightRule::Exact ||
+                current_table_row.height_rule == TableRow::HeightRule::AtLeast) {
+                resolved_row_height_in_points = current_table_row.height_in_points;
+            }
 
-            // BƯỚC A: TÍNH TOÁN CHIỀU CAO ĐỘNG BẰNG CÁCH ỦY QUYỀN CHO TEXT LAYOUT
+            // TÍNH TOÁN CHIỀU CAO THỰC TẾ DỰA TRÊN NỘI DUNG CỦA TỪNG Ô
             for (const auto& current_table_cell : current_table_row.table_cells) {
-                float available_cell_text_width = current_table_cell.width_in_points 
-                                                - current_table_cell.padding_left_in_points 
-                                                - current_table_cell.padding_right_in_points;
+                const float available_cell_text_width = current_table_cell.width_in_points 
+                                                      - current_table_cell.padding_left_in_points 
+                                                      - current_table_cell.padding_right_in_points;
 
                 if (available_cell_text_width <= 0.0f) {
-                    available_cell_text_width = 1.0f;
+                    document_page_manager.record_layout_diagnostic_entry(
+                        DiagnosticSeverityLevel::Warning,
+                        "TableLayoutCalculator",
+                        "Do rong kha dung cua o bang <= 0.0f (width=" + 
+                        std::to_string(current_table_cell.width_in_points) + ")."
+                    );
+                    continue;
                 }
 
                 float cell_calculated_content_height = 0.0f;
 
                 for (const auto& cell_document_block : current_table_cell.cell_contents) {
-                    if (auto* cell_paragraph = std::get_if<InputParagraph>(&cell_document_block.block_element)) {
-                        // Gọi thằng Chữ đo giùm chiều cao
+                    if (const auto* cell_paragraph = std::get_if<InputParagraph>(&cell_document_block.block_element)) {
                         cell_calculated_content_height = cell_calculated_content_height 
                             + text_layout_calculator_reference.calculate_paragraph_height_within_bounded_box(
                                 *cell_paragraph, 
@@ -75,32 +104,57 @@ namespace CoreLogic {
                     }
                 }
 
-                float total_single_cell_height = current_table_cell.padding_top_in_points 
-                                                + cell_calculated_content_height 
-                                                + current_table_cell.padding_bottom_in_points;
+                const float total_single_cell_height = current_table_cell.padding_top_in_points 
+                                                     + cell_calculated_content_height 
+                                                     + current_table_cell.padding_bottom_in_points;
 
-                if (total_single_cell_height > maximum_row_height) {
-                    maximum_row_height = total_single_cell_height;
+                if (current_table_row.height_rule == TableRow::HeightRule::Exact) {
+                    // Luật Exact bắt buộc giữ nguyên chiều cao khai báo từ XML
+                    resolved_row_height_in_points = current_table_row.height_in_points;
+                } else {
+                    if (total_single_cell_height > resolved_row_height_in_points) {
+                        resolved_row_height_in_points = total_single_cell_height;
+                    }
                 }
             }
 
-            // BƯỚC B: KIỂM TRA ĐIỀU KIỆN NGẮT TRANG BẢNG (PAGE BREAK)
-            if (row_start_coordinate_y - maximum_row_height < document_page_manager.get_margin_bottom_coordinate()) {
+            if (resolved_row_height_in_points <= 0.0f) {
+                document_page_manager.record_layout_diagnostic_entry(
+                    DiagnosticSeverityLevel::Warning,
+                    "TableLayoutCalculator",
+                    "Hang bang co chieu cao bang 0.0f, khong co noi dung hoac cau hinh chieu cao."
+                );
+            }
+
+            // KIỂM TRA ĐIỀU KIỆN PHÂN TRANG CHO HÀNG BẢNG
+            if (row_start_coordinate_y - resolved_row_height_in_points < document_page_manager.get_margin_bottom_coordinate()) {
                 document_page_manager.process_new_page_creation();
                 row_start_coordinate_y = document_page_manager.get_current_coordinate_y();
                 is_first_row_on_current_page = true;
             }
 
-            // BƯỚC C: KẺ KHUNG VÀ VẼ CHỮ BẰNG CÁCH ỦY QUYỀN
+            float current_cell_coordinate_x = table_start_coordinate_x;
             std::size_t current_cell_index_number = 0;
             
             for (const auto& current_table_cell : current_table_row.table_cells) {
-                float cell_left_coordinate_x = current_cell_coordinate_x;
-                float cell_right_coordinate_x = current_cell_coordinate_x + current_table_cell.width_in_points;
+                const float cell_left_coordinate_x = current_cell_coordinate_x;
+                const float cell_right_coordinate_x = current_cell_coordinate_x + current_table_cell.width_in_points;
 
-                if (input_table.has_border_lines) {
-                    float cell_top_coordinate_y = row_start_coordinate_y;
-                    float cell_bottom_coordinate_y = row_start_coordinate_y - maximum_row_height;
+                // VẼ MÀU NỀN CHO Ô NẾU CÓ KHAI BÁO SHADING
+                if (current_table_cell.shading_fill.empty() == false) {
+                    OutputRectangle cell_background;
+                    cell_background.coordinate_x = cell_left_coordinate_x;
+                    cell_background.coordinate_y = row_start_coordinate_y - resolved_row_height_in_points;
+                    cell_background.width_in_points = current_table_cell.width_in_points;
+                    cell_background.height_in_points = resolved_row_height_in_points;
+                    cell_background.fill_color = current_table_cell.shading_fill;
+                    document_page_manager.add_rectangle_block_to_current_page(cell_background);
+                }
+
+                // VẼ CÁC ĐƯỜNG VIỀN CHO Ô
+                if (input_table.has_border_lines == true && input_table.border_line_thickness > 0.0f) {
+                    const float cell_top_coordinate_y = row_start_coordinate_y;
+                    const float cell_bottom_coordinate_y = row_start_coordinate_y - resolved_row_height_in_points;
 
                     if (is_first_row_on_current_page == true) {
                         OutputLine top_border_line;
@@ -110,11 +164,6 @@ namespace CoreLogic {
                         top_border_line.end_coordinate_y = cell_top_coordinate_y;
                         top_border_line.line_thickness = input_table.border_line_thickness;
                         document_page_manager.add_line_block_to_current_page(top_border_line);
-                        DiagnosticLog::append("TableLayout", "event=geometry type=line edge=top"
-                            " x1=" + std::to_string(top_border_line.start_coordinate_x)
-                            + " y1=" + std::to_string(top_border_line.start_coordinate_y)
-                            + " x2=" + std::to_string(top_border_line.end_coordinate_x)
-                            + " y2=" + std::to_string(top_border_line.end_coordinate_y));
                     }
 
                     OutputLine bottom_border_line;
@@ -124,11 +173,6 @@ namespace CoreLogic {
                     bottom_border_line.end_coordinate_y = cell_bottom_coordinate_y;
                     bottom_border_line.line_thickness = input_table.border_line_thickness;
                     document_page_manager.add_line_block_to_current_page(bottom_border_line);
-                    DiagnosticLog::append("TableLayout", "event=geometry type=line edge=bottom"
-                        " x1=" + std::to_string(bottom_border_line.start_coordinate_x)
-                        + " y1=" + std::to_string(bottom_border_line.start_coordinate_y)
-                        + " x2=" + std::to_string(bottom_border_line.end_coordinate_x)
-                        + " y2=" + std::to_string(bottom_border_line.end_coordinate_y));
 
                     if (current_cell_index_number == 0) {
                         OutputLine left_border_line;
@@ -138,11 +182,6 @@ namespace CoreLogic {
                         left_border_line.end_coordinate_y = cell_bottom_coordinate_y;
                         left_border_line.line_thickness = input_table.border_line_thickness;
                         document_page_manager.add_line_block_to_current_page(left_border_line);
-                        DiagnosticLog::append("TableLayout", "event=geometry type=line edge=left"
-                            " x1=" + std::to_string(left_border_line.start_coordinate_x)
-                            + " y1=" + std::to_string(left_border_line.start_coordinate_y)
-                            + " x2=" + std::to_string(left_border_line.end_coordinate_x)
-                            + " y2=" + std::to_string(left_border_line.end_coordinate_y));
                     }
 
                     OutputLine right_border_line;
@@ -152,29 +191,27 @@ namespace CoreLogic {
                     right_border_line.end_coordinate_y = cell_bottom_coordinate_y;
                     right_border_line.line_thickness = input_table.border_line_thickness;
                     document_page_manager.add_line_block_to_current_page(right_border_line);
-                    DiagnosticLog::append("TableLayout", "event=geometry type=line edge=right"
-                        " x1=" + std::to_string(right_border_line.start_coordinate_x)
-                        + " y1=" + std::to_string(right_border_line.start_coordinate_y)
-                        + " x2=" + std::to_string(right_border_line.end_coordinate_x)
-                        + " y2=" + std::to_string(right_border_line.end_coordinate_y));
                 }
 
+                // DÀN TRANG NỘI DUNG VĂN BẢN TRONG Ô
                 float current_cell_text_cursor_y = row_start_coordinate_y - current_table_cell.padding_top_in_points;
-                float available_cell_text_width = current_table_cell.width_in_points 
-                                                - current_table_cell.padding_left_in_points 
-                                                - current_table_cell.padding_right_in_points;
+                const float available_cell_text_width = current_table_cell.width_in_points 
+                                                      - current_table_cell.padding_left_in_points 
+                                                      - current_table_cell.padding_right_in_points;
 
-                for (const auto& cell_document_block : current_table_cell.cell_contents) {
-                    if (auto* cell_paragraph = std::get_if<InputParagraph>(&cell_document_block.block_element)) {
-                        // Gọi thằng Chữ qua vẽ giùm, vẽ xong nó trả về cái chiều cao đã nuốt để dời con trỏ Y
-                        float consumed_paragraph_height = text_layout_calculator_reference.draw_paragraph_within_bounded_box(
-                            *cell_paragraph,
-                            document_page_manager,
-                            cell_left_coordinate_x + current_table_cell.padding_left_in_points,
-                            current_cell_text_cursor_y,
-                            available_cell_text_width
-                        );
-                        current_cell_text_cursor_y = current_cell_text_cursor_y - consumed_paragraph_height;
+                if (available_cell_text_width > 0.0f) {
+                    for (const auto& cell_document_block : current_table_cell.cell_contents) {
+                        if (const auto* cell_paragraph = std::get_if<InputParagraph>(&cell_document_block.block_element)) {
+                            const float consumed_paragraph_height = text_layout_calculator_reference.draw_paragraph_within_bounded_box(
+                                *cell_paragraph,
+                                document_page_manager,
+                                cell_left_coordinate_x + current_table_cell.padding_left_in_points,
+                                current_cell_text_cursor_y,
+                                available_cell_text_width,
+                                ContentBlockOrigin::DocumentBody
+                            );
+                            current_cell_text_cursor_y = current_cell_text_cursor_y - consumed_paragraph_height;
+                        }
                     }
                 }
 
@@ -183,7 +220,7 @@ namespace CoreLogic {
             }
             
             is_first_row_on_current_page = false;
-            document_page_manager.decrease_current_coordinate_y(maximum_row_height);
+            document_page_manager.decrease_current_coordinate_y(resolved_row_height_in_points);
         }
 
         document_page_manager.decrease_current_coordinate_y(input_table.space_after_in_points);

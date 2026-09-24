@@ -1,91 +1,26 @@
 #include "core/d2p/FontManager.h"
+#include "core/d2p/FontCatalogResolver.h"
 #include <podofo/main/PdfEncodingMapFactory.h>
-#include <filesystem>
 #include <iostream>
-#include <cstdlib>
-#include <algorithm>
-#include <cmath>
+#include <exception>
 
 namespace CoreLogic {
-
-    namespace {
-        std::filesystem::path find_operating_system_font_file_path(
-            const std::string& font_family_name,
-            bool is_bold,
-            bool is_italic
-        ) {
-            std::string target_font_file_name = "times.ttf";
-
-            if (font_family_name == "Times New Roman" || font_family_name == "Times") {
-                if (is_bold == true && is_italic == true) {
-                    target_font_file_name = "timesbi.ttf";
-                } else if (is_bold == true) {
-                    target_font_file_name = "timesbd.ttf";
-                } else if (is_italic == true) {
-                    target_font_file_name = "timesi.ttf";
-                } else {
-                    target_font_file_name = "times.ttf";
-                }
-            } else if (font_family_name == "Calibri") {
-                if (is_bold == true && is_italic == true) {
-                    target_font_file_name = "calibriz.ttf";
-                } else if (is_bold == true) {
-                    target_font_file_name = "calibrib.ttf";
-                } else if (is_italic == true) {
-                    target_font_file_name = "calibrii.ttf";
-                } else {
-                    target_font_file_name = "calibri.ttf";
-                }
-            } else if (font_family_name == "Tahoma") {
-                if (is_bold == true) {
-                    target_font_file_name = "tahomabd.ttf";
-                } else {
-                    target_font_file_name = "tahoma.ttf";
-                }
-            } else if (font_family_name == "Courier New" || font_family_name == "Courier") {
-                if (is_bold == true && is_italic == true) {
-                    target_font_file_name = "courbi.ttf";
-                } else if (is_bold == true) {
-                    target_font_file_name = "courbd.ttf";
-                } else if (is_italic == true) {
-                    target_font_file_name = "couri.ttf";
-                } else {
-                    target_font_file_name = "cour.ttf";
-                }
-            } else if (font_family_name == "Arial") {
-                if (is_bold == true && is_italic == true) {
-                    target_font_file_name = "arialbi.ttf";
-                } else if (is_bold == true) {
-                    target_font_file_name = "arialbd.ttf";
-                } else if (is_italic == true) {
-                    target_font_file_name = "ariali.ttf";
-                } else {
-                    target_font_file_name = "arial.ttf";
-                }
-            }
-
-            #ifdef _WIN32
-            const char* windows_directory_environment_variable = std::getenv("WINDIR");
-            if (windows_directory_environment_variable != nullptr) {
-                std::filesystem::path font_directory_path = std::filesystem::path(windows_directory_environment_variable) / "Fonts";
-                std::filesystem::path full_font_file_path = font_directory_path / target_font_file_name;
-                if (std::filesystem::exists(full_font_file_path) == true) {
-                    return full_font_file_path;
-                }
-                std::filesystem::path fallback_font_file_path = font_directory_path / "times.ttf";
-                if (std::filesystem::exists(fallback_font_file_path) == true) {
-                    return fallback_font_file_path;
-                }
-            }
-            #endif
-
-            return {};
-        }
-    }
 
     FontManager& FontManager::get_global_font_manager_instance() {
         static FontManager global_font_manager_instance;
         return global_font_manager_instance;
+    }
+
+    bool FontManager::is_font_available(
+        const std::string& font_family_name,
+        bool is_bold,
+        bool is_italic
+    ) {
+        return FontCatalogResolver::get_global_font_catalog_resolver_instance().is_font_available(
+            font_family_name, 
+            is_bold, 
+            is_italic
+        );
     }
 
     std::string FontManager::get_font_file_path(
@@ -93,7 +28,12 @@ namespace CoreLogic {
         bool is_bold,
         bool is_italic
     ) {
-        std::filesystem::path resolved_font_path = find_operating_system_font_file_path(font_family_name, is_bold, is_italic);
+        const std::filesystem::path resolved_font_path = 
+            FontCatalogResolver::get_global_font_catalog_resolver_instance().resolve_font_file_path(
+                font_family_name, 
+                is_bold, 
+                is_italic
+            );
         return resolved_font_path.string();
     }
 
@@ -136,24 +76,40 @@ namespace CoreLogic {
             cache_lookup_key += "_italic";
         }
 
-        auto font_cache_iterator = font_cache_map.find(cache_lookup_key);
+        const auto font_cache_iterator = font_cache_map.find(cache_lookup_key);
         if (font_cache_iterator != font_cache_map.end()) {
             return font_cache_iterator->second;
         }
 
-        std::filesystem::path operating_system_font_path = find_operating_system_font_file_path(font_family_name, is_bold, is_italic);
-        PoDoFo::PdfFont* loaded_font_pointer = nullptr;
+        const std::filesystem::path operating_system_font_path = 
+            FontCatalogResolver::get_global_font_catalog_resolver_instance().resolve_font_file_path(
+                font_family_name, 
+                is_bold, 
+                is_italic
+            );
 
-        if (operating_system_font_path.empty() == false) {
-            try {
-                PoDoFo::PdfFontCreateParams creation_parameters;
-                loaded_font_pointer = &(temporary_measurement_document.GetFonts().GetOrCreateFont(
-                    operating_system_font_path.string(),
-                    creation_parameters
-                ));
-            } catch (const std::exception& error_message) {
-                std::cerr << "Loi khi nap phong chu trong CoreLogic: " << error_message.what() << "\n";
-            }
+        if (operating_system_font_path.empty() == true) {
+            std::cerr << "[FontManager Warning] Khong co duong dan tap tin phong chu hop le cho '" 
+                      << font_family_name << "'. Tra ve con tro null de giu khoang trang.\n";
+            return nullptr;
+        }
+
+        PoDoFo::PdfFont* loaded_font_pointer = nullptr;
+        try {
+            PoDoFo::PdfFontCreateParams creation_parameters;
+            loaded_font_pointer = &(temporary_measurement_document.GetFonts().GetOrCreateFont(
+                operating_system_font_path.string(),
+                creation_parameters
+            ));
+        } catch (const std::exception& exception_instance) {
+            std::cerr << "[FontManager Error] PoDoFo nem ngoai le khi khoi tao phong chu '" 
+                      << font_family_name << "' tu duong dan '" << operating_system_font_path.string() 
+                      << "': " << exception_instance.what() << "\n";
+            return nullptr;
+        } catch (...) {
+            std::cerr << "[FontManager Critical] Ngoai le khong xac dinh khi khoi tao phong chu '" 
+                      << font_family_name << "'.\n";
+            return nullptr;
         }
 
         if (loaded_font_pointer != nullptr) {
@@ -174,29 +130,33 @@ namespace CoreLogic {
             return 0.0f;
         }
 
-        if (text_content == " ") {
-            float minimum_space_width = font_size_in_points * (is_bold ? 0.35f : 0.28f);
-            PoDoFo::PdfFont* current_font_pointer = get_or_load_font_pointer(font_family_name, is_bold, is_italic);
-            if (current_font_pointer != nullptr) {
-                PoDoFo::PdfTextState current_text_state;
-                current_text_state.FontSize = font_size_in_points;
-                float measured_space_width = static_cast<float>(current_font_pointer->GetStringLength(" ", current_text_state));
-                return std::max(measured_space_width, minimum_space_width);
-            }
-            return minimum_space_width;
+        if (font_size_in_points <= 0.0f) {
+            std::cerr << "[FontManager Error] Kich thuoc phong chu khong hop le (<= 0.0f): " 
+                      << font_size_in_points << " pt cho doan chu: '" << text_content << "'. Tra ve 0.0f.\n";
+            return 0.0f;
         }
 
         PoDoFo::PdfFont* current_font_pointer = get_or_load_font_pointer(font_family_name, is_bold, is_italic);
-
         if (current_font_pointer == nullptr) {
-            std::size_t actual_unicode_character_count = calculate_utf8_character_code_point_count(text_content);
-            return actual_unicode_character_count * (font_size_in_points * (is_bold ? 0.55f : 0.5f));
+            std::cerr << "[FontManager Error] Khong the do do rong chuoi '" << text_content 
+                      << "' vi con tro phong chu '" << font_family_name << "' bi null. Tra ve 0.0f de bao loi.\n";
+            return 0.0f;
         }
 
-        PoDoFo::PdfTextState current_text_state;
-        current_text_state.FontSize = font_size_in_points;
-
-        return static_cast<float>(current_font_pointer->GetStringLength(text_content, current_text_state));
+        try {
+            PoDoFo::PdfTextState current_text_state;
+            current_text_state.FontSize = font_size_in_points;
+            const double measured_length = current_font_pointer->GetStringLength(text_content, current_text_state);
+            return static_cast<float>(measured_length);
+        } catch (const std::exception& exception_instance) {
+            std::cerr << "[FontManager Error] PoDoFo that bai khi do do rong chuoi '" 
+                      << text_content << "': " << exception_instance.what() << ". Tra ve 0.0f.\n";
+            return 0.0f;
+        } catch (...) {
+            std::cerr << "[FontManager Critical] Ngoai le khong xac dinh khi do do rong chuoi '" 
+                      << text_content << "'. Tra ve 0.0f.\n";
+            return 0.0f;
+        }
     }
 
     float FontManager::get_font_line_spacing(
@@ -205,29 +165,46 @@ namespace CoreLogic {
         bool is_bold,
         bool is_italic
     ) {
-        PoDoFo::PdfFont* current_font_pointer = get_or_load_font_pointer(font_family_name, is_bold, is_italic);
-        if (current_font_pointer != nullptr) {
-            PoDoFo::PdfTextState current_text_state;
-            current_text_state.FontSize = font_size_in_points;
-            try {
-                // 1. Ưu tiên lấy chiều cao dòng chuẩn từ bảng hhea của phông
-                double natural_line_spacing = current_font_pointer->GetLineSpacing(current_text_state);
-                if (natural_line_spacing > 0.0) {
-                    return static_cast<float>(natural_line_spacing);
-                }
-
-                // 2. Dự phòng: Tính khoảng cách dòng từ độ chênh lệch Ascent và Descent
-                double ascent_value = current_font_pointer->GetAscent(current_text_state);
-                double descent_value = current_font_pointer->GetDescent(current_text_state);
-                double total_em_box_height = ascent_value - descent_value;
-                if (total_em_box_height > 0.0) {
-                    return static_cast<float>(total_em_box_height);
-                }
-            } catch (...) {
-            }
+        if (font_size_in_points <= 0.0f) {
+            std::cerr << "[FontManager Error] Kich thuoc phong chu khong hop le khi truy van LineSpacing: " 
+                      << font_size_in_points << " pt. Tra ve 0.0f.\n";
+            return 0.0f;
         }
 
-        return font_size_in_points * 1.15f;
+        PoDoFo::PdfFont* current_font_pointer = get_or_load_font_pointer(font_family_name, is_bold, is_italic);
+        if (current_font_pointer == nullptr) {
+            std::cerr << "[FontManager Error] Khong the lay LineSpacing vi con tro phong chu '" 
+                      << font_family_name << "' bi null. Tra ve 0.0f.\n";
+            return 0.0f;
+        }
+
+        PoDoFo::PdfTextState current_text_state;
+        current_text_state.FontSize = font_size_in_points;
+        try {
+            const double natural_line_spacing = current_font_pointer->GetLineSpacing(current_text_state);
+            if (natural_line_spacing > 0.0) {
+                return static_cast<float>(natural_line_spacing);
+            }
+
+            const double ascent_value = current_font_pointer->GetAscent(current_text_state);
+            const double descent_value = current_font_pointer->GetDescent(current_text_state);
+            const double total_em_box_height = ascent_value - descent_value;
+            if (total_em_box_height > 0.0) {
+                return static_cast<float>(total_em_box_height);
+            }
+
+            std::cerr << "[FontManager Error] PoDoFo tra ve LineSpacing va EmBox <= 0.0 cho phong chu: '" 
+                      << font_family_name << "'. Tra ve 0.0f de Core xu ly bao luu.\n";
+            return 0.0f;
+        } catch (const std::exception& exception_instance) {
+            std::cerr << "[FontManager Error] PoDoFo nem ngoai le khi truy van LineSpacing cho phong chu '" 
+                      << font_family_name << "': " << exception_instance.what() << ". Tra ve 0.0f.\n";
+            return 0.0f;
+        } catch (...) {
+            std::cerr << "[FontManager Critical] Ngoai le khong xac dinh khi truy van LineSpacing cho phong chu '" 
+                      << font_family_name << "'. Tra ve 0.0f.\n";
+            return 0.0f;
+        }
     }
 
     float FontManager::get_font_ascent(
@@ -236,21 +213,72 @@ namespace CoreLogic {
         bool is_bold,
         bool is_italic
     ) {
-        PoDoFo::PdfFont* current_font_pointer = get_or_load_font_pointer(font_family_name, is_bold, is_italic);
-        if (current_font_pointer != nullptr) {
-            PoDoFo::PdfTextState current_text_state;
-            current_text_state.FontSize = font_size_in_points;
-            try {
-                double ascent_value = current_font_pointer->GetAscent(current_text_state);
-                if (ascent_value > 0.0) {
-                    return static_cast<float>(ascent_value);
-                }
-            } catch (...) {
-            }
+        if (font_size_in_points <= 0.0f) {
+            std::cerr << "[FontManager Error] Kich thuoc phong chu khong hop le khi truy van Ascent: " 
+                      << font_size_in_points << " pt. Tra ve 0.0f.\n";
+            return 0.0f;
         }
 
-        // Giá trị dự phòng theo tỷ lệ chuẩn typography khi tập tin phông chữ bị lỗi
-        return font_size_in_points * 0.80f;
+        PoDoFo::PdfFont* current_font_pointer = get_or_load_font_pointer(font_family_name, is_bold, is_italic);
+        if (current_font_pointer == nullptr) {
+            std::cerr << "[FontManager Error] Khong the lay Ascent vi con tro phong chu '" 
+                      << font_family_name << "' bi null. Tra ve 0.0f.\n";
+            return 0.0f;
+        }
+
+        PoDoFo::PdfTextState current_text_state;
+        current_text_state.FontSize = font_size_in_points;
+        try {
+            const double ascent_value = current_font_pointer->GetAscent(current_text_state);
+            if (ascent_value > 0.0) {
+                return static_cast<float>(ascent_value);
+            }
+            std::cerr << "[FontManager Error] PoDoFo tra ve Ascent <= 0.0 cho phong chu: '" 
+                      << font_family_name << "'. Tra ve 0.0f.\n";
+            return 0.0f;
+        } catch (const std::exception& exception_instance) {
+            std::cerr << "[FontManager Error] PoDoFo that bai khi truy van Ascent cho phong chu '" 
+                      << font_family_name << "': " << exception_instance.what() << ". Tra ve 0.0f.\n";
+            return 0.0f;
+        } catch (...) {
+            std::cerr << "[FontManager Critical] Ngoai le khong xac dinh khi truy van Ascent cho phong chu '" 
+                      << font_family_name << "'. Tra ve 0.0f.\n";
+            return 0.0f;
+        }
+    }
+
+    float FontManager::get_font_descent(
+        const std::string& font_family_name,
+        float font_size_in_points,
+        bool is_bold,
+        bool is_italic
+    ) {
+        if (font_size_in_points <= 0.0f) {
+            std::cerr << "[FontManager Error] Kich thuoc phong chu khong hop le khi truy van Descent: " 
+                      << font_size_in_points << " pt. Tra ve 0.0f.\n";
+            return 0.0f;
+        }
+
+        PoDoFo::PdfFont* current_font_pointer = get_or_load_font_pointer(font_family_name, is_bold, is_italic);
+        if (current_font_pointer == nullptr) {
+            std::cerr << "[FontManager Error] Khong the lay Descent vi con tro phong chu '" 
+                      << font_family_name << "' bi null. Tra ve 0.0f.\n";
+            return 0.0f;
+        }
+
+        PoDoFo::PdfTextState current_text_state;
+        current_text_state.FontSize = font_size_in_points;
+        try {
+            return static_cast<float>(current_font_pointer->GetDescent(current_text_state));
+        } catch (const std::exception& exception_instance) {
+            std::cerr << "[FontManager Error] PoDoFo that bai khi truy van Descent cho phong chu '" 
+                      << font_family_name << "': " << exception_instance.what() << ". Tra ve 0.0f.\n";
+            return 0.0f;
+        } catch (...) {
+            std::cerr << "[FontManager Critical] Ngoai le khong xac dinh khi truy van Descent cho phong chu '" 
+                      << font_family_name << "'. Tra ve 0.0f.\n";
+            return 0.0f;
+        }
     }
 
 } // Kết thúc không gian tên CoreLogic

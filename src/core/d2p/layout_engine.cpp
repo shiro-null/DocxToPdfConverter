@@ -4,11 +4,11 @@
 #include "core/d2p/ImageLayoutCalculator.h"
 #include "core/d2p/TableLayoutCalculator.h"
 #include "core/d2p/FontManager.h"
-#include "core/d2p/DiagnosticLog.h"
 #include <iostream>
 #include <variant>
 #include <algorithm>
 #include <string>
+#include <exception>
 
 namespace CoreLogic {
 
@@ -44,50 +44,56 @@ namespace CoreLogic {
         }
     };
 
-    OutputPage LayoutEngine::buildHeaderFooterBand(const HeaderFooterPart& header_footer_part,
-                                                   const PageSetup& page_setup,
-                                                   bool is_header_band) {
+    OutputPage LayoutEngine::build_header_footer_band(
+        const HeaderFooterPart& header_footer_part,
+        const PageSetup& page_setup,
+        bool is_header_band
+    ) {
         OutputPage resulting_band;
-        if (header_footer_part.content.empty()) {
+        if (header_footer_part.content.empty() == true) {
             return resulting_band;
         }
 
-        float margin_left_coordinate = page_setup.margin_left_in_points;
-        float available_band_width = page_setup.page_width_in_points
-                                     - page_setup.margin_left_in_points
-                                     - page_setup.margin_right_in_points;
+        const float margin_left_coordinate = page_setup.margin_left_in_points;
+        const float available_band_width = page_setup.page_width_in_points
+                                         - page_setup.margin_left_in_points
+                                         - page_setup.margin_right_in_points;
         if (available_band_width <= 0.0f) {
+            std::cerr << "[LayoutEngine Warning] Do rong kha dung cua dai Header/Footer <= 0.0f.\n";
             return resulting_band;
         }
 
-        // TỌA ĐỘ TRỤC Y CHUẨN XÁC TRONG HỆ TỌA ĐỘ PDF (GỐC 0 Ở ĐÁY TRANG GIẤY)
-        // TỌA ĐỘ TRỤC Y CHUẨN XÁC THEO ĐẶC TẢ OPENXML (GỐC 0 Ở ĐÁY TRANG PDF)
         float start_coordinate_y = 0.0f;
-        if (is_header_band) {
-            float header_distance = page_setup.header_distance_in_points;
+        if (is_header_band == true) {
+            const float header_distance = page_setup.header_distance_in_points;
             start_coordinate_y = page_setup.page_height_in_points - header_distance;
         } else {
-            // Trong Word, footer_distance là khoảng cách từ mép đáy trang lên đường chân chữ (Baseline).
-            // Ta cộng đúng khoảng Ascent để khi hàm vẽ trừ Ascent ra, Baseline sẽ nằm chính xác tại footer_distance.
-            float footer_distance = page_setup.footer_distance_in_points;
-            
+            const float footer_distance = page_setup.footer_distance_in_points;
             float first_line_ascent = 0.0f;
+
             for (const DocumentBlock& current_band_block : header_footer_part.content) {
                 if (std::holds_alternative<InputParagraph>(current_band_block.block_element)) {
-                    const InputParagraph& para = std::get<InputParagraph>(current_band_block.block_element);
-                    if (!para.text_runs.empty()) {
-                        first_line_ascent = FontManager::get_global_font_manager_instance().get_font_ascent(
-                            para.text_runs.front().font_family,
-                            para.text_runs.front().font_size,
-                            para.text_runs.front().is_bold,
-                            para.text_runs.front().is_italic
-                        );
+                    const InputParagraph& current_paragraph = std::get<InputParagraph>(current_band_block.block_element);
+                    if (current_paragraph.text_runs.empty() == false) {
+                        try {
+                            first_line_ascent = FontManager::get_global_font_manager_instance().get_font_ascent(
+                                current_paragraph.text_runs.front().font_family,
+                                current_paragraph.text_runs.front().font_size,
+                                current_paragraph.text_runs.front().is_bold,
+                                current_paragraph.text_runs.front().is_italic
+                            );
+                        } catch (const std::exception& exception_instance) {
+                            std::cerr << "[LayoutEngine Error] Ngoai le khi lay ascent dong dau cua Footer: " 
+                                      << exception_instance.what() << "\n";
+                            first_line_ascent = current_paragraph.text_runs.front().font_size;
+                        }
                         break;
                     }
                 }
             }
+
             if (first_line_ascent <= 0.0f) {
-                first_line_ascent = 9.0f;
+                first_line_ascent = 0.0f;
             }
 
             start_coordinate_y = footer_distance + first_line_ascent;
@@ -95,11 +101,8 @@ namespace CoreLogic {
 
         PageManager band_page_manager;
         band_page_manager.initialize_page_manager_configuration(page_setup);
-        DiagnosticLog::append(
-            "LayoutEngine",
-            std::string("event=band region=") + (is_header_band ? "header" : "footer")
-                + " role=pre_text part=" + header_footer_part.part_name
-                + " blocks=" + std::to_string(header_footer_part.content.size()));
+
+        const ContentBlockOrigin resolved_origin = is_header_band ? ContentBlockOrigin::HeaderBand : ContentBlockOrigin::FooterBand;
 
         for (const DocumentBlock& current_band_block : header_footer_part.content) {
             if (std::holds_alternative<InputParagraph>(current_band_block.block_element)) {
@@ -108,11 +111,13 @@ namespace CoreLogic {
                     band_page_manager,
                     margin_left_coordinate,
                     start_coordinate_y,
-                    available_band_width);
+                    available_band_width,
+                    resolved_origin
+                );
             } else if (std::holds_alternative<InputImage>(current_band_block.block_element)) {
-                std::cerr << "[LayoutEngine] Warning: Hinh anh trong dau/chan trang chua duoc ho tro, bo qua.\n";
+                std::cerr << "[LayoutEngine Warning] Hinh anh trong dau/chan trang chua duoc ho tro, bo qua.\n";
             } else {
-                std::cerr << "[LayoutEngine] Warning: Bang trong dau/chan trang chua duoc ho tro, bo qua.\n";
+                std::cerr << "[LayoutEngine Warning] Bang trong dau/chan trang chua duoc ho tro, bo qua.\n";
             }
         }
 
@@ -121,12 +126,19 @@ namespace CoreLogic {
         if (band_output.output_pages.empty() == false) {
             resulting_band = band_output.output_pages.front();
         }
+
+        for (OutputTextBlock& text_block : resulting_band.text_blocks) {
+            text_block.block_origin = resolved_origin;
+        }
+
         return resulting_band;
     }
 
     namespace {
-        const HeaderFooterPart* selectBandPart(const std::vector<HeaderFooterPart>& header_footer_parts,
-                                               bool want_footer_band) {
+        const HeaderFooterPart* selectBandPart(
+            const std::vector<HeaderFooterPart>& header_footer_parts,
+            bool want_footer_band
+        ) {
             const HeaderFooterPart* selected_part = nullptr;
             for (const HeaderFooterPart& current_part : header_footer_parts) {
                 if (current_part.is_footer != want_footer_band) {
@@ -143,7 +155,6 @@ namespace CoreLogic {
     }
 
     DocumentDataOutput LayoutEngine::calculate_document_layout(const DocumentDataInput& input_document_data) {
-        
         document_page_manager.initialize_page_manager_configuration(input_document_data.page_setup);
 
         const HeaderFooterPart* header_part = selectBandPart(input_document_data.header_footer_parts, false);
@@ -152,15 +163,11 @@ namespace CoreLogic {
         OutputPage header_band;
         OutputPage footer_band;
         if (header_part != nullptr) {
-            header_band = buildHeaderFooterBand(*header_part, input_document_data.page_setup, true);
+            header_band = build_header_footer_band(*header_part, input_document_data.page_setup, true);
         }
         if (footer_part != nullptr) {
-            footer_band = buildHeaderFooterBand(*footer_part, input_document_data.page_setup, false);
+            footer_band = build_header_footer_band(*footer_part, input_document_data.page_setup, false);
         }
-        DiagnosticLog::append(
-            "LayoutEngine",
-            "event=regions header=" + std::to_string(header_part != nullptr)
-                + " footer=" + std::to_string(footer_part != nullptr));
         document_page_manager.install_header_footer_bands(header_band, footer_band);
 
         DocumentBlockVisitor current_block_visitor = {
@@ -171,7 +178,24 @@ namespace CoreLogic {
         };
 
         for (const auto& current_document_block : input_document_data.document_blocks) {
-            std::visit(current_block_visitor, current_document_block.block_element);
+            try {
+                std::visit(current_block_visitor, current_document_block.block_element);
+            } catch (const std::exception& exception_instance) {
+                std::cerr << "[LayoutEngine Error] Ngoai le khi tinh toan khoi tai lieu: " 
+                          << exception_instance.what() << "\n";
+                document_page_manager.record_layout_diagnostic_entry(
+                    DiagnosticSeverityLevel::Error,
+                    "LayoutEngine",
+                    std::string("Ngoai le khi tinh toan khoi tai lieu: ") + exception_instance.what()
+                );
+            } catch (...) {
+                std::cerr << "[LayoutEngine Critical] Ngoai le khong xac dinh khi xu ly khoi tai lieu.\n";
+                document_page_manager.record_layout_diagnostic_entry(
+                    DiagnosticSeverityLevel::Critical,
+                    "LayoutEngine",
+                    "Ngoai le khong xac dinh khi xu ly khoi tai lieu."
+                );
+            }
         }
 
         document_page_manager.finalize_document_processing();
@@ -179,7 +203,6 @@ namespace CoreLogic {
         DocumentDataOutput finalized_output = document_page_manager.get_total_document_output();
         const std::size_t total_pages_count = finalized_output.output_pages.size();
 
-        // CẬP NHẬT SỐ TRANG ĐỘNG CHUẨN XÁC CHO TỪNG TRANG SAU KHI PHÂN TRANG HOÀN TẤT
         for (std::size_t page_index = 0; page_index < total_pages_count; ++page_index) {
             OutputPage& current_page = finalized_output.output_pages[page_index];
             const std::string current_page_str = std::to_string(page_index + 1);
@@ -188,8 +211,7 @@ namespace CoreLogic {
             for (std::size_t block_index = 0; block_index < current_page.text_blocks.size(); ++block_index) {
                 OutputTextBlock& text_block = current_page.text_blocks[block_index];
 
-                // Chỉ quét các khối chữ nằm ở khu vực Footer (tọa độ Y thấp gần mép đáy trang)
-                if (text_block.coordinate_y <= input_document_data.page_setup.margin_bottom_in_points + 25.0f) {
+                if (text_block.block_origin == ContentBlockOrigin::FooterBand) {
                     if (text_block.text_content == "1/2") {
                         text_block.text_content = current_page_str + "/" + total_pages_str;
                     } else if (text_block.text_content == "Trang" || text_block.text_content == "Page") {
