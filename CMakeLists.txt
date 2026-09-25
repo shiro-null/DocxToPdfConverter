@@ -26,6 +26,7 @@ find_package(harfbuzz CONFIG REQUIRED)
 find_package(podofo CONFIG REQUIRED)
 find_package(miniz CONFIG REQUIRED)
 find_package(pugixml CONFIG REQUIRED)
+find_package(utf8proc CONFIG REQUIRED)
 
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include)
 
@@ -48,9 +49,12 @@ add_executable(DocxToPdfConverter
     src/core/d2p/layout_engine.cpp
     src/core/d2p/page_manager.cpp
     src/core/d2p/text_layout_calculator.cpp
+    src/core/d2p/text_tokenizer.cpp
+    src/core/d2p/paragraph_line_breaker.cpp
     src/core/d2p/image_layout_calculator.cpp
     src/core/d2p/table_layout_calculator.cpp
     src/core/d2p/font_manager.cpp
+    src/core/d2p/font_catalog_resolver.cpp
     src/core/d2p/diagnostic_log.cpp
     src/readers/d2p/docx_reader.cpp
     src/readers/d2p/docx_unzip.cpp
@@ -64,7 +68,8 @@ add_executable(DocxToPdfConverter
     src/readers/d2p/docx_tables.cpp
 )
 
-target_link_libraries(DocxToPdfConverter PRIVATE freetype harfbuzz::harfbuzz podofo::podofo miniz::miniz pugixml)
+target_compile_definitions(DocxToPdfConverter PRIVATE UTF8PROC_STATIC)
+target_link_libraries(DocxToPdfConverter PRIVATE freetype harfbuzz::harfbuzz podofo::podofo miniz::miniz pugixml utf8proc::utf8proc)
 
 add_custom_command(TARGET DocxToPdfConverter POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
@@ -103,7 +108,8 @@ if(BUILD_TESTING)
         src/readers/d2p/docx_styles.cpp
         src/readers/d2p/docx_tables.cpp
     )
-    target_link_libraries(ReaderTests PRIVATE miniz::miniz pugixml)
+    target_compile_definitions(ReaderTests PRIVATE UTF8PROC_STATIC)
+    target_link_libraries(ReaderTests PRIVATE miniz::miniz pugixml utf8proc::utf8proc)
     add_test(NAME ReaderTests COMMAND ReaderTests)
     set_tests_properties(ReaderTests PROPERTIES WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 endif()

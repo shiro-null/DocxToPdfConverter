@@ -5,6 +5,7 @@
 #include "readers/d2p/docx_paragraphs.h"
 #include "readers/d2p/docx_tables.h"
 #include "core/d2p/DiagnosticLog.h"
+#include <algorithm>
 
 namespace DocumentReaders {
 namespace internal {
@@ -15,42 +16,79 @@ namespace {
         if (type_value == "even")  return CoreLogic::HeaderFooterReference::ReferenceType::Even;
         return CoreLogic::HeaderFooterReference::ReferenceType::Default;
     }
+
+    std::string getLocalNameStr(const char* name) {
+        if (!name) return "";
+        std::string s(name);
+        size_t pos = s.find(':');
+        return (pos != std::string::npos) ? s.substr(pos + 1) : s;
+    }
 } // anonymous namespace
 
-// ===================================================================
-// parseSectionBreakReferences
-// ===================================================================
 void parseSectionBreakReferences(pugi::xml_node section_properties_node, CoreLogic::InputSectionBreak& section_break) {
     if (!section_properties_node) return;
-    for (pugi::xml_node reference_node = section_properties_node.child("w:headerReference");
-         reference_node; reference_node = reference_node.next_sibling("w:headerReference")) {
-        CoreLogic::HeaderFooterReference reference;
-        reference.reference_type = parseHeaderFooterReferenceType(reference_node.attribute("w:type").as_string());
-        reference.relationship_id = reference_node.attribute("r:id").as_string();
-        section_break.header_part_references.push_back(reference);
-    }
-    for (pugi::xml_node reference_node = section_properties_node.child("w:footerReference");
-         reference_node; reference_node = reference_node.next_sibling("w:footerReference")) {
-        CoreLogic::HeaderFooterReference reference;
-        reference.reference_type = parseHeaderFooterReferenceType(reference_node.attribute("w:type").as_string());
-        reference.relationship_id = reference_node.attribute("r:id").as_string();
-        section_break.footer_part_references.push_back(reference);
+
+    for (pugi::xml_node child = section_properties_node.first_child(); child; child = child.next_sibling()) {
+        std::string local_name = getLocalNameStr(child.name());
+
+        if (local_name == "headerReference") {
+            CoreLogic::HeaderFooterReference reference;
+            std::string type_val = child.attribute("w:type").as_string();
+            if (type_val.empty()) type_val = child.attribute("type").as_string();
+            reference.reference_type = parseHeaderFooterReferenceType(type_val);
+            
+            std::string rel_id = "";
+            for (pugi::xml_attribute attr : child.attributes()) {
+                std::string attr_local = getLocalNameStr(attr.name());
+                std::transform(attr_local.begin(), attr_local.end(), attr_local.begin(), ::tolower);
+                if (attr_local == "id") {
+                    rel_id = attr.value();
+                    break;
+                }
+            }
+            reference.relationship_id = rel_id;
+            section_break.header_part_references.push_back(reference);
+        }
+        else if (local_name == "footerReference") {
+            CoreLogic::HeaderFooterReference reference;
+            std::string type_val = child.attribute("w:type").as_string();
+            if (type_val.empty()) type_val = child.attribute("type").as_string();
+            reference.reference_type = parseHeaderFooterReferenceType(type_val);
+            
+            std::string rel_id = "";
+            for (pugi::xml_attribute attr : child.attributes()) {
+                std::string attr_local = getLocalNameStr(attr.name());
+                std::transform(attr_local.begin(), attr_local.end(), attr_local.begin(), ::tolower);
+                if (attr_local == "id") {
+                    rel_id = attr.value();
+                    break;
+                }
+            }
+            reference.relationship_id = rel_id;
+            section_break.footer_part_references.push_back(reference);
+        }
     }
 }
 
-// ===================================================================
-// parsePageSetup
-// ===================================================================
 void parsePageSetup(pugi::xml_node section_properties_node, CoreLogic::PageSetup& page_setup) {
     if (!section_properties_node) return;
 
     pugi::xml_node page_size_node = section_properties_node.child("w:pgSz");
+    if (!page_size_node) {
+        for (pugi::xml_node child = section_properties_node.first_child(); child; child = child.next_sibling()) {
+            if (getLocalNameStr(child.name()) == "pgSz") { page_size_node = child; break; }
+        }
+    }
     if (page_size_node) {
         int width_twips = page_size_node.attribute("w:w").as_int();
+        if (width_twips == 0) width_twips = page_size_node.attribute("w").as_int();
         int height_twips = page_size_node.attribute("w:h").as_int();
+        if (height_twips == 0) height_twips = page_size_node.attribute("h").as_int();
+
         if (width_twips > 0) page_setup.page_width_in_points = width_twips / 20.0f;
         if (height_twips > 0) page_setup.page_height_in_points = height_twips / 20.0f;
         std::string orientation = page_size_node.attribute("w:orient").as_string();
+        if (orientation.empty()) orientation = page_size_node.attribute("orient").as_string();
         if (orientation == "landscape") {
             page_setup.orientation = CoreLogic::PageSetup::PageOrientation::Landscape;
             if (page_setup.page_width_in_points < page_setup.page_height_in_points)
@@ -63,6 +101,11 @@ void parsePageSetup(pugi::xml_node section_properties_node, CoreLogic::PageSetup
     }
 
     pugi::xml_node page_margins_node = section_properties_node.child("w:pgMar");
+    if (!page_margins_node) {
+        for (pugi::xml_node child = section_properties_node.first_child(); child; child = child.next_sibling()) {
+            if (getLocalNameStr(child.name()) == "pgMar") { page_margins_node = child; break; }
+        }
+    }
     if (page_margins_node) {
         if (page_margins_node.attribute("w:top"))
             page_setup.margin_top_in_points = page_margins_node.attribute("w:top").as_int() / 20.0f;
@@ -87,9 +130,6 @@ void parsePageSetup(pugi::xml_node section_properties_node, CoreLogic::PageSetup
     }
 }
 
-// ===================================================================
-// parseNodeIntoBlocks
-// ===================================================================
 void parseNodeIntoBlocks(pugi::xml_node node,
                          std::vector<CoreLogic::DocumentBlock>& output_blocks,
                          const NumberingDefinition& numbering_definition,
@@ -102,9 +142,9 @@ void parseNodeIntoBlocks(pugi::xml_node node,
     if (!node) return;
 
     for (pugi::xml_node child = node.first_child(); child; child = child.next_sibling()) {
-        const std::string node_name = child.name();
+        const std::string node_local = getLocalNameStr(child.name());
 
-        if (node_name == "w:p") {
+        if (node_local == "p") {
             CoreLogic::InputParagraph paragraph;
             std::string paragraph_style_id = "";
             
@@ -113,20 +153,16 @@ void parseNodeIntoBlocks(pugi::xml_node node,
                 paragraph_style_id = style_node.attribute("w:val").as_string();
             }
 
-            if (paragraph_style_id.empty() == false) {
+            if (!paragraph_style_id.empty()) {
                 styles_definition.applyParagraphStyleBase(paragraph.paragraph_format, paragraph_style_id);
             }
 
             extractParagraphProperties(child, paragraph);
             applyParagraphNumbering(child, paragraph, numbering_definition, list_counters);
 
-            
-
             CoreLogic::InputTextRun base_run;
             styles_definition.applyRunDefaults(base_run, paragraph_style_id);
 
-            // Chuẩn OpenXML: Các đoạn văn thuộc danh sách (w:numPr) hoặc có cờ contextualSpacing
-            // sẽ tự động triệt tiêu khoảng cách dãn đoạn (space_after / space_before) giữa các mục
             pugi::xml_node paragraph_properties_node = child.child("w:pPr");
             if (paragraph_properties_node) {
                 if (paragraph_properties_node.child("w:numPr") || 
@@ -142,9 +178,7 @@ void parseNodeIntoBlocks(pugi::xml_node node,
             paragraph.text_runs = std::move(extraction.text_runs);
             paragraph.paragraph_format.page_break_after = extraction.contains_page_break;
 
-            // Nếu đoạn văn bản rỗng (người dùng bấm Enter chừa chỗ), giữ lại một run rỗng
-            // mang toàn bộ định dạng chuẩn của ký hiệu đoạn văn (base_run) để Core tính toán
-            if (paragraph.text_runs.empty() == true) {
+            if (paragraph.text_runs.empty()) {
                 CoreLogic::InputTextRun empty_run = base_run;
                 empty_run.text_content = "";
                 paragraph.text_runs.push_back(empty_run);
@@ -185,7 +219,7 @@ void parseNodeIntoBlocks(pugi::xml_node node,
                         + " height=" + std::to_string(image.height_in_points));
             }
         }
-        else if (node_name == "w:tbl") {
+        else if (node_local == "tbl") {
             CoreLogic::InputTable table = parseTable(child, numbering_definition, list_counters,
                                                      styles_definition, image_relationships,
                                                      package_root_directory, content_directory);
@@ -198,10 +232,13 @@ void parseNodeIntoBlocks(pugi::xml_node node,
                     + " index=" + std::to_string(output_blocks.size() - 1)
                     + " rows=" + std::to_string(table.table_rows.size()));
         }
-        else if (node_name == "w:sdt") {
-            pugi::xml_node sdt_properties = child.child("w:sdtPr");
-            if (sdt_properties && sdt_properties.child("w:placeholder")) continue;
+        else if (node_local == "sdt") {
             pugi::xml_node sdt_content = child.child("w:sdtContent");
+            if (!sdt_content) {
+                for (pugi::xml_node c = child.first_child(); c; c = c.next_sibling()) {
+                    if (getLocalNameStr(c.name()) == "sdtContent") { sdt_content = c; break; }
+                }
+            }
             if (sdt_content) {
                 parseNodeIntoBlocks(sdt_content, output_blocks, numbering_definition,
                                     list_counters, styles_definition, image_relationships,
@@ -211,9 +248,6 @@ void parseNodeIntoBlocks(pugi::xml_node node,
     }
 }
 
-// ===================================================================
-// appendBlocksFromContentNode
-// ===================================================================
 void appendBlocksFromContentNode(pugi::xml_node content_node,
                                  std::vector<CoreLogic::DocumentBlock>& blocks,
                                  const NumberingDefinition& numbering_definition,
@@ -229,9 +263,6 @@ void appendBlocksFromContentNode(pugi::xml_node content_node,
                         package_root_directory, content_directory, region);
 }
 
-// ===================================================================
-// parseHeaderFooterPart
-// ===================================================================
 void parseHeaderFooterPart(const std::filesystem::path& package_root_directory,
                            const std::filesystem::path& content_directory,
                            const std::string& relationship_target,
@@ -251,6 +282,12 @@ void parseHeaderFooterPart(const std::filesystem::path& package_root_directory,
 
     pugi::xml_node content_node = part_document.child("w:hdr");
     if (!content_node) content_node = part_document.child("w:ftr");
+    if (!content_node) {
+        for (pugi::xml_node child = part_document.first_child(); child; child = child.next_sibling()) {
+            std::string lname = getLocalNameStr(child.name());
+            if (lname == "hdr" || lname == "ftr") { content_node = child; break; }
+        }
+    }
     if (!content_node) content_node = part_document.child("w:document").child("w:body");
 
     appendBlocksFromContentNode(content_node, header_footer_part.content, numbering_definition,
