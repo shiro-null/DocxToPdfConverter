@@ -24,50 +24,6 @@ using namespace CoreLogic;
 namespace DocumentReaders {
 namespace internal {
 
-// Memory cache for unzipped XML parts (shared across translation units)
-std::map<std::string, std::string> in_memory_xml_cache;
-
-std::string read_text_file_from_path(const std::filesystem::path& file_path) {
-    std::string search_path = file_path.generic_string();
-    std::transform(search_path.begin(), search_path.end(), search_path.begin(), ::tolower);
-    for (auto& c : search_path) if (c == '\\') c = '/';
-
-    std::string target_filename = file_path.filename().generic_string();
-    std::transform(target_filename.begin(), target_filename.end(), target_filename.begin(), ::tolower);
-
-    for (const auto& cache_pair : in_memory_xml_cache) {
-        std::string cached_path = cache_pair.first;
-        std::transform(cached_path.begin(), cached_path.end(), cached_path.begin(), ::tolower);
-        for (auto& c : cached_path) if (c == '\\') c = '/';
-
-        if (search_path.length() >= cached_path.length() && 
-            search_path.compare(search_path.length() - cached_path.length(), cached_path.length(), cached_path) == 0) {
-            return cache_pair.second;
-        }
-        if (cached_path.length() >= search_path.length() &&
-            cached_path.compare(cached_path.length() - search_path.length(), search_path.length(), search_path) == 0) {
-            return cache_pair.second;
-        }
-    }
-
-    if (!target_filename.empty()) {
-        for (const auto& cache_pair : in_memory_xml_cache) {
-            std::string cached_path = cache_pair.first;
-            std::transform(cached_path.begin(), cached_path.end(), cached_path.begin(), ::tolower);
-            for (auto& c : cached_path) if (c == '\\') c = '/';
-
-            std::filesystem::path p(cached_path);
-            std::string cached_filename = p.filename().generic_string();
-            std::transform(cached_filename.begin(), cached_filename.end(), cached_filename.begin(), ::tolower);
-
-            if (cached_filename == target_filename) {
-                return cache_pair.second;
-            }
-        }
-    }
-    return "";
-}
-
 std::map<std::string, std::string> parseRelationshipMap(const std::string& relationship_xml_content) {
     std::map<std::string, std::string> result_map;
     if (relationship_xml_content.empty()) return result_map;
@@ -134,6 +90,14 @@ static std::string findRelationshipTarget(const std::map<std::string, std::strin
     return "";
 }
 
+static std::string getRelsPathForPart(const std::string& part_path) {
+    size_t last_slash = part_path.find_last_of("/\\");
+    if (last_slash == std::string::npos) {
+        return "_rels/" + part_path + ".rels";
+    }
+    return part_path.substr(0, last_slash) + "/_rels/" + part_path.substr(last_slash + 1) + ".rels";
+}
+
 static void collectAllSectionNodes(pugi::xml_node node, std::vector<pugi::xml_node>& sect_nodes) {
     if (!node) return;
 
@@ -151,22 +115,11 @@ static void collectAllSectionNodes(pugi::xml_node node, std::vector<pugi::xml_no
     }
 }
 
-struct WordprocessingContext {
-    std::filesystem::path package_root_directory;
-    std::filesystem::path content_directory;
-    std::string document_xml_content;
-    std::string document_relationships_xml_content;
-    std::string numbering_xml_content;
-    std::string styles_xml_content;
-    std::string theme1_xml_content;
-};
-
 } // namespace internal
 
 CoreLogic::DocumentDataInput DocxReader::Parse(const std::filesystem::path& docx_file_path) {
     using namespace internal;
     DocumentDataInput document_data_output;
-    in_memory_xml_cache.clear();
 
     std::ifstream input_file_stream(docx_file_path, std::ios::binary | std::ios::ate);
     if (!input_file_stream.is_open()) {
@@ -198,6 +151,10 @@ CoreLogic::DocumentDataInput DocxReader::Parse(const std::filesystem::path& docx
     std::filesystem::path temp_image_directory = docx_file_path.parent_path() / "temp_media_docx";
     std::filesystem::create_directories(temp_image_directory);
 
+    DocxPackageContext ctx;
+    ctx.package_root_directory = temp_image_directory;
+    ctx.content_directory = temp_image_directory / "word";
+
     mz_uint number_of_files = mz_zip_reader_get_num_files(&zip_archive_data);
     for (mz_uint file_index = 0; file_index < number_of_files; file_index++) {
         mz_zip_archive_file_stat file_stats;
@@ -221,45 +178,35 @@ CoreLogic::DocumentDataInput DocxReader::Parse(const std::filesystem::path& docx
                     image_file_stream.close();
                 }
             } else {
-                in_memory_xml_cache[internal_file_name] = std::string(static_cast<const char*>(extracted_data_buffer), uncompressed_data_size);
+                ctx.xml_cache[internal_file_name] = std::string(static_cast<const char*>(extracted_data_buffer), uncompressed_data_size);
             }
             mz_free(extracted_data_buffer);
         }
     }
     mz_zip_reader_end(&zip_archive_data);
 
-    auto find_file_in_ram = [&](std::string target_name) -> std::string {
-        std::transform(target_name.begin(), target_name.end(), target_name.begin(), ::tolower);
-        for (auto& character : target_name) if (character == '\\') character = '/';
-
-        for (const auto& cache_pair : in_memory_xml_cache) {
-            std::string cached_path = cache_pair.first;
-            std::transform(cached_path.begin(), cached_path.end(), cached_path.begin(), ::tolower);
-            for (auto& character : cached_path) if (character == '\\') character = '/';
-
-            if (cached_path.length() >= target_name.length() &&
-                cached_path.compare(cached_path.length() - target_name.length(), target_name.length(), target_name) == 0) {
-                return cache_pair.second;
-            }
-        }
-        return "";
-    };
-
-    WordprocessingContext word_processing_context;
-    word_processing_context.package_root_directory = temp_image_directory;
-    word_processing_context.content_directory = temp_image_directory / "word";
+// --- BẮT ĐẦU ĐOẠN NẠP FILE XML ---
+    std::string document_xml  = ctx.findFile("word/document.xml");
+    if (document_xml.empty()) document_xml = ctx.findFile("document.xml");
     
-    word_processing_context.document_xml_content = find_file_in_ram("word/document.xml");
-    if (word_processing_context.document_xml_content.empty()) {
-        word_processing_context.document_xml_content = find_file_in_ram("document.xml");
+    // Nạp document.xml.rels (ưu tiên đường dẫn word/_rels trước)
+    std::string document_rels = ctx.findFile("word/_rels/document.xml.rels");
+    if (document_rels.empty()) document_rels = ctx.findFile("document.xml.rels");
+
+    std::string numbering_xml = ctx.findFile("numbering.xml");
+    std::string styles_xml    = ctx.findFile("styles.xml");
+    std::string theme1_xml    = ctx.findFile("theme1.xml");
+    std::string settings_xml  = ctx.findFile("settings.xml");
+
+    if (document_xml.empty()) {
+        diagnostics.report(ReaderDiagnosticLevel::Error,
+                           {"DocxReader", "document_xml", docx_file_path.generic_string(), "word/document.xml"},
+                           "Khong the doc duoc noi dung document.xml tu RAM");
+        return document_data_output;
     }
-    
-    word_processing_context.document_relationships_xml_content = find_file_in_ram("document.xml.rels");
-    word_processing_context.numbering_xml_content = find_file_in_ram("numbering.xml");
-    word_processing_context.styles_xml_content = find_file_in_ram("styles.xml");
-    word_processing_context.theme1_xml_content = find_file_in_ram("theme1.xml");
+    // --- KẾT THÚC ĐOẠN NẠP FILE XML ---
 
-    if (word_processing_context.document_xml_content.empty()) {
+    if (document_xml.empty()) {
         diagnostics.report(ReaderDiagnosticLevel::Error,
                            {"DocxReader", "document_xml", docx_file_path.generic_string(), "word/document.xml"},
                            "Khong the doc duoc noi dung document.xml tu RAM");
@@ -267,18 +214,18 @@ CoreLogic::DocumentDataInput DocxReader::Parse(const std::filesystem::path& docx
     }
 
     NumberingDefinition numbering_definition_object;
-    numbering_definition_object.load(word_processing_context.numbering_xml_content);
+    numbering_definition_object.load(numbering_xml);
     ListNumberingCounters list_numbering_counters;
 
     StylesDefinition styles_definition_object;
-    styles_definition_object.load(word_processing_context.styles_xml_content, word_processing_context.theme1_xml_content);
+    styles_definition_object.load(styles_xml, theme1_xml);
 
-    std::map<std::string, std::string> image_relationships_map = parseRelationshipMap(word_processing_context.document_relationships_xml_content);
+    std::map<std::string, std::string> image_relationships_map = parseRelationshipMap(document_rels);
 
     pugi::xml_document xml_document_object;
     const unsigned int xml_parse_flags = pugi::parse_default | pugi::parse_ws_pcdata;
 
-    if (!xml_document_object.load_string(word_processing_context.document_xml_content.c_str(), xml_parse_flags)) {
+    if (!xml_document_object.load_string(document_xml.c_str(), xml_parse_flags)) {
         diagnostics.report(ReaderDiagnosticLevel::Error,
                            {"DocxReader", "xml", docx_file_path.generic_string(), "word/document.xml"},
                            "Loi phan tich cau truc XML document.xml");
@@ -296,12 +243,17 @@ CoreLogic::DocumentDataInput DocxReader::Parse(const std::filesystem::path& docx
         return document_data_output;
     }
 
-    parseNodeIntoBlocks(document_body_node, document_data_output.document_blocks, numbering_definition_object, list_numbering_counters,
-                        styles_definition_object, image_relationships_map,
-                        word_processing_context.package_root_directory, word_processing_context.content_directory);
-
     std::vector<pugi::xml_node> all_sect_pr_nodes;
     collectAllSectionNodes(document_body_node, all_sect_pr_nodes);
+
+    if (!all_sect_pr_nodes.empty()) {
+        parsePageSetup(all_sect_pr_nodes.front(), document_data_output.page_setup);
+    }
+
+    CoreLogic::PageSetup active_page_setup = document_data_output.page_setup;
+
+    parseNodeIntoBlocks(document_body_node, document_data_output.document_blocks, numbering_definition_object, list_numbering_counters,
+                        styles_definition_object, image_relationships_map, ctx, active_page_setup);
 
     std::set<std::string> seen_header_footer_parts_set;
 
@@ -309,9 +261,6 @@ CoreLogic::DocumentDataInput DocxReader::Parse(const std::filesystem::path& docx
         InputSectionBreak section_break_data;
         parsePageSetup(sect_pr_node, section_break_data.section_page_setup);
         parseSectionBreakReferences(sect_pr_node, section_break_data);
-        if (section_break_data.section_page_setup.page_width_in_points > 0) {
-            document_data_output.page_setup = section_break_data.section_page_setup;
-        }
 
         for (const HeaderFooterReference& header_reference_data : section_break_data.header_part_references) {
             if (header_reference_data.relationship_id.empty()) continue;
@@ -322,9 +271,19 @@ CoreLogic::DocumentDataInput DocxReader::Parse(const std::filesystem::path& docx
             header_part_data.part_name = resolved_target_path;
             header_part_data.reference_type = header_reference_data.reference_type;
             header_part_data.is_footer = false;
-            parseHeaderFooterPart(word_processing_context.package_root_directory, word_processing_context.content_directory, resolved_target_path,
-                                  numbering_definition_object, list_numbering_counters, styles_definition_object,
-                                  image_relationships_map, header_part_data);
+
+            std::string part_rels_path = getRelsPathForPart(resolved_target_path);
+            std::string part_rels_content = ctx.findFile(part_rels_path);
+            std::map<std::string, std::string> part_relationships_map = image_relationships_map;
+            if (!part_rels_content.empty()) {
+                std::map<std::string, std::string> specific_map = parseRelationshipMap(part_rels_content);
+                for (const auto& pair : specific_map) {
+                    part_relationships_map[pair.first] = pair.second;
+                }
+            }
+
+            parseHeaderFooterPart(ctx, resolved_target_path, numbering_definition_object, list_numbering_counters,
+                                  styles_definition_object, part_relationships_map, header_part_data, section_break_data.section_page_setup);
             if (!header_part_data.content.empty()) {
                 document_data_output.header_footer_parts.push_back(header_part_data);
                 seen_header_footer_parts_set.insert(resolved_target_path);
@@ -340,9 +299,19 @@ CoreLogic::DocumentDataInput DocxReader::Parse(const std::filesystem::path& docx
             footer_part_data.part_name = resolved_target_path;
             footer_part_data.reference_type = footer_reference_data.reference_type;
             footer_part_data.is_footer = true;
-            parseHeaderFooterPart(word_processing_context.package_root_directory, word_processing_context.content_directory, resolved_target_path,
-                                  numbering_definition_object, list_numbering_counters, styles_definition_object,
-                                  image_relationships_map, footer_part_data);
+
+            std::string part_rels_path = getRelsPathForPart(resolved_target_path);
+            std::string part_rels_content = ctx.findFile(part_rels_path);
+            std::map<std::string, std::string> part_relationships_map = image_relationships_map;
+            if (!part_rels_content.empty()) {
+                std::map<std::string, std::string> specific_map = parseRelationshipMap(part_rels_content);
+                for (const auto& pair : specific_map) {
+                    part_relationships_map[pair.first] = pair.second;
+                }
+            }
+
+            parseHeaderFooterPart(ctx, resolved_target_path, numbering_definition_object, list_numbering_counters,
+                                  styles_definition_object, part_relationships_map, footer_part_data, section_break_data.section_page_setup);
             if (!footer_part_data.content.empty()) {
                 document_data_output.header_footer_parts.push_back(footer_part_data);
                 seen_header_footer_parts_set.insert(resolved_target_path);
@@ -350,47 +319,6 @@ CoreLogic::DocumentDataInput DocxReader::Parse(const std::filesystem::path& docx
         }
     }
 
-    // Fallback: If no headers were discovered via section breaks, scan memory cache directly
-    bool has_header_part = false;
-    for (const auto& part : document_data_output.header_footer_parts) {
-        if (!part.is_footer) { has_header_part = true; break; }
-    }
-    if (!has_header_part) {
-        for (const auto& cache_pair : in_memory_xml_cache) {
-            std::string key = cache_pair.first;
-            std::transform(key.begin(), key.end(), key.begin(), ::tolower);
-            if (key.find("header") != std::string::npos && key.find(".xml") != std::string::npos && key.find(".rels") == std::string::npos) {
-                HeaderFooterPart fallback_header;
-                fallback_header.part_name = cache_pair.first;
-                fallback_header.reference_type = CoreLogic::HeaderFooterReference::ReferenceType::Default;
-                fallback_header.is_footer = false;
-                parseHeaderFooterPart(word_processing_context.package_root_directory, word_processing_context.content_directory, cache_pair.first,
-                                      numbering_definition_object, list_numbering_counters, styles_definition_object,
-                                      image_relationships_map, fallback_header);
-                if (!fallback_header.content.empty()) {
-                    document_data_output.header_footer_parts.push_back(fallback_header);
-                    break;
-                }
-            }
-        }
-    }
-
-    // Prepend header text blocks directly into document_blocks so they render as top-of-page text
-    std::vector<DocumentBlock> header_blocks;
-    for (const auto& part : document_data_output.header_footer_parts) {
-        if (!part.is_footer) {
-            header_blocks.insert(header_blocks.end(), part.content.begin(), part.content.end());
-        }
-    }
-    if (!header_blocks.empty()) {
-        document_data_output.document_blocks.insert(
-            document_data_output.document_blocks.begin(),
-            header_blocks.begin(),
-            header_blocks.end()
-        );
-    }
-
-    in_memory_xml_cache.clear(); 
     return document_data_output;
 }
 

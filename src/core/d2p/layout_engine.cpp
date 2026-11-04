@@ -208,26 +208,14 @@ namespace CoreLogic {
             const std::string current_page_str = std::to_string(page_index + 1);
             const std::string total_pages_str = std::to_string(total_pages_count);
 
-            for (std::size_t block_index = 0; block_index < current_page.text_blocks.size(); ++block_index) {
-                OutputTextBlock& text_block = current_page.text_blocks[block_index];
+            for (OutputTextBlock& text_block : current_page.text_blocks) {
+                if (text_block.block_origin == ContentBlockOrigin::HeaderBand ||
+                    text_block.block_origin == ContentBlockOrigin::FooterBand) {
 
-                if (text_block.block_origin == ContentBlockOrigin::FooterBand) {
-                    if (text_block.text_content == "1/2") {
-                        text_block.text_content = current_page_str + "/" + total_pages_str;
-                    } else if (text_block.text_content == "Trang" || text_block.text_content == "Page") {
-                        if (block_index + 1 < current_page.text_blocks.size()) {
-                            OutputTextBlock& page_number_block = current_page.text_blocks[block_index + 1];
-                            if (page_number_block.text_content == "1" || page_number_block.text_content == "PAGE") {
-                                page_number_block.text_content = current_page_str;
-                            }
-                        }
-                        if (block_index + 3 < current_page.text_blocks.size() && current_page.text_blocks[block_index + 2].text_content == "/") {
-                            OutputTextBlock& total_pages_block = current_page.text_blocks[block_index + 3];
-                            if (total_pages_block.text_content == "2" || total_pages_block.text_content == "NUMPAGES") {
-                                total_pages_block.text_content = total_pages_str;
-                            }
-                        }
-                    } else if (text_block.text_content == "NUMPAGES") {
+                    if (text_block.field_type == FieldType::PageNumber) {
+                        text_block.text_content = current_page_str;
+                    } 
+                    else if (text_block.field_type == FieldType::TotalPages) {
                         text_block.text_content = total_pages_str;
                     }
                 }
@@ -237,4 +225,4 @@ namespace CoreLogic {
         return finalized_output;
     }
 
-} // Kết thúc không gian tên CoreLogic
+} // namespace CoreLogic

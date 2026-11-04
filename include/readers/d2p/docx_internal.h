@@ -14,6 +14,32 @@ namespace DocumentReaders {
 namespace internal {
 
     // ===================================================================
+    // THREAD-SAFE PACKAGE CONTEXT (Replaces Global Memory Cache)
+    // ===================================================================
+    struct DocxPackageContext {
+        std::filesystem::path package_root_directory;
+        std::filesystem::path content_directory;
+        std::map<std::string, std::string> xml_cache;
+
+        std::string findFile(std::string target_name) const {
+            std::transform(target_name.begin(), target_name.end(), target_name.begin(), ::tolower);
+            for (auto& c : target_name) if (c == '\\') c = '/';
+
+            for (const auto& [cached_path, content] : xml_cache) {
+                std::string lower_path = cached_path;
+                std::transform(lower_path.begin(), lower_path.end(), lower_path.begin(), ::tolower);
+                for (auto& c : lower_path) if (c == '\\') c = '/';
+
+                if (lower_path.length() >= target_name.length() &&
+                    lower_path.compare(lower_path.length() - target_name.length(), target_name.length(), target_name) == 0) {
+                    return content;
+                }
+            }
+            return "";
+        }
+    };
+
+    // ===================================================================
     // PHÔNG CHỮ THEME
     // ===================================================================
     struct ThemeFonts {
@@ -33,7 +59,7 @@ namespace internal {
         std::string number_format = "decimal";
         std::string level_text = "%1.";
         int start_value = 1;
-        float indent_left_in_points = 0.0f;          // <-- giữ tên cũ
+        float indent_left_in_points = 0.0f;
         float hanging_indent_in_points = 0.0f;
         std::string font_family;
     };
@@ -99,17 +125,18 @@ namespace internal {
     struct ParagraphExtraction {
         std::vector<CoreLogic::InputTextRun> text_runs;
         std::vector<CoreLogic::InputImage> images;
+        std::vector<CoreLogic::InputParagraph> floating_paragraphs;
         bool contains_page_break = false;
     };
 
     // ===================================================================
-    // HÀM TIỆN ÍCH DÙNG CHUNG (cần thiết)
+    // HÀM TIỆN ÍCH DÙNG CHUNG
     // ===================================================================
     std::filesystem::path resolveRelationshipTargetPath(const std::filesystem::path& package_root_directory,
                                                         const std::filesystem::path& content_directory,
                                                         const std::string& target);
 
-    std::string read_text_file_from_path(const std::filesystem::path& file_path);
+    std::string read_text_file_from_context(const DocxPackageContext& ctx, const std::filesystem::path& file_path);
 
 } // namespace internal
-} // namespace DocumentReader
+} // namespace DocumentReaders

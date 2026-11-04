@@ -30,17 +30,21 @@ namespace CoreLogic {
     // PHẦN 2: DỮ LIỆU ĐẦU VÀO TỪ BỘ BÓC TÁCH XML (DOCX READER)
     // ========================================================
 
+    enum class FieldType {
+        None,
+        PageNumber,
+        TotalPages
+    };
+
     struct PageSetup {
         enum class PageOrientation { 
             Portrait, 
             Landscape 
         };
 
-        // Kích thước khổ giấy tính theo điểm (Points). Bằng 0.0f bắt buộc Reader phải nạp từ XML.
         float page_width_in_points = 0.0f;
         float page_height_in_points = 0.0f;
 
-        // Lề bốn bên của trang giấy tính theo điểm. Bằng 0.0f bắt buộc Reader phải nạp từ XML.
         float margin_left_in_points = 0.0f;
         float margin_right_in_points = 0.0f;
         float margin_top_in_points = 0.0f;
@@ -51,6 +55,8 @@ namespace CoreLogic {
         float header_distance_in_points = 0.0f;
         float footer_distance_in_points = 0.0f;
         int column_count = 1;
+
+        bool different_first_page_header_footer = false;
     };
 
     struct HeaderFooterReference {
@@ -80,13 +86,8 @@ namespace CoreLogic {
 
     struct InputTextRun {
         std::string text_content = "";
-        
-        // Tuyệt đối không gán phông chữ mặc định. Phải nạp từ rFonts hoặc Stylesheet.
         std::string font_family = "";
-        
-        // Kích thước phông chữ tính theo điểm. Bằng 0.0f nếu XML thiếu thẻ w:sz.
         float font_size = 0.0f;
-        
         bool is_bold = false;
         bool is_italic = false;
         bool is_underline = false;
@@ -105,24 +106,12 @@ namespace CoreLogic {
         std::string complex_script_font = "";
         float complex_script_font_size = 0.0f;
         std::string language = "";
+        FieldType field_type = FieldType::None;
     };
 
     struct TabStop {
-        enum class AlignmentType { 
-            Left, 
-            Center, 
-            Right, 
-            Decimal, 
-            Bar 
-        };
-        
-        enum class LeaderType { 
-            None, 
-            Dot, 
-            Hyphen, 
-            Underscore, 
-            MiddleDot 
-        };
+        enum class AlignmentType { Left, Center, Right, Decimal, Bar };
+        enum class LeaderType { None, Dot, Hyphen, Underscore, MiddleDot };
 
         float position_in_points = 0.0f;
         AlignmentType alignment_type = AlignmentType::Left;
@@ -143,32 +132,20 @@ namespace CoreLogic {
     };
 
     struct ParagraphFormat {
-        enum class AlignmentType { 
-            Left, 
-            Center, 
-            Right, 
-            Justify 
-        };
-        
-        enum class LineSpacingRule { 
-            Proportional, 
-            Exact, 
-            AtLeast 
-        };
+        enum class AlignmentType { Left, Center, Right, Justify };
+        enum class LineSpacingRule { Proportional, Exact, AtLeast };
 
         AlignmentType alignment_type = AlignmentType::Left;
-        
-        // Hệ số dãn dòng nạp từ w:spacing. Bằng 0.0f nghĩa là không có cấu hình từ file.
         float line_spacing_multiplier = 0.0f;
         LineSpacingRule line_spacing_rule = LineSpacingRule::Proportional;
         float line_spacing_in_points = 0.0f;
         
         float space_before_in_points = 0.0f;
         float space_after_in_points = 0.0f;
-        
         bool widow_orphan_control = false; 
         
         float indent_left_in_points = 0.0f;
+        float indent_right_in_points = 0.0f;
         float indent_first_line_in_points = 0.0f;
 
         bool is_list_item = false;
@@ -181,15 +158,20 @@ namespace CoreLogic {
         bool keep_lines = false;
 
         std::vector<TabStop> tab_stops;
-
-        // Khoảng cách Tab mặc định nạp từ word/settings.xml (w:defaultTabStop).
-        // Bằng 0.0f nghĩa là tài liệu không khai báo, Core sẽ báo lỗi thay vì bịa số 36pt.
         float default_tab_stop_interval_in_points = 0.0f;
 
         std::string shading_fill = "";
         ParagraphBorders borders;
         int outline_level = -1;
         bool contextual_spacing = false;
+
+        bool is_floating = false;
+        float offset_x_in_points = 0.0f;
+        float offset_y_in_points = 0.0f;
+        float width_in_points = 0.0f;
+        float height_in_points = 0.0f;
+        std::string relative_from_h = "column";
+        std::string relative_from_v = "paragraph";
     };
 
     struct InputParagraph {
@@ -198,13 +180,7 @@ namespace CoreLogic {
     };
 
     struct InputImage {
-        enum class WrapType { 
-            None, 
-            Square, 
-            Tight, 
-            Through, 
-            TopBottom 
-        };
+        enum class WrapType { None, Square, Tight, Through, TopBottom };
 
         std::string image_file_path = ""; 
         float width_in_points = 0.0f;         
@@ -233,23 +209,19 @@ namespace CoreLogic {
         TableBorderEdge bottom;
         TableBorderEdge left;
         TableBorderEdge right;
+        TableBorderEdge inside_h;
+        TableBorderEdge inside_v;
     };
 
     struct TableCell {
-        enum class VerticalAlignment { 
-            Top, 
-            Middle, 
-            Bottom 
-        };
+        enum class VerticalAlignment { Top, Middle, Bottom };
 
         std::vector<DocumentBlock> cell_contents; 
         float width_in_points = 0.0f; 
         float width_percent = 0.0f;
-        
         int column_span = 1; 
         int row_span = 1;
 
-        // Khoảng đệm nội bộ ô nạp từ w:tcMar hoặc w:tblCellMar. Bằng 0.0f nếu không có cấu hình.
         float padding_left_in_points = 0.0f;
         float padding_right_in_points = 0.0f;
         float padding_top_in_points = 0.0f;
@@ -261,11 +233,7 @@ namespace CoreLogic {
     };
 
     struct TableRow {
-        enum class HeightRule { 
-            Auto, 
-            AtLeast, 
-            Exact 
-        };
+        enum class HeightRule { Auto, AtLeast, Exact };
 
         std::vector<TableCell> table_cells;
         float height_in_points = 0.0f;
@@ -274,10 +242,7 @@ namespace CoreLogic {
     };
 
     struct InputTable {
-        enum class LayoutType { 
-            Fixed, 
-            Autofit 
-        };
+        enum class LayoutType { Fixed, Autofit };
 
         std::vector<TableRow> table_rows;
         bool has_border_lines = false;
@@ -342,20 +307,16 @@ namespace CoreLogic {
         bool is_strikethrough = false;
         float character_spacing_in_points = 0.0f;
         
-        // Toạ độ đường chân chữ (Baseline)
         float coordinate_x = 0.0f;
         float coordinate_y = 0.0f;
 
-        // KÍCH THƯỚC CHIẾM DỤNG BẮT BUỘC: Dùng để chừa chỗ trống khi gặp lỗi
         float layout_width_in_points = 0.0f;
         float layout_height_in_points = 0.0f;
 
         std::string font_file_path = "";
-        
-        // Xuất xứ khối chữ để phân loại rõ ràng, cấm tuyệt đối đoán mò toạ độ Y
         ContentBlockOrigin block_origin = ContentBlockOrigin::DocumentBody;
+        FieldType field_type = FieldType::None;
 
-        // CỜ BÁO CHO WRITER: false = KHÔNG VẼ GLYPH, GIỮ NGUYÊN KHOẢNG TRỐNG TẠI TOẠ ĐỘ NÀY
         bool is_layout_valid = true;
         std::string diagnostic_error_message = "";
     };
@@ -369,7 +330,6 @@ namespace CoreLogic {
         float rotation_degrees = 0.0f;
         bool is_floating = false;
 
-        // CỜ BÁO CHO WRITER KHI HÌNH ẢNH LỖI ĐỊNH DẠNG HOẶC MẤT TẬP TIN
         bool is_layout_valid = true;
         std::string diagnostic_error_message = "";
     };
@@ -394,9 +354,7 @@ namespace CoreLogic {
 
     struct DocumentDataOutput {
         std::vector<OutputPage> output_pages;
-        
-        // DANH SÁCH TOÀN BỘ CẢNH BÁO VÀ LỖI ĐƯỢC THU THẬP TỪ CORE ĐỂ WRITER/CLI HIỂN THỊ
         std::vector<LayoutDiagnosticRecord> diagnostic_records;
     };
 
-} // Kết thúc không gian tên CoreLogic
+} // namespace CoreLogic

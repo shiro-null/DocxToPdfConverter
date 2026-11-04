@@ -1,8 +1,11 @@
 #include "readers/d2p/docx_internal.h"
-#include "readers/d2p/docx_styles.h"   // để dùng parseRunProperties, parseParagraphPropertiesInto
+#include "readers/d2p/docx_styles.h"
 
 #include <pugixml.hpp>
 #include <set>
+#include <algorithm>
+#include <filesystem>
+#include <fstream>
 
 namespace DocumentReaders {
 namespace internal {
@@ -202,6 +205,39 @@ std::vector<StyleDefinition> StylesDefinition::collectStyleChain(const std::stri
         current_id = it->second.based_on;
     }
     return chain;
+}
+
+std::string read_text_file_from_context(const DocxPackageContext& ctx, const std::filesystem::path& file_path) {
+    // 1. Direct lookup by generic string
+    std::string raw_path = file_path.generic_string();
+    std::string content = ctx.findFile(raw_path);
+    if (!content.empty()) {
+        return content;
+    }
+
+    // 2. Normalize package-part path relative to package root directory
+    std::error_code ec;
+    std::filesystem::path rel_path = std::filesystem::relative(file_path, ctx.package_root_directory, ec);
+    if (!ec && !rel_path.empty()) {
+        std::string rel_str = rel_path.generic_string();
+        if (rel_str.rfind("./", 0) == 0) {
+            rel_str = rel_str.substr(2);
+        }
+        content = ctx.findFile(rel_str);
+        if (!content.empty()) {
+            return content;
+        }
+    }
+
+    // 3. Fallback disk lookup
+    if (std::filesystem::exists(file_path, ec)) {
+        std::ifstream file(file_path, std::ios::binary);
+        if (file.is_open()) {
+            return std::string((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+        }
+    }
+
+    return "";
 }
 
 } // namespace internal

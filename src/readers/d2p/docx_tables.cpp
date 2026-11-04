@@ -1,5 +1,5 @@
 #include "readers/d2p/docx_tables.h"
-#include "readers/d2p/docx_sections.h" // parseNodeIntoBlocks
+#include "readers/d2p/docx_sections.h"
 #include <algorithm>
 
 namespace DocumentReaders {
@@ -24,6 +24,8 @@ namespace {
         parseTableBorderNode(border_group_node.child("w:bottom"), borders.bottom);
         parseTableBorderNode(border_group_node.child("w:left"), borders.left);
         parseTableBorderNode(border_group_node.child("w:right"), borders.right);
+        parseTableBorderNode(border_group_node.child("w:insideH"), borders.inside_h);
+        parseTableBorderNode(border_group_node.child("w:insideV"), borders.inside_v);
     }
 
     float getCellWidth(pugi::xml_node cell_node) {
@@ -183,32 +185,25 @@ namespace {
     }
 } // anonymous namespace
 
-// ============================================================
-// parseCellContent (sử dụng parseNodeIntoBlocks)
-// ============================================================
 void parseCellContent(pugi::xml_node cell_node, std::vector<CoreLogic::DocumentBlock>& cell_contents,
                       const NumberingDefinition& numbering_definition,
                       ListNumberingCounters& list_counters,
                       const StylesDefinition& styles_definition,
                       const std::map<std::string, std::string>& image_relationships,
-                      const std::filesystem::path& package_root_directory,
-                      const std::filesystem::path& content_directory) {
-    // Sử dụng parseNodeIntoBlocks để xử lý nội dung ô
+                      const DocxPackageContext& ctx,
+                      CoreLogic::PageSetup& current_page_setup) {
     parseNodeIntoBlocks(cell_node, cell_contents, numbering_definition, list_counters,
                         styles_definition, image_relationships,
-                        package_root_directory, content_directory, "table_cell");
+                        ctx, current_page_setup, "table_cell");
 }
 
-// ============================================================
-// parseTable
-// ============================================================
 CoreLogic::InputTable parseTable(pugi::xml_node table_node,
                                  const NumberingDefinition& numbering_definition,
                                  ListNumberingCounters& list_counters,
                                  const StylesDefinition& styles_definition,
                                  const std::map<std::string, std::string>& image_relationships,
-                                 const std::filesystem::path& package_root_directory,
-                                 const std::filesystem::path& content_directory) {
+                                 const DocxPackageContext& ctx,
+                                 CoreLogic::PageSetup& current_page_setup) {
     CoreLogic::InputTable table;
     TableCellMargins table_default_margins;
     parseTableProperties(table_node, table, table_default_margins);
@@ -220,11 +215,18 @@ CoreLogic::InputTable parseTable(pugi::xml_node table_node,
     };
     std::vector<RowBuildData> built_rows;
 
-    // First pass: collect rows, cells, gridSpan, vMerge
     for (pugi::xml_node row_node = table_node.child("w:tr"); row_node; row_node = row_node.next_sibling("w:tr")) {
         RowBuildData row_data;
+        pugi::xml_node tr_pr_node = row_node.child("w:trPr");
+        parseRowProperties(tr_pr_node, row_data.row);
+
         int grid_column_index = 0;
-        parseRowProperties(row_node.child("w:trPr"), row_data.row);
+        if (tr_pr_node) {
+            pugi::xml_node grid_before_node = tr_pr_node.child("w:gridBefore");
+            if (grid_before_node && grid_before_node.attribute("w:val")) {
+                grid_column_index = grid_before_node.attribute("w:val").as_int(0);
+            }
+        }
 
         for (pugi::xml_node cell_node = row_node.child("w:tc"); cell_node; cell_node = cell_node.next_sibling("w:tc")) {
             CoreLogic::TableCell cell;
@@ -249,7 +251,7 @@ CoreLogic::InputTable parseTable(pugi::xml_node table_node,
             parseCellProperties(cell_properties, cell);
             parseCellContent(cell_node, cell.cell_contents, numbering_definition, list_counters,
                              styles_definition, image_relationships,
-                             package_root_directory, content_directory);
+                             ctx, current_page_setup);
 
             row_data.row.table_cells.push_back(cell);
             row_data.grid_column_indices.push_back(grid_column_index);
@@ -259,7 +261,6 @@ CoreLogic::InputTable parseTable(pugi::xml_node table_node,
         built_rows.push_back(std::move(row_data));
     }
 
-    // Second pass: compute row_span for vMerge
     for (std::size_t row_index = 0; row_index < built_rows.size(); ++row_index) {
         RowBuildData& current_row = built_rows[row_index];
         for (std::size_t cell_index = 0; cell_index < current_row.row.table_cells.size(); ++cell_index) {

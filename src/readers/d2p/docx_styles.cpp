@@ -74,7 +74,6 @@ void parseRunProperties(pugi::xml_node run_properties, CoreLogic::InputTextRun& 
         }
     }
 
-    // 1. Cỡ chữ dành cho hệ Latinh / tiếng Việt (w:sz)
     pugi::xml_node size_node = run_properties.child("w:sz");
     if (size_node) {
         int size_value = size_node.attribute("w:val").as_int();
@@ -83,7 +82,6 @@ void parseRunProperties(pugi::xml_node run_properties, CoreLogic::InputTextRun& 
         }
     }
 
-    // 2. Cỡ chữ dành riêng cho hệ Complex Script (Ả Rập, Thái, Do Thái) (w:szCs)
     pugi::xml_node complex_script_size_node = run_properties.child("w:szCs");
     if (complex_script_size_node) {
         int complex_script_size_value = complex_script_size_node.attribute("w:val").as_int();
@@ -201,6 +199,12 @@ void parseParagraphPropertiesInto(pugi::xml_node paragraph_properties, CoreLogic
             format.indent_first_line_in_points = indent_node.attribute("w:firstLine").as_int() / 20.0f;
         if (indent_node.attribute("w:hanging"))
             format.hanging_indent_in_points = indent_node.attribute("w:hanging").as_int() / 20.0f;
+
+        // Bổ sung bóc tách w:right và w:end (lề phải đoạn văn)
+        pugi::xml_attribute right_attr = indent_node.attribute("w:right");
+        if (!right_attr) right_attr = indent_node.attribute("w:end");
+        if (right_attr)
+            format.indent_right_in_points = right_attr.as_int() / 20.0f;
     }
 
     pugi::xml_node widow_control_node = paragraph_properties.child("w:widowControl");

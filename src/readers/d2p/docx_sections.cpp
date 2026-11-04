@@ -5,6 +5,7 @@
 #include "readers/d2p/docx_paragraphs.h"
 #include "readers/d2p/docx_tables.h"
 #include "core/d2p/DiagnosticLog.h"
+#include "core/d2p/DocumentData.h"
 #include <algorithm>
 
 namespace DocumentReaders {
@@ -128,6 +129,16 @@ void parsePageSetup(pugi::xml_node section_properties_node, CoreLogic::PageSetup
         int columns_count = columns_node.attribute("w:num").as_int();
         if (columns_count > 0) page_setup.column_count = columns_count;
     }
+
+    pugi::xml_node title_pg_node = section_properties_node.child("w:titlePg");
+    if (!title_pg_node) {
+        for (pugi::xml_node child = section_properties_node.first_child(); child; child = child.next_sibling()) {
+            if (getLocalNameStr(child.name()) == "titlePg") { title_pg_node = child; break; }
+        }
+    }
+    if (title_pg_node) {
+        page_setup.different_first_page_header_footer = true;
+    }
 }
 
 void parseNodeIntoBlocks(pugi::xml_node node,
@@ -136,8 +147,8 @@ void parseNodeIntoBlocks(pugi::xml_node node,
                          ListNumberingCounters& list_counters,
                          const StylesDefinition& styles_definition,
                          const std::map<std::string, std::string>& image_relationships,
-                         const std::filesystem::path& package_root_directory,
-                         const std::filesystem::path& content_directory,
+                         const DocxPackageContext& ctx,
+                         CoreLogic::PageSetup& current_page_setup,
                          const std::string& region) {
     if (!node) return;
 
@@ -153,9 +164,7 @@ void parseNodeIntoBlocks(pugi::xml_node node,
                 paragraph_style_id = style_node.attribute("w:val").as_string();
             }
 
-            if (!paragraph_style_id.empty()) {
-                styles_definition.applyParagraphStyleBase(paragraph.paragraph_format, paragraph_style_id);
-            }
+            styles_definition.applyParagraphStyleBase(paragraph.paragraph_format, paragraph_style_id);
 
             extractParagraphProperties(child, paragraph);
             applyParagraphNumbering(child, paragraph, numbering_definition, list_counters);
@@ -174,7 +183,7 @@ void parseNodeIntoBlocks(pugi::xml_node node,
 
             ParagraphExtraction extraction;
             extractRunsRecursive(child, extraction, styles_definition, base_run,
-                                 image_relationships, package_root_directory, content_directory);
+                                 image_relationships, ctx, current_page_setup);
             paragraph.text_runs = std::move(extraction.text_runs);
             paragraph.paragraph_format.page_break_after = extraction.contains_page_break;
 
@@ -218,11 +227,47 @@ void parseNodeIntoBlocks(pugi::xml_node node,
                         + " width=" + std::to_string(image.width_in_points)
                         + " height=" + std::to_string(image.height_in_points));
             }
+            
+            for (const CoreLogic::InputParagraph& floating_paragraph : extraction.floating_paragraphs) {
+                CoreLogic::DocumentBlock float_block;
+                float_block.block_element = floating_paragraph;
+                output_blocks.push_back(float_block);
+
+                std::string float_text;
+                for (const auto& run : floating_paragraph.text_runs) float_text += run.text_content;
+
+                CoreLogic::DiagnosticLog::append(
+                    "DocxReader",
+                    "event=block type=floating_paragraph region=" + region
+                        + " index=" + std::to_string(output_blocks.size() - 1)
+                        + " x=" + std::to_string(floating_paragraph.paragraph_format.offset_x_in_points)
+                        + " y=" + std::to_string(floating_paragraph.paragraph_format.offset_y_in_points)
+                        + " w=" + std::to_string(floating_paragraph.paragraph_format.width_in_points)
+                        + " h=" + std::to_string(floating_paragraph.paragraph_format.height_in_points)
+                        + " text=" + float_text);
+            }
+
+            pugi::xml_node pPr = child.child("w:pPr");
+            pugi::xml_node sectPr = pPr ? pPr.child("w:sectPr") : pugi::xml_node{};
+            if (!sectPr && pPr) {
+                for (pugi::xml_node c = pPr.first_child(); c; c = c.next_sibling()) {
+                    if (getLocalNameStr(c.name()) == "sectPr") { sectPr = c; break; }
+                }
+            }
+            if (sectPr) {
+                CoreLogic::InputSectionBreak section_break;
+                parsePageSetup(sectPr, section_break.section_page_setup);
+                parseSectionBreakReferences(sectPr, section_break);
+                current_page_setup = section_break.section_page_setup;
+                CoreLogic::DocumentBlock sb_block;
+                sb_block.block_element = section_break;
+                output_blocks.push_back(sb_block);
+            }
         }
         else if (node_local == "tbl") {
             CoreLogic::InputTable table = parseTable(child, numbering_definition, list_counters,
                                                      styles_definition, image_relationships,
-                                                     package_root_directory, content_directory);
+                                                     ctx, current_page_setup);
             CoreLogic::DocumentBlock block;
             block.block_element = table;
             output_blocks.push_back(block);
@@ -242,8 +287,17 @@ void parseNodeIntoBlocks(pugi::xml_node node,
             if (sdt_content) {
                 parseNodeIntoBlocks(sdt_content, output_blocks, numbering_definition,
                                     list_counters, styles_definition, image_relationships,
-                                    package_root_directory, content_directory, region);
+                                    ctx, current_page_setup, region);
             }
+        }
+        else if (node_local == "sectPr") {
+            CoreLogic::InputSectionBreak section_break;
+            parsePageSetup(child, section_break.section_page_setup);
+            parseSectionBreakReferences(child, section_break);
+            current_page_setup = section_break.section_page_setup;
+            CoreLogic::DocumentBlock block;
+            block.block_element = section_break;
+            output_blocks.push_back(block);
         }
     }
 }
@@ -254,33 +308,34 @@ void appendBlocksFromContentNode(pugi::xml_node content_node,
                                  ListNumberingCounters& list_counters,
                                  const StylesDefinition& styles_definition,
                                  const std::map<std::string, std::string>& image_relationships,
-                                 const std::filesystem::path& package_root_directory,
-                                 const std::filesystem::path& content_directory,
+                                 const DocxPackageContext& ctx,
+                                 CoreLogic::PageSetup& current_page_setup,
                                  const std::string& region) {
     if (!content_node) return;
     parseNodeIntoBlocks(content_node, blocks, numbering_definition, list_counters,
                         styles_definition, image_relationships,
-                        package_root_directory, content_directory, region);
+                        ctx, current_page_setup, region);
 }
 
-void parseHeaderFooterPart(const std::filesystem::path& package_root_directory,
-                           const std::filesystem::path& content_directory,
+void parseHeaderFooterPart(const DocxPackageContext& ctx,
                            const std::string& relationship_target,
                            const NumberingDefinition& numbering_definition,
                            ListNumberingCounters& list_counters,
                            const StylesDefinition& styles_definition,
                            const std::map<std::string, std::string>& image_relationships,
-                           CoreLogic::HeaderFooterPart& header_footer_part) {
+                           CoreLogic::HeaderFooterPart& header_footer_part,
+                           CoreLogic::PageSetup& current_page_setup) {
     if (relationship_target.empty()) return;
-    std::filesystem::path resolved_path = resolveRelationshipTargetPath(package_root_directory, content_directory, relationship_target);
+    std::filesystem::path resolved_path = resolveRelationshipTargetPath(ctx.package_root_directory, ctx.content_directory, relationship_target);
     if (resolved_path.empty()) return;
-    std::string part_xml_content = read_text_file_from_path(resolved_path);
+    std::string part_xml_content = read_text_file_from_context(ctx, resolved_path);
     if (part_xml_content.empty()) return;
 
     pugi::xml_document part_document;
     if (!part_document.load_string(part_xml_content.c_str())) return;
 
-    pugi::xml_node content_node = part_document.child("w:hdr");
+    pugi::xml_node content_node = part_document.document_element();
+    if (!content_node) content_node = part_document.child("w:hdr");
     if (!content_node) content_node = part_document.child("w:ftr");
     if (!content_node) {
         for (pugi::xml_node child = part_document.first_child(); child; child = child.next_sibling()) {
@@ -292,7 +347,7 @@ void parseHeaderFooterPart(const std::filesystem::path& package_root_directory,
 
     appendBlocksFromContentNode(content_node, header_footer_part.content, numbering_definition,
                                 list_counters, styles_definition, image_relationships,
-                                package_root_directory, content_directory,
+                                ctx, current_page_setup,
                                 header_footer_part.is_footer ? "footer" : "header");
 }
 

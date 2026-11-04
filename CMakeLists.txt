@@ -64,6 +64,7 @@ add_executable(DocxToPdfConverter
     src/readers/d2p/docx_numbering.cpp
     src/readers/d2p/docx_paragraphs.cpp
     src/readers/d2p/docx_sections.cpp
+    src/readers/d2p/docx_settings.cpp
     src/readers/d2p/docx_styles.cpp
     src/readers/d2p/docx_tables.cpp
 )
@@ -99,6 +100,7 @@ if(BUILD_TESTING)
         tests/reader_tests.cpp
         src/core/d2p/diagnostic_log.cpp
         src/readers/d2p/docx_reader.cpp
+        src/readers/d2p/docx_settings.cpp
         src/readers/d2p/docx_unzip.cpp
         src/readers/d2p/reader_diagnostics.cpp
         src/readers/d2p/docx_internal.cpp
