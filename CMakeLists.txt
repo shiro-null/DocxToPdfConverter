@@ -15,6 +15,7 @@ if(NOT DEFINED VCPKG_TARGET_TRIPLET)
 endif()
 
 find_package(freetype CONFIG REQUIRED)
+find_package(harfbuzz CONFIG REQUIRED)
 find_package(podofo CONFIG REQUIRED)
 find_package(miniz CONFIG REQUIRED)
 find_package(pugixml CONFIG REQUIRED)
@@ -46,9 +47,15 @@ add_executable(DocxToPdfConverter
     src/readers/d2p/docx_reader.cpp
     src/readers/d2p/docx_unzip.cpp
     ${WRITER_SOURCES}
+    src/readers/d2p/docx_internal.cpp
+    src/readers/d2p/docx_numbering.cpp
+    src/readers/d2p/docx_paragraphs.cpp
+    src/readers/d2p/docx_sections.cpp
+    src/readers/d2p/docx_styles.cpp
+    src/readers/d2p/docx_tables.cpp
 )
 
-target_link_libraries(DocxToPdfConverter PRIVATE freetype podofo::podofo miniz::miniz pugixml)
+target_link_libraries(DocxToPdfConverter PRIVATE freetype harfbuzz::harfbuzz podofo::podofo miniz::miniz pugixml)
 
 add_custom_command(TARGET DocxToPdfConverter POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory

@@ -15,6 +15,12 @@ namespace CoreLogic {
         ImageLayoutCalculator image_layout_calculator;
         TableLayoutCalculator table_layout_calculator;
 
+        // Tính toán sẵn tọa độ nội dung đầu (is_header_band = true) hoặc chân
+        // trang (false) thành một khối OutputPage để dập lên mọi trang.
+        OutputPage buildHeaderFooterBand(const HeaderFooterPart& header_footer_part,
+                                         const PageSetup& page_setup,
+                                         bool is_header_band);
+
     public:
         LayoutEngine() = default;
         ~LayoutEngine() = default;

@@ -14,6 +14,11 @@ namespace CoreLogic {
         
         float current_coordinate_y = 0.0f;
 
+        // Đầu/Chân trang đã được LayoutEngine tính toán sẵn tọa độ; được
+        // dập lên mọi trang khi tạo trang mới (xem install_header_footer_bands).
+        OutputPage header_band;
+        OutputPage footer_band;
+
     public:
         PageManager();
         ~PageManager() = default;
@@ -24,6 +29,9 @@ namespace CoreLogic {
         // Các phương thức dọn dẹp và tạo trang mới
         void reset_page_manager_state();
         void process_new_page_creation();
+
+        // Lưu các khối đầu/ chân trang để dập lên từng trang (gọi trước khi xử lý nội dung)
+        void install_header_footer_bands(const OutputPage& input_header_band, const OutputPage& input_footer_band);
 
         // TÊN HÀM CHUẨN THEO TEXT_LAYOUT_CALCULATOR
         float get_margin_left_coordinate() const;
