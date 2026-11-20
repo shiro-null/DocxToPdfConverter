@@ -1,0 +1,9 @@
+C:/Users/Akama Asumi/Documents/Nerissa Roventcroft/covert_pdf-1/build-verify/CMakeFiles/Experimental.dir
+C:/Users/Akama Asumi/Documents/Nerissa Roventcroft/covert_pdf-1/build-verify/CMakeFiles/Nightly.dir
+C:/Users/Akama Asumi/Documents/Nerissa Roventcroft/covert_pdf-1/build-verify/CMakeFiles/Continuous.dir
+C:/Users/Akama Asumi/Documents/Nerissa Roventcroft/covert_pdf-1/build-verify/CMakeFiles/NightlyMemoryCheck.dir
+C:/Users/Akama Asumi/Documents/Nerissa Roventcroft/covert_pdf-1/build-verify/CMakeFiles/DocxToPdfConverter.dir
+C:/Users/Akama Asumi/Documents/Nerissa Roventcroft/covert_pdf-1/build-verify/CMakeFiles/WriterTests.dir
+C:/Users/Akama Asumi/Documents/Nerissa Roventcroft/covert_pdf-1/build-verify/CMakeFiles/RUN_TESTS.dir
+C:/Users/Akama Asumi/Documents/Nerissa Roventcroft/covert_pdf-1/build-verify/CMakeFiles/ALL_BUILD.dir
+C:/Users/Akama Asumi/Documents/Nerissa Roventcroft/covert_pdf-1/build-verify/CMakeFiles/ZERO_CHECK.dir

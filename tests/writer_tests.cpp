@@ -65,6 +65,16 @@ void test_validator() {
 
     CoreLogic::DocumentDataOutput blank;
     require(validator.validate(blank, output.string(), diagnostics), "A blank document is a supported compatibility case.");
+
+    CoreLogic::DocumentDataOutput blank_page = make_document();
+    blank_page.output_pages.front().text_blocks.clear();
+    blank_page.output_pages.front().image_blocks.clear();
+    blank_page.output_pages.front().line_blocks.clear();
+    require(validator.validate(blank_page, output.string(), diagnostics), "An explicit blank page must be valid.");
+
+    CoreLogic::DocumentDataOutput missing_image = make_document();
+    missing_image.output_pages.front().image_blocks.front().image_file_path = "fixtures/does-not-exist.png";
+    require(validator.validate(missing_image, output.string(), diagnostics), "A missing image must be a soft validation warning.");
 }
 
 void test_adapter_and_planner() {
@@ -96,6 +106,7 @@ void test_pdf_output() {
 
     std::ifstream output_stream(output, std::ios::binary);
     const std::string pdf_bytes((std::istreambuf_iterator<char>(output_stream)), std::istreambuf_iterator<char>());
+    output_stream.close();
     const auto count_images = [&pdf_bytes]() {
         constexpr const char image_marker[] = "/Subtype/Image";
         std::size_t count = 0;
@@ -109,11 +120,22 @@ void test_pdf_output() {
     require(count_images() == 2, "PDF must embed one PNG and one JPEG image XObject.");
     require(pdf_bytes.find("/DCTDecode") != std::string::npos, "JPEG must be embedded with its native PDF filter.");
 
+    CoreLogic::DocumentDataOutput missing_image = make_document();
+    missing_image.output_pages.front().image_blocks.front().image_file_path = "fixtures/does-not-exist.png";
+    require(writer.write(missing_image, output.string()), "A missing image must not invalidate the complete PDF.");
+    require(std::filesystem::is_regular_file(output), "The PDF must remain available after an image is skipped.");
+
+    CoreLogic::DocumentDataOutput blank_page;
+    CoreLogic::OutputPage page;
+    page.page_width_in_points = 595.28f;
+    page.page_height_in_points = 841.89f;
+    blank_page.output_pages.push_back(page);
+    require(writer.write(blank_page, output.string()), "A blank page must still produce a PDF.");
+
     CoreLogic::DocumentDataOutput invalid = make_document();
     invalid.output_pages.front().text_blocks.front().text_content.clear();
-    const auto original_size = std::filesystem::file_size(output);
-    require(!writer.write(invalid, output.string()), "Invalid output must fail before writing.");
-    require(std::filesystem::file_size(output) == original_size, "Validation failure must not replace an existing PDF.");
+    require(writer.write(invalid, output.string()), "An empty text block must be retained as supported spacing.");
+    require(std::filesystem::file_size(output) > 0, "Valid output with empty text must produce a non-empty PDF.");
 
     std::filesystem::remove(output, error);
 }

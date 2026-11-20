@@ -69,14 +69,19 @@ bool OutputContractValidator::validate(const CoreLogic::DocumentDataOutput& docu
             return fail(diagnostics, page_context, "Page width and height must be finite positive values.");
         }
         if (page.text_blocks.empty() && page.image_blocks.empty() && page.line_blocks.empty()) {
-            return fail(diagnostics, page_context, "An explicit output page must contain at least one block.");
+            diagnostics.report(WriterDiagnosticLevel::Warning,
+                               "An explicit blank page is valid and will be written.",
+                               &page_context);
         }
 
         for (std::size_t index = 0; index < page.text_blocks.size(); ++index) {
             const auto& block = page.text_blocks[index];
             const WriterDiagnosticContext context { page_index + 1, index + 1, "text" };
             if (block.text_content.empty()) {
-                return fail(diagnostics, context, "Text content is empty.");
+                diagnostics.report(WriterDiagnosticLevel::Info,
+                                   "Empty text content is valid and may represent vertical spacing.",
+                                   &context);
+                continue;
             }
             if (!is_valid_utf8(block.text_content)) {
                 return fail(diagnostics, context, "Text content is not valid UTF-8.");
@@ -95,7 +100,9 @@ bool OutputContractValidator::validate(const CoreLogic::DocumentDataOutput& docu
             }
             const std::filesystem::path image_path(block.image_file_path);
             if (block.image_file_path.empty() || !std::filesystem::is_regular_file(image_path)) {
-                return fail(diagnostics, context, "Image file does not exist or is not a regular file.");
+                diagnostics.report(WriterDiagnosticLevel::Warning,
+                                   "Image file does not exist or is not a regular file; the image will be skipped.",
+                                   &context);
             }
         }
 

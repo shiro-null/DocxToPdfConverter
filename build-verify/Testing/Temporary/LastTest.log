@@ -1,0 +1,30 @@
+Start testing: Nov 20 17:15 SE Asia Standard Time
+----------------------------------------------------------
+1/1 Testing: WriterTests
+1/1 Test: WriterTests
+Command: "C:/Users/Akama Asumi/Documents/Nerissa Roventcroft/covert_pdf-1/build-verify/Debug/WriterTests.exe"
+Directory: C:/Users/Akama Asumi/Documents/Nerissa Roventcroft/covert_pdf-1/build-verify/Debug
+"WriterTests" start time: Nov 20 17:15 SE Asia Standard Time
+Output:
+----------------------------------------------------------
+[PdfWriter][INFO] PDF written successfully: C:\Users\AKAMAA~1\AppData\Local\Temp\writer-integration.pdf
+[PdfWriter][WARN][page=1][block=image#1] Image file does not exist or is not a regular file; the image will be skipped.
+[PdfWriter][INFO] PDF written successfully: C:\Users\AKAMAA~1\AppData\Local\Temp\writer-integration.pdf
+[PdfWriter][WARN][page=1][block=page#0] An explicit blank page is valid and will be written.
+[PdfWriter][INFO] PDF written successfully: C:\Users\AKAMAA~1\AppData\Local\Temp\writer-integration.pdf
+[PdfWriter][INFO][page=1][block=text#1] Empty text content is valid and may represent vertical spacing.
+[PdfWriter][INFO] PDF written successfully: C:\Users\AKAMAA~1\AppData\Local\Temp\writer-integration.pdf
+[PdfWriter][INFO] PDF written successfully: C:\Users\AKAMAA~1\AppData\Local\Temp\writer-large-document.pdf
+DEBUG: <</ID[<F26B653913412B35507BD6DF2F2E6207><F26B653913412B35507BD6DF2F2E6207>]/Info 2 0 R/Root 1 0 R/Size 311>>
+
+
+Writer tests passed.
+<end of output>
+Test time =   0.51 sec
+----------------------------------------------------------
+Test Passed.
+"WriterTests" end time: Nov 20 17:15 SE Asia Standard Time
+"WriterTests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Nov 20 17:15 SE Asia Standard Time

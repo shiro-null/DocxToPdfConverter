@@ -1,0 +1,91 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="C:\Users\Akama Asumi\Documents\Nerissa Roventcroft\covert_pdf-1\main.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\Akama Asumi\Documents\Nerissa Roventcroft\covert_pdf-1\src\core\d2p\layout_engine.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\Akama Asumi\Documents\Nerissa Roventcroft\covert_pdf-1\src\core\d2p\page_manager.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\Akama Asumi\Documents\Nerissa Roventcroft\covert_pdf-1\src\core\d2p\text_layout_calculator.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\Akama Asumi\Documents\Nerissa Roventcroft\covert_pdf-1\src\core\d2p\image_layout_calculator.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\Akama Asumi\Documents\Nerissa Roventcroft\covert_pdf-1\src\core\d2p\table_layout_calculator.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\Akama Asumi\Documents\Nerissa Roventcroft\covert_pdf-1\src\core\d2p\font_manager.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\Akama Asumi\Documents\Nerissa Roventcroft\covert_pdf-1\src\readers\d2p\docx_reader.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\Akama Asumi\Documents\Nerissa Roventcroft\covert_pdf-1\src\readers\d2p\docx_unzip.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\Akama Asumi\Documents\Nerissa Roventcroft\covert_pdf-1\src\writers\d2p\writer_diagnostics.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\Akama Asumi\Documents\Nerissa Roventcroft\covert_pdf-1\src\writers\d2p\core_coordinate_adapter.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\Akama Asumi\Documents\Nerissa Roventcroft\covert_pdf-1\src\writers\d2p\output_contract_validator.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\Akama Asumi\Documents\Nerissa Roventcroft\covert_pdf-1\src\writers\d2p\page_render_planner.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\Akama Asumi\Documents\Nerissa Roventcroft\covert_pdf-1\src\writers\d2p\font_resource_resolver.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\Akama Asumi\Documents\Nerissa Roventcroft\covert_pdf-1\src\writers\d2p\pdf_object_graph_builder.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\Akama Asumi\Documents\Nerissa Roventcroft\covert_pdf-1\src\writers\d2p\content_stream_composer.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\Akama Asumi\Documents\Nerissa Roventcroft\covert_pdf-1\src\writers\d2p\pdf_serializer.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\Akama Asumi\Documents\Nerissa Roventcroft\covert_pdf-1\src\writers\d2p\output_file_sink.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\Akama Asumi\Documents\Nerissa Roventcroft\covert_pdf-1\src\writers\d2p\writer_facade.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\Akama Asumi\Documents\Nerissa Roventcroft\covert_pdf-1\src\writers\d2p\pdf_writer.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\Akama Asumi\Documents\Nerissa Roventcroft\covert_pdf-1\src\readers\d2p\docx_internal.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\Akama Asumi\Documents\Nerissa Roventcroft\covert_pdf-1\src\readers\d2p\docx_numbering.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\Akama Asumi\Documents\Nerissa Roventcroft\covert_pdf-1\src\readers\d2p\docx_paragraphs.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\Akama Asumi\Documents\Nerissa Roventcroft\covert_pdf-1\src\readers\d2p\docx_sections.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\Akama Asumi\Documents\Nerissa Roventcroft\covert_pdf-1\src\readers\d2p\docx_styles.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\Akama Asumi\Documents\Nerissa Roventcroft\covert_pdf-1\src\readers\d2p\docx_tables.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <CustomBuild Include="C:\Users\Akama Asumi\Documents\Nerissa Roventcroft\covert_pdf-1\CMakeLists.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{50726810-6464-3F67-A54C-51CF40D34A87}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>

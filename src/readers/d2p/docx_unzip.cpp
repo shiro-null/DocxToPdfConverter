@@ -39,6 +39,7 @@ namespace DocumentReaders {
 
     // 4. Extract all files
     mz_uint num_files = mz_zip_reader_get_num_files(&zip_archive);
+    
     for (mz_uint i = 0; i < num_files; i++) {
         mz_zip_archive_file_stat file_stat;
         if (!mz_zip_reader_file_stat(&zip_archive, i, &file_stat)) {

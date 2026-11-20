@@ -16,7 +16,7 @@ class FontResourceResolver {
 public:
     FontResourceResolver(PoDoFo::PdfMemDocument& document, const WriterDiagnostics& diagnostics);
 
-    PoDoFo::PdfFont& resolve(const RenderTextCommand& command);
+    PoDoFo::PdfFont* resolve(const RenderTextCommand& command);
 
 private:
     struct FontKey {

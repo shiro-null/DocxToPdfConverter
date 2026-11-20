@@ -21,9 +21,15 @@ WriterFacade::WriterFacade(WriterDiagnostics& diagnostics)
 
 bool WriterFacade::write(const CoreLogic::DocumentDataOutput& document_data_output,
                          const std::string& output_file_path) {
+    return write(document_data_output, std::filesystem::path(output_file_path));
+}
+
+bool WriterFacade::write(const CoreLogic::DocumentDataOutput& document_data_output,
+                         const std::filesystem::path& output_file_path) {
+    const std::string diagnostic_output_path = output_file_path.u8string();
     try {
         OutputContractValidator validator;
-        if (!validator.validate(document_data_output, output_file_path, diagnostics)) {
+        if (!validator.validate(document_data_output, diagnostic_output_path, diagnostics)) {
             return false;
         }
 
@@ -52,19 +58,19 @@ bool WriterFacade::write(const CoreLogic::DocumentDataOutput& document_data_outp
 
         PdfSerializer serializer;
         OutputFileSink output_sink;
-        const bool was_written = output_sink.write_atomically(
-            std::filesystem::path(output_file_path),
+        const OutputWriteResult write_result = output_sink.write_atomically(
+            output_file_path,
             [&](const std::filesystem::path& temporary_path) {
                 serializer.serialize(object_graph.document(), temporary_path);
             });
-        if (!was_written) {
+        if (!write_result.success) {
             diagnostics.report(WriterDiagnosticLevel::Error,
-                               "Unable to atomically write the output PDF.");
+                               "Unable to write the output PDF. " + write_result.error_message);
             return false;
         }
 
         diagnostics.report(WriterDiagnosticLevel::Info,
-                           "PDF written successfully: " + output_file_path);
+                           "PDF written successfully: " + diagnostic_output_path);
         return true;
     } catch (const std::exception& error) {
         diagnostics.report(WriterDiagnosticLevel::Error,

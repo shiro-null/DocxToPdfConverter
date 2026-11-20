@@ -1,0 +1,10 @@
+^C:\USERS\AKAMA ASUMI\DOCUMENTS\NERISSA ROVENTCROFT\COVERT_PDF-1\CMAKELISTS.TXT
+setlocal
+"C:\Program Files\Microsoft Visual Studio\2022\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" "-SC:/Users/Akama Asumi/Documents/Nerissa Roventcroft/covert_pdf-1" "-BC:/Users/Akama Asumi/Documents/Nerissa Roventcroft/covert_pdf-1/build-verify" --check-stamp-file "C:/Users/Akama Asumi/Documents/Nerissa Roventcroft/covert_pdf-1/build-verify/CMakeFiles/generate.stamp"
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd
