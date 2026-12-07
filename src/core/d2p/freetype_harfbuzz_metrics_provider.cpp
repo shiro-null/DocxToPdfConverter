@@ -1,0 +1,372 @@
+#include "core/d2p/FreeTypeHarfBuzzMetricsProvider.h"
+#include "core/d2p/LayoutLogger.h"
+
+#include <cmath>
+#include <cstdint>
+#include <fstream>
+#include <string>
+
+namespace CoreLogic {
+
+    namespace {
+
+        std::string build_face_cache_key(const ResolvedFontFaceDescriptor& face_descriptor) {
+            return face_descriptor.font_file_path.string() + "#" + std::to_string(face_descriptor.face_index);
+        }
+
+        bool read_binary_file_into_buffer(
+            const std::filesystem::path& file_path,
+            std::vector<unsigned char>& output_buffer
+        ) {
+            std::ifstream input_stream(file_path, std::ios::binary | std::ios::ate);
+            if (!input_stream.is_open()) {
+                return false;
+            }
+            const std::streamsize file_size = input_stream.tellg();
+            if (file_size <= 0) {
+                return false;
+            }
+            input_stream.seekg(0, std::ios::beg);
+            output_buffer.resize(static_cast<std::size_t>(file_size));
+            if (!input_stream.read(reinterpret_cast<char*>(output_buffer.data()), file_size)) {
+                output_buffer.clear();
+                return false;
+            }
+            return true;
+        }
+
+    } // namespace
+
+    FreeTypeHarfBuzzMetricsProvider::CachedFontFaceEntry::~CachedFontFaceEntry() {
+        if (harfbuzz_font != nullptr) {
+            hb_font_destroy(harfbuzz_font);
+            harfbuzz_font = nullptr;
+        }
+        if (freetype_face != nullptr) {
+            FT_Done_Face(freetype_face);
+            freetype_face = nullptr;
+        }
+        font_file_bytes.clear();
+    }
+
+    FreeTypeHarfBuzzMetricsProvider::FreeTypeHarfBuzzMetricsProvider() {
+        const FT_Error init_error = FT_Init_FreeType(&freetype_library_instance);
+        if (init_error != 0) {
+            freetype_library_instance = nullptr;
+            LayoutLogger::get_global_logger_instance().log_error(
+                "FreeTypeHarfBuzzMetricsProvider",
+                "Khong the khoi tao thu vien FreeType. Ma loi: " + std::to_string(init_error)
+            );
+        }
+    }
+
+    FreeTypeHarfBuzzMetricsProvider::~FreeTypeHarfBuzzMetricsProvider() {
+        std::lock_guard<std::mutex> lock_guard_instance(metrics_mutex);
+        loaded_face_cache.clear();
+        if (freetype_library_instance != nullptr) {
+            FT_Done_FreeType(freetype_library_instance);
+            freetype_library_instance = nullptr;
+        }
+    }
+
+    FreeTypeHarfBuzzMetricsProvider::CachedFontFaceEntry*
+    FreeTypeHarfBuzzMetricsProvider::get_or_load_face_locked(
+        const ResolvedFontFaceDescriptor& face_descriptor,
+        std::string& output_error_message
+    ) {
+        if (freetype_library_instance == nullptr) {
+            output_error_message = "FreeType library chua duoc khoi tao.";
+            return nullptr;
+        }
+
+        const std::string cache_key = build_face_cache_key(face_descriptor);
+        const auto cache_iterator = loaded_face_cache.find(cache_key);
+        if (cache_iterator != loaded_face_cache.end()) {
+            return cache_iterator->second.get();
+        }
+
+        auto new_entry = std::make_unique<CachedFontFaceEntry>();
+        if (!read_binary_file_into_buffer(face_descriptor.font_file_path, new_entry->font_file_bytes)) {
+            output_error_message = "Khong the doc tap tin phong chu: '" + face_descriptor.font_file_path.string() + "'.";
+            return nullptr;
+        }
+
+        const FT_Error face_error = FT_New_Memory_Face(
+            freetype_library_instance,
+            new_entry->font_file_bytes.data(),
+            static_cast<FT_Long>(new_entry->font_file_bytes.size()),
+            face_descriptor.face_index,
+            &new_entry->freetype_face
+        );
+
+        if (face_error != 0 || new_entry->freetype_face == nullptr) {
+            output_error_message = "FT_New_Memory_Face that bai cho '" +
+                                   face_descriptor.font_file_path.string() +
+                                   "' (face_index=" + std::to_string(face_descriptor.face_index) +
+                                   ", ma loi=" + std::to_string(face_error) + ").";
+            return nullptr;
+        }
+
+        new_entry->harfbuzz_font = hb_ft_font_create_referenced(new_entry->freetype_face);
+        if (new_entry->harfbuzz_font == nullptr) {
+            output_error_message = "hb_ft_font_create_referenced that bai cho '" +
+                                   face_descriptor.font_file_path.string() + "'.";
+            return nullptr;
+        }
+
+        CachedFontFaceEntry* raw_entry_pointer = new_entry.get();
+        loaded_face_cache.emplace(cache_key, std::move(new_entry));
+        return raw_entry_pointer;
+    }
+
+    bool FreeTypeHarfBuzzMetricsProvider::configure_face_size_locked(
+        CachedFontFaceEntry* face_entry,
+        float font_size_in_points,
+        std::string& output_error_message
+    ) {
+        if (face_entry == nullptr || face_entry->freetype_face == nullptr || face_entry->harfbuzz_font == nullptr) {
+            output_error_message = "Face entry khong hop le khi cau hinh co chu.";
+            return false;
+        }
+
+        const FT_F26Dot6 target_char_size_26_6 =
+            static_cast<FT_F26Dot6>(std::lround(font_size_in_points * 64.0f));
+        if (target_char_size_26_6 <= 0) {
+            output_error_message = "Co chu quy doi 26.6 fixed-point <= 0.";
+            return false;
+        }
+
+        if (face_entry->last_configured_char_size_26_6 != target_char_size_26_6) {
+            const FT_Error size_error = FT_Set_Char_Size(
+                face_entry->freetype_face,
+                0,
+                target_char_size_26_6,
+                72,
+                72
+            );
+            if (size_error != 0) {
+                output_error_message = "FT_Set_Char_Size that bai (ma loi=" + std::to_string(size_error) + ").";
+                return false;
+            }
+            face_entry->last_configured_char_size_26_6 = target_char_size_26_6;
+            hb_ft_font_changed(face_entry->harfbuzz_font);
+        }
+
+        return true;
+    }
+
+    bool FreeTypeHarfBuzzMetricsProvider::is_font_available(
+        const std::string& font_family_name,
+        bool is_bold,
+        bool is_italic,
+        MissingFontPolicy missing_font_policy
+    ) {
+        const FontResolutionResult result = resolve_font(
+            font_family_name,
+            is_bold,
+            is_italic,
+            missing_font_policy
+        );
+        return result.resolution_status != FontResolutionStatus::NotFound;
+    }
+
+    FontResolutionResult FreeTypeHarfBuzzMetricsProvider::resolve_font(
+        const std::string& font_family_name,
+        bool is_bold,
+        bool is_italic,
+        MissingFontPolicy missing_font_policy
+    ) {
+        const bool allow_substitution = (missing_font_policy == MissingFontPolicy::SubstituteWithWarning);
+        return FontCatalogResolver::get_global_font_catalog_resolver_instance().resolve_font_with_fallback(
+            font_family_name,
+            is_bold,
+            is_italic,
+            allow_substitution
+        );
+    }
+
+    TextMeasurementResult FreeTypeHarfBuzzMetricsProvider::measure_text_width_in_points(
+        const std::string& text_content,
+        const std::string& font_family_name,
+        float font_size_in_points,
+        bool is_bold,
+        bool is_italic,
+        float character_spacing_in_points,
+        const std::string& language_tag,
+        MissingFontPolicy missing_font_policy
+    ) {
+        TextMeasurementResult measurement_result;
+
+        if (!std::isfinite(font_size_in_points) || font_size_in_points <= 0.0f) {
+            measurement_result.is_valid = false;
+            measurement_result.diagnostic_error_message =
+                "Kich thuoc phong chu khong hop le (" + std::to_string(font_size_in_points) + " pt).";
+            return measurement_result;
+        }
+
+        const FontResolutionResult resolution = resolve_font(
+            font_family_name,
+            is_bold,
+            is_italic,
+            missing_font_policy
+        );
+        measurement_result.resolution_status = resolution.resolution_status;
+        measurement_result.resolved_font_family = resolution.face_descriptor.resolved_family_name;
+        measurement_result.resolved_font_file_path = resolution.face_descriptor.font_file_path.string();
+
+        if (resolution.resolution_status == FontResolutionStatus::NotFound) {
+            measurement_result.is_valid = false;
+            measurement_result.diagnostic_error_message = resolution.diagnostic_message;
+            return measurement_result;
+        }
+
+        if (text_content.empty()) {
+            measurement_result.width_in_points = 0.0f;
+            measurement_result.is_valid = true;
+            return measurement_result;
+        }
+
+        std::lock_guard<std::mutex> lock_guard_instance(metrics_mutex);
+        std::string face_error_message;
+        CachedFontFaceEntry* face_entry = get_or_load_face_locked(resolution.face_descriptor, face_error_message);
+        if (face_entry == nullptr) {
+            measurement_result.is_valid = false;
+            measurement_result.diagnostic_error_message = face_error_message;
+            return measurement_result;
+        }
+
+        if (!configure_face_size_locked(face_entry, font_size_in_points, face_error_message)) {
+            measurement_result.is_valid = false;
+            measurement_result.diagnostic_error_message = face_error_message;
+            return measurement_result;
+        }
+
+        hb_buffer_t* harfbuzz_buffer = hb_buffer_create();
+        if (harfbuzz_buffer == nullptr) {
+            measurement_result.is_valid = false;
+            measurement_result.diagnostic_error_message = "Khong the tao hb_buffer_t de do chu.";
+            return measurement_result;
+        }
+
+        hb_buffer_add_utf8(
+            harfbuzz_buffer,
+            text_content.data(),
+            static_cast<int>(text_content.size()),
+            0,
+            -1
+        );
+        if (!language_tag.empty()) {
+            hb_buffer_set_language(
+                harfbuzz_buffer,
+                hb_language_from_string(language_tag.c_str(), static_cast<int>(language_tag.size()))
+            );
+        }
+        hb_buffer_guess_segment_properties(harfbuzz_buffer);
+        hb_shape(face_entry->harfbuzz_font, harfbuzz_buffer, nullptr, 0);
+
+        unsigned int glyph_count = 0;
+        const hb_glyph_info_t* glyph_infos = hb_buffer_get_glyph_infos(harfbuzz_buffer, &glyph_count);
+        const hb_glyph_position_t* glyph_positions = hb_buffer_get_glyph_positions(harfbuzz_buffer, &glyph_count);
+
+        float accumulated_width_in_points = 0.0f;
+        std::size_t distinct_cluster_count = 0;
+        uint32_t previous_cluster_index = 0;
+        bool has_previous_cluster = false;
+
+        for (unsigned int glyph_index = 0; glyph_index < glyph_count; ++glyph_index) {
+            accumulated_width_in_points += static_cast<float>(glyph_positions[glyph_index].x_advance) / 64.0f;
+            if (!has_previous_cluster || glyph_infos[glyph_index].cluster != previous_cluster_index) {
+                ++distinct_cluster_count;
+                previous_cluster_index = glyph_infos[glyph_index].cluster;
+                has_previous_cluster = true;
+            }
+        }
+
+        if (std::isfinite(character_spacing_in_points) &&
+            character_spacing_in_points != 0.0f &&
+            distinct_cluster_count > 0U) {
+            accumulated_width_in_points +=
+                character_spacing_in_points * static_cast<float>(distinct_cluster_count);
+        }
+
+        hb_buffer_destroy(harfbuzz_buffer);
+
+        measurement_result.width_in_points = (accumulated_width_in_points > 0.0f) ? accumulated_width_in_points : 0.0f;
+        measurement_result.is_valid = true;
+        return measurement_result;
+    }
+
+    FontVerticalMetrics FreeTypeHarfBuzzMetricsProvider::get_font_vertical_metrics(
+        const std::string& font_family_name,
+        float font_size_in_points,
+        bool is_bold,
+        bool is_italic,
+        MissingFontPolicy missing_font_policy
+    ) {
+        FontVerticalMetrics vertical_metrics;
+
+        if (!std::isfinite(font_size_in_points) || font_size_in_points <= 0.0f) {
+            vertical_metrics.is_valid = false;
+            vertical_metrics.diagnostic_error_message =
+                "Kich thuoc phong chu khong hop le khi truy van vertical metrics (" +
+                std::to_string(font_size_in_points) + " pt).";
+            return vertical_metrics;
+        }
+
+        const FontResolutionResult resolution = resolve_font(
+            font_family_name,
+            is_bold,
+            is_italic,
+            missing_font_policy
+        );
+        vertical_metrics.resolution_status = resolution.resolution_status;
+        vertical_metrics.resolved_font_family = resolution.face_descriptor.resolved_family_name;
+        vertical_metrics.resolved_font_file_path = resolution.face_descriptor.font_file_path.string();
+
+        if (resolution.resolution_status == FontResolutionStatus::NotFound) {
+            vertical_metrics.is_valid = false;
+            vertical_metrics.diagnostic_error_message = resolution.diagnostic_message;
+            return vertical_metrics;
+        }
+
+        std::lock_guard<std::mutex> lock_guard_instance(metrics_mutex);
+        std::string face_error_message;
+        CachedFontFaceEntry* face_entry = get_or_load_face_locked(resolution.face_descriptor, face_error_message);
+        if (face_entry == nullptr) {
+            vertical_metrics.is_valid = false;
+            vertical_metrics.diagnostic_error_message = face_error_message;
+            return vertical_metrics;
+        }
+
+        if (!configure_face_size_locked(face_entry, font_size_in_points, face_error_message)) {
+            vertical_metrics.is_valid = false;
+            vertical_metrics.diagnostic_error_message = face_error_message;
+            return vertical_metrics;
+        }
+
+        const FT_Size_Metrics& size_metrics = face_entry->freetype_face->size->metrics;
+        const float ascent_points = static_cast<float>(size_metrics.ascender) / 64.0f;
+        const float raw_descent_points = static_cast<float>(size_metrics.descender) / 64.0f;
+        const float signed_descent_points = (raw_descent_points > 0.0f) ? -raw_descent_points : raw_descent_points;
+        float line_spacing_points = static_cast<float>(size_metrics.height) / 64.0f;
+        if (line_spacing_points <= 0.0f) {
+            line_spacing_points = ascent_points - signed_descent_points;
+        }
+
+        vertical_metrics.ascent_in_points = ascent_points;
+        vertical_metrics.descent_in_points = signed_descent_points;
+        vertical_metrics.line_spacing_in_points = line_spacing_points;
+
+        if (ascent_points <= 0.0f || line_spacing_points <= 0.0f) {
+            vertical_metrics.is_valid = false;
+            vertical_metrics.diagnostic_error_message =
+                "Thong so vertical metrics cua phong '" +
+                resolution.face_descriptor.resolved_family_name + "' khong hop le (<= 0.0f).";
+            return vertical_metrics;
+        }
+
+        vertical_metrics.is_valid = true;
+        return vertical_metrics;
+    }
+
+} // namespace CoreLogic

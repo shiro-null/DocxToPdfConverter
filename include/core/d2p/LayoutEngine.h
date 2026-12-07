@@ -1,40 +1,48 @@
 #pragma once
-#include "DocumentData.h"
-#include "PageManager.h"
-#include "TextLayoutCalculator.h"
-#include "ImageLayoutCalculator.h"
-#include "TableLayoutCalculator.h"
-#include <vector>
+
+#include "core/d2p/DocumentData.h"
+#include "core/d2p/DocumentNormalizer.h"
+#include "core/d2p/FreeTypeHarfBuzzMetricsProvider.h"
+#include "core/d2p/LayoutEmitter.h"
+#include "core/d2p/LayoutPaginator.h"
+#include "core/d2p/MeasuredDocument.h"
+#include "core/d2p/NormalizedDocument.h"
+#include "core/d2p/PaginatedDocument.h"
 
 namespace CoreLogic {
 
     class LayoutEngine {
     private:
-        PageManager document_page_manager;
-        TextLayoutCalculator text_layout_calculator;
-        ImageLayoutCalculator image_layout_calculator;
-        TableLayoutCalculator table_layout_calculator;
-
-        // Dựng nội dung dải đầu hoặc chân trang, dùng ContentBlockOrigin rõ ràng, loại bỏ toàn bộ số giả định
-        OutputPage build_header_footer_band(
-            const HeaderFooterPart& header_footer_part,
-            const PageSetup& page_setup,
-            bool is_header_band
-        );
-
-        // Cập nhật số trang động (PAGE / NUMPAGES) dựa trên thuộc tính block_origin, triệt tiêu việc so sánh toạ độ Y
-        void update_dynamic_page_number_fields(
-            DocumentDataOutput& finalized_output,
-            const PageSetup& page_setup
-        );
+        DocumentNormalizer document_normalizer;
+        mutable FreeTypeHarfBuzzMetricsProvider font_metrics_provider;
+        LayoutPaginator document_layout_paginator;
 
     public:
         LayoutEngine() = default;
         ~LayoutEngine() = default;
 
-        DocumentDataOutput calculate_document_layout(
+        NormalizedDocument normalize_document_input(
             const DocumentDataInput& input_document_data
+        ) const;
+
+        MeasuredDocument measure_normalized_document(
+            const NormalizedDocument& normalized_document,
+            MissingFontPolicy missing_font_policy = MissingFontPolicy::SubstituteWithWarning
+        ) const;
+
+        PaginatedDocument paginate_measured_document(
+            const MeasuredDocument& measured_document
+        ) const;
+
+        DocumentDataOutput emit_paginated_document(
+            const PaginatedDocument& paginated_document,
+            MissingFontPolicy missing_font_policy = MissingFontPolicy::SubstituteWithWarning
+        ) const;
+
+        DocumentDataOutput calculate_document_layout(
+            const DocumentDataInput& input_document_data,
+            MissingFontPolicy missing_font_policy = MissingFontPolicy::SubstituteWithWarning
         );
     };
 
-} // Kết thúc không gian tên CoreLogic
+} // namespace CoreLogic

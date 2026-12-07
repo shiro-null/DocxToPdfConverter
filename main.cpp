@@ -3,6 +3,7 @@
 #include <string>
 #include <variant>
 #include <filesystem>
+#include <system_error>
 
 #ifdef _WIN32
 #include <windows.h>
@@ -11,6 +12,7 @@
 
 #include "core/d2p/DocumentData.h"
 #include "core/d2p/LayoutEngine.h"
+#include "core/d2p/LayoutLogger.h"
 #include "readers/d2p/IDocumentReader.h"
 #include "readers/d2p/DocxReader.h"
 #include "writers/d2p/PdfWriter.h"
@@ -113,12 +115,21 @@ int main(int argument_count, char* argument_values[]) {
 
     // Kích hoạt việc bẻ hướng toàn bộ log chi tiết vào tập tin layout_execution.log
     const std::filesystem::path execution_log_file_path = std::filesystem::current_path() / "test_data/log/layout_execution.log";
+    std::error_code log_directory_error;
+    std::filesystem::create_directories(execution_log_file_path.parent_path(), log_directory_error);
+
     StreamRedirectorGuard stream_redirector_guard(execution_log_file_path);
 
     if (stream_redirector_guard.is_redirected_successfully() == true) {
         console_output_stream << "[Thong tin] Toan bo nhat ky tinh toan chi tiet duoc ghi tai: " 
                               << execution_log_file_path.string() << "\n";
     }
+
+    CoreLogic::LayoutLogger::get_global_logger_instance().initialize_logger(
+        CoreLogic::LogLevel::Info,
+        true,
+        false
+    );
 
     std::string execution_mode = argument_values[1];
 

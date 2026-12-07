@@ -1,19 +1,62 @@
 #pragma once
-#include <string>
+
+#include <cstddef>
 #include <filesystem>
+#include <mutex>
+#include <string>
 #include <unordered_map>
+#include <vector>
 
 namespace CoreLogic {
 
+    enum class FontResolutionStatus {
+        ExactMatch,
+        MetricCompatibleSubstitute,
+        FallbackDefault,
+        NotFound
+    };
+
+    struct ResolvedFontFaceDescriptor {
+        std::filesystem::path font_file_path;
+        long face_index = 0;
+        std::string resolved_family_name = "";
+        bool is_bold = false;
+        bool is_italic = false;
+    };
+
+    struct FontResolutionResult {
+        FontResolutionStatus resolution_status = FontResolutionStatus::NotFound;
+        std::string requested_family_name = "";
+        ResolvedFontFaceDescriptor face_descriptor;
+        std::string diagnostic_message = "";
+    };
+
     class FontCatalogResolver {
     private:
-        std::unordered_map<std::string, std::filesystem::path> operating_system_font_catalog;
+        std::unordered_map<std::string, ResolvedFontFaceDescriptor> operating_system_font_catalog;
         bool is_catalog_initialized = false;
+        std::mutex catalog_mutex;
 
         FontCatalogResolver() = default;
         ~FontCatalogResolver() = default;
 
-        void initialize_catalog_if_needed();
+        void initialize_catalog_if_needed_locked();
+
+        bool try_find_exact_or_regular_locked(
+            const std::string& font_family_name,
+            bool is_bold,
+            bool is_italic,
+            ResolvedFontFaceDescriptor& output_descriptor
+        ) const;
+
+        FontResolutionResult resolve_font_with_fallback_locked(
+            const std::string& font_family_name,
+            bool is_bold,
+            bool is_italic,
+            bool allow_substitution
+        );
+
+        std::vector<std::string> get_missing_common_font_families_locked();
 
     public:
         FontCatalogResolver(const FontCatalogResolver&) = delete;
@@ -21,7 +64,7 @@ namespace CoreLogic {
 
         static FontCatalogResolver& get_global_font_catalog_resolver_instance();
 
-        // Tra cứu đường dẫn tập tin phông chữ thực tế từ bộ nhớ đệm
+        // Tra cứu đường dẫn tập tin phông chữ thực tế (tương thích ngược: không tự ý thay thế phông khác)
         std::filesystem::path resolve_font_file_path(
             const std::string& font_family_name,
             bool is_bold,
@@ -37,6 +80,20 @@ namespace CoreLogic {
 
         // Ép buộc quét lại hệ điều hành và làm mới tập tin bộ nhớ đệm
         void force_refresh_catalog();
+
+        // Giải quyết phông chữ theo cơ chế 4 nấc (chính xác -> đồng kích thước -> dự phòng -> không thấy)
+        FontResolutionResult resolve_font_with_fallback(
+            const std::string& font_family_name,
+            bool is_bold,
+            bool is_italic,
+            bool allow_substitution
+        );
+
+        // Cổng kiểm tra tình trạng bộ phông phổ thông cho tầng CLI Bootstrap (Core 100% offline)
+        std::size_t get_indexed_font_count();
+        std::filesystem::path get_assets_fonts_directory_path();
+        std::vector<std::string> get_missing_common_font_families();
+        bool has_common_font_pack_ready();
     };
 
-} // Kết thúc không gian tên CoreLogic
+} // namespace CoreLogic

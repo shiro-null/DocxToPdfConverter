@@ -1,50 +1,143 @@
 #include "core/d2p/FontCatalogResolver.h"
-#include <filesystem>
-#include <iostream>
-#include <fstream>
-#include <cstdlib>
+#include "core/d2p/LayoutLogger.h"
+
+#include <ft2build.h>
+#include FT_FREETYPE_H
+#include FT_TRUETYPE_TABLES_H
+
 #include <algorithm>
-#include <vector>
-#include <unordered_map>
-#include <string>
+#include <cctype>
+#include <cmath>
+#include <cstdlib>
 #include <exception>
+#include <fstream>
+#include <sstream>
+#include <string>
+#include <unordered_map>
+#include <unordered_set>
+#include <vector>
 
 #ifdef _WIN32
 #include <windows.h>
-#else
-#include <ft2build.h>
-#include FT_FREETYPE_H
-#include <unistd.h>
-#include <pwd.h>
 #endif
 
 namespace CoreLogic {
 
     namespace {
 
+        constexpr const char* CACHE_VERSION_HEADER_LINE = "#CACHE_VERSION=3";
+
+        std::string get_current_platform_tag() {
+#ifdef _WIN32
+            return "windows";
+#elif defined(__APPLE__)
+            return "macos";
+#else
+            return "linux";
+#endif
+        }
+
+        std::string to_lowercase_ascii(const std::string& raw_string) {
+            std::string lowercase_string = raw_string;
+            for (char& current_character : lowercase_string) {
+                current_character = static_cast<char>(
+                    std::tolower(static_cast<unsigned char>(current_character))
+                );
+            }
+            return lowercase_string;
+        }
+
         std::string normalize_font_family_name(const std::string& raw_font_name) {
-            std::string normalized_string = "";
+            std::string normalized_string;
+            normalized_string.reserve(raw_font_name.size());
             for (char current_character : raw_font_name) {
                 if (current_character != ' ' && current_character != '-' && current_character != '_') {
-                    normalized_string += static_cast<char>(std::tolower(static_cast<unsigned char>(current_character)));
+                    normalized_string += static_cast<char>(
+                        std::tolower(static_cast<unsigned char>(current_character))
+                    );
                 }
             }
             return normalized_string;
         }
 
+        std::string build_font_lookup_key(
+            const std::string& normalized_family_name,
+            bool is_bold,
+            bool is_italic
+        ) {
+            return normalized_family_name +
+                   "|b" + (is_bold ? "1" : "0") +
+                   "|i" + (is_italic ? "1" : "0");
+        }
+
+        bool is_supported_font_extension(const std::filesystem::path& file_path) {
+            const std::string lowercase_extension = to_lowercase_ascii(file_path.extension().string());
+            return lowercase_extension == ".ttf" ||
+                   lowercase_extension == ".otf" ||
+                   lowercase_extension == ".ttc";
+        }
+
+#ifdef _WIN32
         std::string clean_registry_font_entry_name(const std::string& registry_value_name) {
             std::string cleaned_name = registry_value_name;
             const std::size_t bracket_position = cleaned_name.find('(');
             if (bracket_position != std::string::npos) {
                 cleaned_name = cleaned_name.substr(0, bracket_position);
             }
-            while (cleaned_name.empty() == false && cleaned_name.back() == ' ') {
+            while (!cleaned_name.empty() && cleaned_name.back() == ' ') {
                 cleaned_name.pop_back();
             }
             return cleaned_name;
         }
 
-        std::filesystem::path resolve_assets_fonts_directory_path() {
+        std::string convert_windows_utf16_to_utf8(const std::wstring& input_utf16_string) {
+            if (input_utf16_string.empty()) {
+                return std::string();
+            }
+
+            const int required_buffer_size = WideCharToMultiByte(
+                CP_UTF8,
+                0,
+                input_utf16_string.c_str(),
+                static_cast<int>(input_utf16_string.length()),
+                nullptr,
+                0,
+                nullptr,
+                nullptr
+            );
+
+            if (required_buffer_size <= 0) {
+                return std::string();
+            }
+
+            std::string output_utf8_string(static_cast<std::size_t>(required_buffer_size), '\0');
+            WideCharToMultiByte(
+                CP_UTF8,
+                0,
+                input_utf16_string.c_str(),
+                static_cast<int>(input_utf16_string.length()),
+                &output_utf8_string[0],
+                required_buffer_size,
+                nullptr,
+                nullptr
+            );
+
+            return output_utf8_string;
+        }
+
+        std::wstring expand_windows_environment_variables(const std::wstring& input_path_string) {
+            const DWORD required_buffer_size = ExpandEnvironmentStringsW(input_path_string.c_str(), nullptr, 0);
+            if (required_buffer_size == 0) {
+                return input_path_string;
+            }
+
+            std::vector<wchar_t> expanded_buffer(required_buffer_size);
+            ExpandEnvironmentStringsW(input_path_string.c_str(), expanded_buffer.data(), required_buffer_size);
+            return std::wstring(expanded_buffer.data());
+        }
+#endif
+
+        std::filesystem::path resolve_assets_fonts_directory_path_internal() {
             const std::vector<std::filesystem::path> candidate_search_paths = {
                 std::filesystem::current_path() / "assets" / "fonts",
                 std::filesystem::current_path() / ".." / ".." / "assets" / "fonts",
@@ -52,14 +145,18 @@ namespace CoreLogic {
                 std::filesystem::current_path() / ".." / "assets" / "fonts"
             };
 
-            for (const auto& candidate_path : candidate_search_paths) {
+            for (const std::filesystem::path& candidate_path : candidate_search_paths) {
                 try {
-                    if (std::filesystem::exists(candidate_path) == true && std::filesystem::is_directory(candidate_path) == true) {
+                    if (std::filesystem::exists(candidate_path) &&
+                        std::filesystem::is_directory(candidate_path)) {
                         return std::filesystem::canonical(candidate_path);
                     }
                 } catch (const std::exception& exception_instance) {
-                    std::cerr << "[FontCatalogResolver Warning] Khong the kiem tra duong dan ung vien '" 
-                              << candidate_path.string() << "': " << exception_instance.what() << "\n";
+                    LayoutLogger::get_global_logger_instance().log_warning(
+                        "FontCatalogResolver",
+                        "Khong the kiem tra duong dan ung vien '" + candidate_path.string() +
+                        "': " + exception_instance.what()
+                    );
                 }
             }
 
@@ -67,107 +164,403 @@ namespace CoreLogic {
             try {
                 std::filesystem::create_directories(default_created_path);
             } catch (const std::exception& exception_instance) {
-                std::cerr << "[FontCatalogResolver Error] Khong the khoi tao thu muc assets/fonts mac dinh: " 
-                          << exception_instance.what() << "\n";
+                LayoutLogger::get_global_logger_instance().log_error(
+                    "FontCatalogResolver",
+                    "Khong the khoi tao thu muc assets/fonts mac dinh: " + std::string(exception_instance.what())
+                );
             }
             return default_created_path;
         }
 
-        bool load_font_catalog_from_disk_cache(
-            const std::filesystem::path& cache_file_path,
-            std::unordered_map<std::string, std::filesystem::path>& operating_system_font_catalog
+        bool read_font_file_bytes(
+            const std::filesystem::path& font_file_path,
+            std::vector<unsigned char>& output_bytes
         ) {
             try {
-                if (std::filesystem::exists(cache_file_path) == false) {
-                    std::cerr << "[FontCatalogResolver Info] Chua ton tai tap tin bo nho dem: '" 
-                              << cache_file_path.string() << "'. Se tien hanh quet he thong lan dau.\n";
+                std::ifstream input_stream(font_file_path, std::ios::binary | std::ios::ate);
+                if (!input_stream.is_open()) {
                     return false;
                 }
-
-                std::ifstream cache_input_stream(cache_file_path);
-                if (cache_input_stream.is_open() == false) {
-                    std::cerr << "[FontCatalogResolver Error] Khong the mo tap tin bo nho dem tren dia: '" 
-                              << cache_file_path.string() << "' de doc.\n";
+                const std::streamsize file_size = input_stream.tellg();
+                if (file_size <= 0) {
                     return false;
                 }
-
-                std::string current_line = "";
-                std::size_t loaded_entries_count = 0;
-
-                while (std::getline(cache_input_stream, current_line)) {
-                    if (current_line.empty() == true) {
-                        continue;
-                    }
-                    const std::size_t separator_position = current_line.find('=');
-                    if (separator_position != std::string::npos) {
-                        const std::string normalized_font_key = current_line.substr(0, separator_position);
-                        const std::string font_path_string = current_line.substr(separator_position + 1);
-                        const std::filesystem::path font_file_path(font_path_string);
-
-                        if (std::filesystem::exists(font_file_path) == true) {
-                            operating_system_font_catalog[normalized_font_key] = font_file_path;
-                            loaded_entries_count = loaded_entries_count + 1;
-                        } else {
-                            std::cerr << "[FontCatalogResolver Warning] Duong dan phong chu trong cache khong con ton tai tren o dia: '" 
-                                      << font_path_string << "' (Khoa: " << normalized_font_key << ")\n";
-                        }
-                    }
+                input_stream.seekg(0, std::ios::beg);
+                output_bytes.resize(static_cast<std::size_t>(file_size));
+                if (!input_stream.read(reinterpret_cast<char*>(output_bytes.data()), file_size)) {
+                    output_bytes.clear();
+                    return false;
                 }
-
-                cache_input_stream.close();
-                std::cerr << "[FontCatalogResolver Info] Da nap thanh cong " << loaded_entries_count 
-                          << " muc phong chu tu tap tin bo nho dem tren dia.\n";
-                return (loaded_entries_count > 0);
-            } catch (const std::exception& exception_instance) {
-                std::cerr << "[FontCatalogResolver Error] Ngoai le khi nap bo nho dem phong chu tu dia: " 
-                          << exception_instance.what() << "\n";
+                return true;
+            } catch (...) {
+                output_bytes.clear();
                 return false;
             }
         }
 
-        void save_font_catalog_to_disk_cache(
-            const std::filesystem::path& cache_file_path,
-            const std::unordered_map<std::string, std::filesystem::path>& operating_system_font_catalog
+        void determine_face_style_flags(
+            FT_Face inspected_face,
+            bool& output_is_bold,
+            bool& output_is_italic
         ) {
-            try {
-                if (cache_file_path.has_parent_path() == true) {
-                    std::filesystem::create_directories(cache_file_path.parent_path());
+            output_is_bold = (inspected_face->style_flags & FT_STYLE_FLAG_BOLD) != 0;
+            output_is_italic = (inspected_face->style_flags & FT_STYLE_FLAG_ITALIC) != 0;
+
+            const auto* os2_table = static_cast<const TT_OS2*>(
+                FT_Get_Sfnt_Table(inspected_face, FT_SFNT_OS2)
+            );
+            if (os2_table != nullptr &&
+                os2_table->usWeightClass >= 100 &&
+                os2_table->usWeightClass <= 1000) {
+                if (os2_table->usWeightClass >= 600) {
+                    output_is_bold = true;
+                }
+            }
+
+            if (inspected_face->style_name != nullptr) {
+                const std::string compact_style_name = normalize_font_family_name(inspected_face->style_name);
+                if (!output_is_bold &&
+                    (compact_style_name.find("bold") != std::string::npos ||
+                     compact_style_name.find("black") != std::string::npos ||
+                     compact_style_name.find("heavy") != std::string::npos ||
+                     compact_style_name.find("demi") != std::string::npos ||
+                     compact_style_name.find("semibold") != std::string::npos ||
+                     compact_style_name.find("extrabold") != std::string::npos ||
+                     compact_style_name.find("ultrabold") != std::string::npos)) {
+                    output_is_bold = true;
+                }
+                if (!output_is_italic &&
+                    (compact_style_name.find("italic") != std::string::npos ||
+                     compact_style_name.find("oblique") != std::string::npos ||
+                     compact_style_name.find("slanted") != std::string::npos)) {
+                    output_is_italic = true;
+                }
+            }
+        }
+
+        int compute_face_candidate_priority_score(
+            FT_Face inspected_face,
+            bool is_bold,
+            bool is_italic
+        ) {
+            int priority_score = 1000;
+
+            const auto* os2_table = static_cast<const TT_OS2*>(
+                FT_Get_Sfnt_Table(inspected_face, FT_SFNT_OS2)
+            );
+            if (os2_table != nullptr) {
+                if (os2_table->usWeightClass >= 100 && os2_table->usWeightClass <= 1000) {
+                    const int target_weight_class = is_bold ? 700 : 400;
+                    const int weight_distance = std::abs(
+                        static_cast<int>(os2_table->usWeightClass) - target_weight_class
+                    );
+                    priority_score -= weight_distance;
+                }
+                if (os2_table->usWidthClass >= 1 && os2_table->usWidthClass <= 9) {
+                    const int width_distance = std::abs(static_cast<int>(os2_table->usWidthClass) - 5);
+                    priority_score -= width_distance * 100;
+                }
+            }
+
+            if (!FT_HAS_MULTIPLE_MASTERS(inspected_face)) {
+                priority_score += 25;
+            }
+
+            const std::string compact_style_name = (inspected_face->style_name != nullptr)
+                ? normalize_font_family_name(inspected_face->style_name)
+                : std::string();
+
+            // Thuong diem cho ten kieu dang chuan cua tung o (Bold/Italic)
+            if (!is_bold && !is_italic) {
+                if (compact_style_name.empty() ||
+                    compact_style_name == "regular" ||
+                    compact_style_name == "normal" ||
+                    compact_style_name == "book" ||
+                    compact_style_name == "roman") {
+                    priority_score += 120;
+                }
+            } else if (is_bold && !is_italic) {
+                if (compact_style_name == "bold") {
+                    priority_score += 120;
+                }
+            } else if (!is_bold && is_italic) {
+                if (compact_style_name == "italic" ||
+                    compact_style_name == "oblique" ||
+                    compact_style_name == "regularitalic" ||
+                    compact_style_name == "normalitalic") {
+                    priority_score += 120;
+                }
+            } else {
+                if (compact_style_name == "bolditalic" ||
+                    compact_style_name == "boldoblique") {
+                    priority_score += 120;
+                }
+            }
+
+            // Phat diem cac bien the be ngang (Condensed/Narrow/Expanded)
+            if (compact_style_name.find("condensed") != std::string::npos ||
+                compact_style_name.find("narrow") != std::string::npos ||
+                compact_style_name.find("compressed") != std::string::npos ||
+                compact_style_name.find("compact") != std::string::npos ||
+                compact_style_name.find("expanded") != std::string::npos ||
+                compact_style_name.find("extended") != std::string::npos ||
+                compact_style_name.find("wide") != std::string::npos) {
+                priority_score -= 250;
+            }
+
+            // Phat diem cac bien the do dam lech chuan trong cung o
+            if (!is_bold) {
+                if (compact_style_name.find("thin") != std::string::npos ||
+                    compact_style_name.find("hairline") != std::string::npos ||
+                    compact_style_name.find("extralight") != std::string::npos ||
+                    compact_style_name.find("ultralight") != std::string::npos) {
+                    priority_score -= 300;
+                } else if (compact_style_name.find("light") != std::string::npos) {
+                    priority_score -= 200;
+                } else if (compact_style_name.find("medium") != std::string::npos) {
+                    priority_score -= 120;
                 }
 
-                std::ofstream cache_output_stream(cache_file_path, std::ios::out | std::ios::trunc);
-                if (cache_output_stream.is_open() == false) {
-                    std::cerr << "[FontCatalogResolver Error] Khong the khoi tao tap tin cache de ghi tai: '" 
-                              << cache_file_path.string() << "'\n";
+                if (compact_style_name.find("black") != std::string::npos ||
+                    compact_style_name.find("heavy") != std::string::npos ||
+                    compact_style_name.find("semibold") != std::string::npos ||
+                    compact_style_name.find("demibold") != std::string::npos ||
+                    compact_style_name.find("extrabold") != std::string::npos ||
+                    compact_style_name.find("ultrabold") != std::string::npos) {
+                    priority_score -= 400;
+                }
+            } else {
+                if (compact_style_name.find("black") != std::string::npos ||
+                    compact_style_name.find("heavy") != std::string::npos) {
+                    priority_score -= 250;
+                } else if (compact_style_name.find("extrabold") != std::string::npos ||
+                           compact_style_name.find("ultrabold") != std::string::npos) {
+                    priority_score -= 180;
+                } else if (compact_style_name.find("semibold") != std::string::npos ||
+                           compact_style_name.find("demibold") != std::string::npos ||
+                           compact_style_name.find("demi") != std::string::npos) {
+                    priority_score -= 120;
+                }
+            }
+
+            // Phat nhe cac bien the quang hoc (Display/Caption/Poster)
+            if (compact_style_name.find("display") != std::string::npos ||
+                compact_style_name.find("caption") != std::string::npos ||
+                compact_style_name.find("subhead") != std::string::npos ||
+                compact_style_name.find("poster") != std::string::npos ||
+                compact_style_name.find("headline") != std::string::npos) {
+                priority_score -= 80;
+            }
+
+            return priority_score;
+        }
+
+        void upsert_face_descriptor_by_priority(
+            const std::string& family_name,
+            const std::filesystem::path& font_file_path,
+            long face_index,
+            bool is_bold,
+            bool is_italic,
+            int candidate_priority_score,
+            std::unordered_map<std::string, ResolvedFontFaceDescriptor>& operating_system_font_catalog,
+            std::unordered_map<std::string, int>& catalog_candidate_priority_scores
+        ) {
+            const std::string normalized_family = normalize_font_family_name(family_name);
+            if (normalized_family.empty()) {
+                return;
+            }
+            const std::string lookup_key = build_font_lookup_key(normalized_family, is_bold, is_italic);
+            const auto existing_score_iterator = catalog_candidate_priority_scores.find(lookup_key);
+            if (existing_score_iterator != catalog_candidate_priority_scores.end() &&
+                candidate_priority_score <= existing_score_iterator->second) {
+                return;
+            }
+
+            ResolvedFontFaceDescriptor descriptor;
+            descriptor.font_file_path = font_file_path;
+            descriptor.face_index = face_index;
+            descriptor.resolved_family_name = family_name;
+            descriptor.is_bold = is_bold;
+            descriptor.is_italic = is_italic;
+            operating_system_font_catalog[lookup_key] = std::move(descriptor);
+            catalog_candidate_priority_scores[lookup_key] = candidate_priority_score;
+        }
+
+        void index_font_file_with_freetype(
+            const std::filesystem::path& font_file_path,
+            FT_Library freetype_library_instance,
+            std::unordered_set<std::string>& already_indexed_file_paths,
+            std::unordered_map<std::string, ResolvedFontFaceDescriptor>& operating_system_font_catalog,
+            std::unordered_map<std::string, int>& catalog_candidate_priority_scores
+        ) {
+            if (freetype_library_instance == nullptr || !is_supported_font_extension(font_file_path)) {
+                return;
+            }
+
+            std::string canonical_key = font_file_path.lexically_normal().string();
+            try {
+                if (!std::filesystem::exists(font_file_path)) {
+                    return;
+                }
+                canonical_key = std::filesystem::canonical(font_file_path).string();
+            } catch (...) {
+                return;
+            }
+
+            if (!already_indexed_file_paths.insert(canonical_key).second) {
+                return;
+            }
+
+            std::vector<unsigned char> font_file_bytes;
+            if (!read_font_file_bytes(font_file_path, font_file_bytes)) {
+                LayoutLogger::get_global_logger_instance().log_warning(
+                    "FontCatalogResolver",
+                    "Khong the doc noi dung tap tin phong chu: '" + font_file_path.string() + "'."
+                );
+                return;
+            }
+
+            FT_Face initial_face = nullptr;
+            const FT_Error initial_face_error = FT_New_Memory_Face(
+                freetype_library_instance,
+                font_file_bytes.data(),
+                static_cast<FT_Long>(font_file_bytes.size()),
+                0,
+                &initial_face
+            );
+
+            if (initial_face_error != 0 || initial_face == nullptr) {
+                LayoutLogger::get_global_logger_instance().log_warning(
+                    "FontCatalogResolver",
+                    "FreeType khong the khoi tao Face cho tap tin: '" + font_file_path.string() +
+                    "'. Ma loi: " + std::to_string(initial_face_error)
+                );
+                return;
+            }
+
+            const FT_Long total_faces_in_collection = initial_face->num_faces;
+            if (initial_face->family_name != nullptr) {
+                bool is_bold = false;
+                bool is_italic = false;
+                determine_face_style_flags(initial_face, is_bold, is_italic);
+                const int priority_score = compute_face_candidate_priority_score(
+                    initial_face,
+                    is_bold,
+                    is_italic
+                );
+                upsert_face_descriptor_by_priority(
+                    initial_face->family_name,
+                    font_file_path,
+                    0,
+                    is_bold,
+                    is_italic,
+                    priority_score,
+                    operating_system_font_catalog,
+                    catalog_candidate_priority_scores
+                );
+            }
+            FT_Done_Face(initial_face);
+
+            for (FT_Long face_index = 1; face_index < total_faces_in_collection; ++face_index) {
+                FT_Face sub_face = nullptr;
+                const FT_Error sub_face_error = FT_New_Memory_Face(
+                    freetype_library_instance,
+                    font_file_bytes.data(),
+                    static_cast<FT_Long>(font_file_bytes.size()),
+                    face_index,
+                    &sub_face
+                );
+                if (sub_face_error == 0 && sub_face != nullptr) {
+                    if (sub_face->family_name != nullptr) {
+                        bool is_bold = false;
+                        bool is_italic = false;
+                        determine_face_style_flags(sub_face, is_bold, is_italic);
+                        const int priority_score = compute_face_candidate_priority_score(
+                            sub_face,
+                            is_bold,
+                            is_italic
+                        );
+                        upsert_face_descriptor_by_priority(
+                            sub_face->family_name,
+                            font_file_path,
+                            face_index,
+                            is_bold,
+                            is_italic,
+                            priority_score,
+                            operating_system_font_catalog,
+                            catalog_candidate_priority_scores
+                        );
+                    }
+                    FT_Done_Face(sub_face);
+                }
+            }
+        }
+
+        void scan_font_directory_recursively_with_freetype(
+            const std::filesystem::path& directory_path,
+            FT_Library freetype_library_instance,
+            std::unordered_set<std::string>& already_indexed_file_paths,
+            std::unordered_map<std::string, ResolvedFontFaceDescriptor>& operating_system_font_catalog,
+            std::unordered_map<std::string, int>& catalog_candidate_priority_scores
+        ) {
+            try {
+                if (!std::filesystem::exists(directory_path) ||
+                    !std::filesystem::is_directory(directory_path)) {
+                    LayoutLogger::get_global_logger_instance().log_info(
+                        "FontCatalogResolver",
+                        "Thu muc phong chu khong ton tai tren he thong: '" + directory_path.string() + "'. Bo qua."
+                    );
                     return;
                 }
 
-                for (const auto& [font_key, font_path] : operating_system_font_catalog) {
-                    cache_output_stream << font_key << "=" << font_path.string() << "\n";
+                for (const std::filesystem::directory_entry& directory_entry :
+                     std::filesystem::recursive_directory_iterator(
+                         directory_path,
+                         std::filesystem::directory_options::skip_permission_denied)) {
+                    try {
+                        if (!directory_entry.is_regular_file()) {
+                            continue;
+                        }
+                        index_font_file_with_freetype(
+                            directory_entry.path(),
+                            freetype_library_instance,
+                            already_indexed_file_paths,
+                            operating_system_font_catalog,
+                            catalog_candidate_priority_scores
+                        );
+                    } catch (const std::exception& inner_exception) {
+                        LayoutLogger::get_global_logger_instance().log_warning(
+                            "FontCatalogResolver",
+                            "Bo qua tap tin loi khi dang duyet: " + std::string(inner_exception.what())
+                        );
+                    }
                 }
-
-                cache_output_stream.flush();
-                cache_output_stream.close();
-
-                std::cerr << "[FontCatalogResolver Info] Da luu thanh cong " << operating_system_font_catalog.size() 
-                          << " muc phong chu xuong tap tin bo nho dem tai: " << cache_file_path.string() << "\n";
             } catch (const std::exception& exception_instance) {
-                std::cerr << "[FontCatalogResolver Error] Ngoai le khi ghi bo nho dem phong chu xuong dia: " 
-                          << exception_instance.what() << "\n";
+                LayoutLogger::get_global_logger_instance().log_error(
+                    "FontCatalogResolver",
+                    "Ngoai le nghiem trong khi quet thu muc phong chu '" +
+                    directory_path.string() + "': " + exception_instance.what()
+                );
             }
         }
 
 #ifdef _WIN32
         void scan_windows_registry_font_key(
-            HKEY root_key, 
-            const wchar_t* sub_key_path, 
+            HKEY root_key,
+            const wchar_t* sub_key_path,
             const std::filesystem::path& base_directory_path,
-            std::unordered_map<std::string, std::filesystem::path>& operating_system_font_catalog
+            FT_Library freetype_library_instance,
+            std::unordered_set<std::string>& already_indexed_file_paths,
+            std::unordered_map<std::string, ResolvedFontFaceDescriptor>& operating_system_font_catalog,
+            std::unordered_map<std::string, int>& catalog_candidate_priority_scores
         ) {
             HKEY opened_registry_key = nullptr;
             const LONG open_result = RegOpenKeyExW(root_key, sub_key_path, 0, KEY_READ, &opened_registry_key);
             if (open_result != ERROR_SUCCESS) {
-                std::cerr << "[FontCatalogResolver Warning] Khong the mo khoa Registry Windows de quet phong chu. Ma loi: " 
-                          << open_result << "\n";
+                LayoutLogger::get_global_logger_instance().log_warning(
+                    "FontCatalogResolver",
+                    "Khong the mo khoa Registry Windows de quet phong chu. Ma loi: " + std::to_string(open_result)
+                );
                 return;
             }
 
@@ -198,265 +591,590 @@ namespace CoreLogic {
                     break;
                 }
 
-                if (value_type == REG_SZ) {
+                if (value_type == REG_SZ || value_type == REG_EXPAND_SZ) {
                     const std::wstring raw_font_display_name(value_name_buffer);
-                    const std::wstring raw_font_file_name(reinterpret_cast<wchar_t*>(value_data_buffer));
+                    std::wstring raw_font_file_name(reinterpret_cast<wchar_t*>(value_data_buffer));
 
-                    const std::string font_display_name_utf8(raw_font_display_name.begin(), raw_font_display_name.end());
+                    if (value_type == REG_EXPAND_SZ) {
+                        raw_font_file_name = expand_windows_environment_variables(raw_font_file_name);
+                    }
+
+                    const std::string cleaned_registry_name = clean_registry_font_entry_name(
+                        convert_windows_utf16_to_utf8(raw_font_display_name)
+                    );
                     std::filesystem::path font_file_path(raw_font_file_name);
-
-                    if (font_file_path.is_relative() == true) {
+                    if (font_file_path.is_relative()) {
                         font_file_path = base_directory_path / font_file_path;
                     }
 
                     try {
-                        if (std::filesystem::exists(font_file_path) == true) {
-                            std::string cleaned_font_name = clean_registry_font_entry_name(font_display_name_utf8);
-                            operating_system_font_catalog[normalize_font_family_name(cleaned_font_name)] = font_file_path;
-
-                            std::size_t ampersand_position = 0;
-                            while ((ampersand_position = cleaned_font_name.find('&')) != std::string::npos) {
-                                std::string single_font_name = cleaned_font_name.substr(0, ampersand_position);
-                                while (single_font_name.empty() == false && single_font_name.back() == ' ') {
-                                    single_font_name.pop_back();
-                                }
-                                operating_system_font_catalog[normalize_font_family_name(single_font_name)] = font_file_path;
-                                cleaned_font_name = cleaned_font_name.substr(ampersand_position + 1);
-                                while (cleaned_font_name.empty() == false && cleaned_font_name.front() == ' ') {
-                                    cleaned_font_name.erase(cleaned_font_name.begin());
-                                }
-                            }
-                            if (cleaned_font_name.empty() == false) {
-                                operating_system_font_catalog[normalize_font_family_name(cleaned_font_name)] = font_file_path;
+                        if (std::filesystem::exists(font_file_path)) {
+                            const std::size_t before_count = operating_system_font_catalog.size();
+                            index_font_file_with_freetype(
+                                font_file_path,
+                                freetype_library_instance,
+                                already_indexed_file_paths,
+                                operating_system_font_catalog,
+                                catalog_candidate_priority_scores
+                            );
+                            if (operating_system_font_catalog.size() == before_count && !cleaned_registry_name.empty()) {
+                                LayoutLogger::get_global_logger_instance().log_debug(
+                                    "FontCatalogResolver",
+                                    "Muc Registry '" + cleaned_registry_name + "' khong bo sung face moi tu '" +
+                                    font_file_path.string() + "'."
+                                );
                             }
                         }
                     } catch (const std::exception& exception_instance) {
-                        std::cerr << "[FontCatalogResolver Warning] Loi khi kiem tra tap tin phong tu Registry '" 
-                                  << font_file_path.string() << "': " << exception_instance.what() << "\n";
+                        LayoutLogger::get_global_logger_instance().log_warning(
+                            "FontCatalogResolver",
+                            "Loi khi kiem tra tap tin phong tu Registry '" + font_file_path.string() +
+                            "': " + exception_instance.what()
+                        );
                     }
                 }
 
-                value_index = value_index + 1;
+                ++value_index;
             }
 
             RegCloseKey(opened_registry_key);
         }
-#else
-        void scan_font_directory_recursively_with_freetype(
-            const std::filesystem::path& directory_path,
-            FT_Library freetype_library_instance,
-            std::unordered_map<std::string, std::filesystem::path>& operating_system_font_catalog
+#endif
+
+        bool has_newer_font_in_assets_directory(
+            const std::filesystem::path& assets_fonts_directory,
+            const std::filesystem::file_time_type& cache_last_write_time
         ) {
             try {
-                if (std::filesystem::exists(directory_path) == false || std::filesystem::is_directory(directory_path) == false) {
-                    std::cerr << "[FontCatalogResolver Info] Thu muc phong chu khong ton tai tren he thong: '" 
-                              << directory_path.string() << "'. Bo qua.\n";
-                    return;
+                if (!std::filesystem::exists(assets_fonts_directory) ||
+                    !std::filesystem::is_directory(assets_fonts_directory)) {
+                    return false;
                 }
-
-                for (const auto& directory_entry : std::filesystem::recursive_directory_iterator(
-                         directory_path, 
-                         std::filesystem::directory_options::skip_permission_denied)) {
-                    
-                    try {
-                        if (directory_entry.is_regular_file() == false) {
-                            continue;
-                        }
-
-                        const std::filesystem::path current_file_path = directory_entry.path();
-                        const std::string file_extension = current_file_path.extension().string();
-
-                        if (file_extension != ".ttf" && file_extension != ".otf" && 
-                            file_extension != ".ttc" && file_extension != ".TTF" && 
-                            file_extension != ".OTF" && file_extension != ".TTC") {
-                            continue;
-                        }
-
-                        FT_Face inspected_freetype_face = nullptr;
-                        const FT_Error initial_face_error = FT_New_Face(
-                            freetype_library_instance, 
-                            current_file_path.string().c_str(), 
-                            0, 
-                            &inspected_freetype_face
-                        );
-
-                        if (initial_face_error != 0 || inspected_freetype_face == nullptr) {
-                            std::cerr << "[FontCatalogResolver Warning] FreeType khong the khoi tao Face cho tap tin: '" 
-                                      << current_file_path.string() << "'. Ma loi: " << initial_face_error << "\n";
-                            continue;
-                        }
-
-                        const FT_Long total_faces_in_collection = inspected_freetype_face->num_faces;
-
-                        if (inspected_freetype_face->family_name != nullptr) {
-                            const std::string primary_family_name(inspected_freetype_face->family_name);
-                            std::string style_suffix = "";
-                            if (inspected_freetype_face->style_name != nullptr) {
-                                style_suffix = inspected_freetype_face->style_name;
-                            }
-
-                            operating_system_font_catalog[normalize_font_family_name(primary_family_name)] = current_file_path;
-                            operating_system_font_catalog[normalize_font_family_name(primary_family_name + style_suffix)] = current_file_path;
-                        }
-                        FT_Done_Face(inspected_freetype_face);
-
-                        for (FT_Long face_index = 1; face_index < total_faces_in_collection; ++face_index) {
-                            FT_Face collection_sub_face = nullptr;
-                            const FT_Error sub_face_error = FT_New_Face(
-                                freetype_library_instance, 
-                                current_file_path.string().c_str(), 
-                                face_index, 
-                                &collection_sub_face
-                            );
-                            if (sub_face_error == 0 && collection_sub_face != nullptr) {
-                                if (collection_sub_face->family_name != nullptr) {
-                                    const std::string sub_family_name(collection_sub_face->family_name);
-                                    std::string sub_style_suffix = "";
-                                    if (collection_sub_face->style_name != nullptr) {
-                                        sub_style_suffix = collection_sub_face->style_name;
-                                    }
-
-                                    operating_system_font_catalog[normalize_font_family_name(sub_family_name)] = current_file_path;
-                                    operating_system_font_catalog[normalize_font_family_name(sub_family_name + sub_style_suffix)] = current_file_path;
-                                }
-                                FT_Done_Face(collection_sub_face);
-                            }
-                        }
-                    } catch (const std::exception& inner_exception) {
-                        std::cerr << "[FontCatalogResolver Warning] Bo qua tap tin loi khi dang duyet: " 
-                                  << inner_exception.what() << "\n";
+                for (const std::filesystem::directory_entry& directory_entry :
+                     std::filesystem::directory_iterator(assets_fonts_directory)) {
+                    if (!directory_entry.is_regular_file()) {
+                        continue;
+                    }
+                    if (!is_supported_font_extension(directory_entry.path())) {
+                        continue;
+                    }
+                    if (directory_entry.last_write_time() > cache_last_write_time) {
+                        return true;
                     }
                 }
             } catch (const std::exception& exception_instance) {
-                std::cerr << "[FontCatalogResolver Error] Ngoai le nghiem trong khi quet thu muc phong chu '" 
-                          << directory_path.string() << "': " << exception_instance.what() << "\n";
+                LayoutLogger::get_global_logger_instance().log_warning(
+                    "FontCatalogResolver",
+                    "Khong the kiem tra thoi gian sua doi trong assets/fonts: " +
+                    std::string(exception_instance.what())
+                );
+            }
+            return false;
+        }
+
+        bool load_font_catalog_from_disk_cache(
+            const std::filesystem::path& cache_file_path,
+            const std::filesystem::path& assets_fonts_directory,
+            std::unordered_map<std::string, ResolvedFontFaceDescriptor>& operating_system_font_catalog
+        ) {
+            try {
+                if (!std::filesystem::exists(cache_file_path)) {
+                    LayoutLogger::get_global_logger_instance().log_info(
+                        "FontCatalogResolver",
+                        "Chua ton tai tap tin bo nho dem: '" + cache_file_path.string() +
+                        "'. Se tien hanh quet he thong lan dau."
+                    );
+                    return false;
+                }
+
+                const std::filesystem::file_time_type cache_last_write_time =
+                    std::filesystem::last_write_time(cache_file_path);
+                if (has_newer_font_in_assets_directory(assets_fonts_directory, cache_last_write_time)) {
+                    LayoutLogger::get_global_logger_instance().log_info(
+                        "FontCatalogResolver",
+                        "Phat hien tap tin phong moi hon cache trong assets/fonts; huy bo cache cu de quet lai."
+                    );
+                    return false;
+                }
+
+                std::ifstream cache_input_stream(cache_file_path);
+                if (!cache_input_stream.is_open()) {
+                    LayoutLogger::get_global_logger_instance().log_error(
+                        "FontCatalogResolver",
+                        "Khong the mo tap tin bo nho dem tren dia: '" + cache_file_path.string() + "' de doc."
+                    );
+                    return false;
+                }
+
+                std::string platform_header_line;
+                std::string version_header_line;
+                if (!std::getline(cache_input_stream, platform_header_line) ||
+                    !std::getline(cache_input_stream, version_header_line)) {
+                    LayoutLogger::get_global_logger_instance().log_info(
+                        "FontCatalogResolver",
+                        "Tap tin cache thieu dong tieu de nen tang/phien ban; se quet lai he thong."
+                    );
+                    return false;
+                }
+
+                if (!platform_header_line.empty() && platform_header_line.back() == '\r') {
+                    platform_header_line.pop_back();
+                }
+                if (!version_header_line.empty() && version_header_line.back() == '\r') {
+                    version_header_line.pop_back();
+                }
+
+                const std::string expected_platform_header = "#PLATFORM=" + get_current_platform_tag();
+                if (platform_header_line != expected_platform_header ||
+                    version_header_line != CACHE_VERSION_HEADER_LINE) {
+                    LayoutLogger::get_global_logger_instance().log_info(
+                        "FontCatalogResolver",
+                        "Cache phien ban cu hoac khac nen tang (" + platform_header_line + ", " +
+                        version_header_line + "); se huy bo va quet lai."
+                    );
+                    return false;
+                }
+
+                std::string current_line;
+                std::size_t loaded_entries_count = 0;
+
+                while (std::getline(cache_input_stream, current_line)) {
+                    if (!current_line.empty() && current_line.back() == '\r') {
+                        current_line.pop_back();
+                    }
+                    if (current_line.empty()) {
+                        continue;
+                    }
+
+                    std::vector<std::string> fields;
+                    std::stringstream line_stream(current_line);
+                    std::string field_token;
+                    while (std::getline(line_stream, field_token, '\t')) {
+                        fields.push_back(field_token);
+                    }
+
+                    if (fields.size() != 6U) {
+                        continue;
+                    }
+
+                    const std::string& lookup_key = fields[0];
+                    const std::filesystem::path font_file_path(fields[5]);
+                    if (!std::filesystem::exists(font_file_path)) {
+                        continue;
+                    }
+
+                    ResolvedFontFaceDescriptor descriptor;
+                    try {
+                        descriptor.face_index = std::stol(fields[1]);
+                    } catch (...) {
+                        continue;
+                    }
+                    descriptor.is_bold = (fields[2] == "1");
+                    descriptor.is_italic = (fields[3] == "1");
+                    descriptor.resolved_family_name = fields[4];
+                    descriptor.font_file_path = font_file_path;
+
+                    operating_system_font_catalog[lookup_key] = std::move(descriptor);
+                    ++loaded_entries_count;
+                }
+
+                LayoutLogger::get_global_logger_instance().log_info(
+                    "FontCatalogResolver",
+                    "Da nap thanh cong " + std::to_string(loaded_entries_count) +
+                    " muc phong chu tu tap tin cache phien ban 3."
+                );
+                return (loaded_entries_count > 0);
+            } catch (const std::exception& exception_instance) {
+                LayoutLogger::get_global_logger_instance().log_error(
+                    "FontCatalogResolver",
+                    "Ngoai le khi nap bo nho dem phong chu tu dia: " + std::string(exception_instance.what())
+                );
+                return false;
             }
         }
-#endif
 
-    } // Kết thúc không gian tên ẩn
+        void save_font_catalog_to_disk_cache(
+            const std::filesystem::path& cache_file_path,
+            const std::unordered_map<std::string, ResolvedFontFaceDescriptor>& operating_system_font_catalog
+        ) {
+            try {
+                if (cache_file_path.has_parent_path()) {
+                    std::filesystem::create_directories(cache_file_path.parent_path());
+                }
+
+                std::ofstream cache_output_stream(cache_file_path, std::ios::out | std::ios::trunc);
+                if (!cache_output_stream.is_open()) {
+                    LayoutLogger::get_global_logger_instance().log_error(
+                        "FontCatalogResolver",
+                        "Khong the khoi tao tap tin cache de ghi tai: '" + cache_file_path.string() + "'"
+                    );
+                    return;
+                }
+
+                cache_output_stream << "#PLATFORM=" << get_current_platform_tag() << "\n";
+                cache_output_stream << CACHE_VERSION_HEADER_LINE << "\n";
+
+                for (const auto& [lookup_key, descriptor] : operating_system_font_catalog) {
+                    cache_output_stream << lookup_key << '\t'
+                                        << descriptor.face_index << '\t'
+                                        << (descriptor.is_bold ? "1" : "0") << '\t'
+                                        << (descriptor.is_italic ? "1" : "0") << '\t'
+                                        << descriptor.resolved_family_name << '\t'
+                                        << descriptor.font_file_path.string() << '\n';
+                }
+
+                cache_output_stream.flush();
+                cache_output_stream.close();
+
+                LayoutLogger::get_global_logger_instance().log_info(
+                    "FontCatalogResolver",
+                    "Da luu thanh cong " + std::to_string(operating_system_font_catalog.size()) +
+                    " muc phong chu xuong cache tai: " + cache_file_path.string()
+                );
+            } catch (const std::exception& exception_instance) {
+                LayoutLogger::get_global_logger_instance().log_error(
+                    "FontCatalogResolver",
+                    "Ngoai le khi ghi bo nho dem phong chu xuong dia: " + std::string(exception_instance.what())
+                );
+            }
+        }
+
+        std::vector<std::string> get_metric_compatible_substitute_candidates(
+            const std::string& requested_family_name
+        ) {
+            const std::string normalized_request = normalize_font_family_name(requested_family_name);
+
+            if (normalized_request == "timesnewroman" || normalized_request == "times") {
+                return { "Liberation Serif", "Tinos", "Noto Serif", "DejaVu Serif" };
+            }
+            if (normalized_request == "arial" || normalized_request == "helvetica") {
+                return { "Liberation Sans", "Arimo", "Noto Sans", "DejaVu Sans" };
+            }
+            if (normalized_request == "couriernew" || normalized_request == "consolas" ||
+                normalized_request == "courier") {
+                return { "Liberation Mono", "Cousine", "Noto Sans Mono", "DejaVu Sans Mono" };
+            }
+            if (normalized_request == "calibri") {
+                return { "Carlito", "Liberation Sans", "Noto Sans" };
+            }
+            if (normalized_request == "cambria") {
+                return { "Caladea", "Liberation Serif", "Noto Serif" };
+            }
+            if (normalized_request == "georgia") {
+                return { "Gelasio", "Liberation Serif", "Noto Serif" };
+            }
+            if (normalized_request == "verdana" || normalized_request == "tahoma" ||
+                normalized_request == "segoeui") {
+                return { "DejaVu Sans", "Noto Sans", "Liberation Sans" };
+            }
+            if (normalized_request == "comicsansms") {
+                return { "Comic Neue", "DejaVu Sans" };
+            }
+            return {};
+        }
+
+    } // namespace
 
     FontCatalogResolver& FontCatalogResolver::get_global_font_catalog_resolver_instance() {
         static FontCatalogResolver global_font_catalog_resolver_instance;
         return global_font_catalog_resolver_instance;
     }
 
-    void FontCatalogResolver::initialize_catalog_if_needed() {
-        if (is_catalog_initialized == true) {
+    void FontCatalogResolver::initialize_catalog_if_needed_locked() {
+        if (is_catalog_initialized) {
             return;
         }
 
-        const std::filesystem::path assets_fonts_directory = resolve_assets_fonts_directory_path();
+        const std::filesystem::path assets_fonts_directory = resolve_assets_fonts_directory_path_internal();
         const std::filesystem::path disk_cache_file_path = assets_fonts_directory / "font_catalog_cache.txt";
 
-        // BƯỚC 1: ĐỌC CACHE TỪ ASSETS/FONTS/FONT_CATALOG_CACHE.TXT
-        if (load_font_catalog_from_disk_cache(disk_cache_file_path, operating_system_font_catalog) == true) {
+        operating_system_font_catalog.clear();
+        if (load_font_catalog_from_disk_cache(
+                disk_cache_file_path,
+                assets_fonts_directory,
+                operating_system_font_catalog)) {
             is_catalog_initialized = true;
             return;
         }
 
-        // BƯỚC 2: QUÉT HỆ ĐIỀU HÀNH NẾU CHƯA CÓ CACHE
-        std::cerr << "[FontCatalogResolver Info] Bat dau quet he thong de lap chi muc phong chu toan dien...\n";
+        operating_system_font_catalog.clear();
+        LayoutLogger::get_global_logger_instance().log_info(
+            "FontCatalogResolver",
+            "Bat dau quet he thong de lap chi muc phong chu toan dien..."
+        );
 
-#ifdef _WIN32
-        const char* windows_directory_environment = std::getenv("WINDIR");
-        if (windows_directory_environment != nullptr) {
-            const std::filesystem::path system_fonts_directory = 
-                std::filesystem::path(windows_directory_environment) / "Fonts";
-
-            scan_windows_registry_font_key(
-                HKEY_LOCAL_MACHINE, 
-                L"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Fonts", 
-                system_fonts_directory, 
-                operating_system_font_catalog
-            );
-        } else {
-            std::cerr << "[FontCatalogResolver Error] Bien moi truong WINDIR khong ton tai tren Windows.\n";
-        }
-
-        const char* local_app_data_environment = std::getenv("LOCALAPPDATA");
-        if (local_app_data_environment != nullptr) {
-            const std::filesystem::path user_fonts_directory = 
-                std::filesystem::path(local_app_data_environment) / "Microsoft" / "Windows" / "Fonts";
-
-            scan_windows_registry_font_key(
-                HKEY_CURRENT_USER, 
-                L"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Fonts", 
-                user_fonts_directory, 
-                operating_system_font_catalog
-            );
-        }
-#else
         FT_Library freetype_library_instance = nullptr;
         const FT_Error freetype_init_error = FT_Init_FreeType(&freetype_library_instance);
         if (freetype_init_error == 0 && freetype_library_instance != nullptr) {
-#if defined(__APPLE__)
-            scan_font_directory_recursively_with_freetype("/System/Library/Fonts", freetype_library_instance, operating_system_font_catalog);
-            scan_font_directory_recursively_with_freetype("/Library/Fonts", freetype_library_instance, operating_system_font_catalog);
+            std::unordered_set<std::string> already_indexed_file_paths;
+            std::unordered_map<std::string, int> catalog_candidate_priority_scores;
+
+            // Quet thu muc assets/fonts ban dia truoc de uu tien khi diem so bang nhau
+            scan_font_directory_recursively_with_freetype(
+                assets_fonts_directory,
+                freetype_library_instance,
+                already_indexed_file_paths,
+                operating_system_font_catalog,
+                catalog_candidate_priority_scores
+            );
+
+#ifdef _WIN32
+            const char* windows_directory_environment = std::getenv("WINDIR");
+            if (windows_directory_environment != nullptr) {
+                const std::filesystem::path system_fonts_directory =
+                    std::filesystem::path(windows_directory_environment) / "Fonts";
+
+                scan_windows_registry_font_key(
+                    HKEY_LOCAL_MACHINE,
+                    L"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Fonts",
+                    system_fonts_directory,
+                    freetype_library_instance,
+                    already_indexed_file_paths,
+                    operating_system_font_catalog,
+                    catalog_candidate_priority_scores
+                );
+                scan_font_directory_recursively_with_freetype(
+                    system_fonts_directory,
+                    freetype_library_instance,
+                    already_indexed_file_paths,
+                    operating_system_font_catalog,
+                    catalog_candidate_priority_scores
+                );
+            } else {
+                LayoutLogger::get_global_logger_instance().log_error(
+                    "FontCatalogResolver",
+                    "Bien moi truong WINDIR khong ton tai tren Windows."
+                );
+            }
+
+            const char* local_app_data_environment = std::getenv("LOCALAPPDATA");
+            if (local_app_data_environment != nullptr) {
+                const std::filesystem::path user_fonts_directory =
+                    std::filesystem::path(local_app_data_environment) / "Microsoft" / "Windows" / "Fonts";
+
+                scan_windows_registry_font_key(
+                    HKEY_CURRENT_USER,
+                    L"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Fonts",
+                    user_fonts_directory,
+                    freetype_library_instance,
+                    already_indexed_file_paths,
+                    operating_system_font_catalog,
+                    catalog_candidate_priority_scores
+                );
+                scan_font_directory_recursively_with_freetype(
+                    user_fonts_directory,
+                    freetype_library_instance,
+                    already_indexed_file_paths,
+                    operating_system_font_catalog,
+                    catalog_candidate_priority_scores
+                );
+            }
+#elif defined(__APPLE__)
+            scan_font_directory_recursively_with_freetype(
+                "/System/Library/Fonts",
+                freetype_library_instance,
+                already_indexed_file_paths,
+                operating_system_font_catalog,
+                catalog_candidate_priority_scores
+            );
+            scan_font_directory_recursively_with_freetype(
+                "/Library/Fonts",
+                freetype_library_instance,
+                already_indexed_file_paths,
+                operating_system_font_catalog,
+                catalog_candidate_priority_scores
+            );
 
             const char* user_home_directory = std::getenv("HOME");
             if (user_home_directory != nullptr) {
                 scan_font_directory_recursively_with_freetype(
-                    std::filesystem::path(user_home_directory) / "Library" / "Fonts", 
-                    freetype_library_instance, 
-                    operating_system_font_catalog
+                    std::filesystem::path(user_home_directory) / "Library" / "Fonts",
+                    freetype_library_instance,
+                    already_indexed_file_paths,
+                    operating_system_font_catalog,
+                    catalog_candidate_priority_scores
                 );
             }
 #else
-            scan_font_directory_recursively_with_freetype("/usr/share/fonts", freetype_library_instance, operating_system_font_catalog);
-            scan_font_directory_recursively_with_freetype("/usr/local/share/fonts", freetype_library_instance, operating_system_font_catalog);
+            scan_font_directory_recursively_with_freetype(
+                "/usr/share/fonts",
+                freetype_library_instance,
+                already_indexed_file_paths,
+                operating_system_font_catalog,
+                catalog_candidate_priority_scores
+            );
+            scan_font_directory_recursively_with_freetype(
+                "/usr/local/share/fonts",
+                freetype_library_instance,
+                already_indexed_file_paths,
+                operating_system_font_catalog,
+                catalog_candidate_priority_scores
+            );
 
             const char* user_home_directory = std::getenv("HOME");
             if (user_home_directory != nullptr) {
                 scan_font_directory_recursively_with_freetype(
-                    std::filesystem::path(user_home_directory) / ".local" / "share" / "fonts", 
-                    freetype_library_instance, 
-                    operating_system_font_catalog
+                    std::filesystem::path(user_home_directory) / ".local" / "share" / "fonts",
+                    freetype_library_instance,
+                    already_indexed_file_paths,
+                    operating_system_font_catalog,
+                    catalog_candidate_priority_scores
                 );
                 scan_font_directory_recursively_with_freetype(
-                    std::filesystem::path(user_home_directory) / ".fonts", 
-                    freetype_library_instance, 
-                    operating_system_font_catalog
+                    std::filesystem::path(user_home_directory) / ".fonts",
+                    freetype_library_instance,
+                    already_indexed_file_paths,
+                    operating_system_font_catalog,
+                    catalog_candidate_priority_scores
                 );
             }
 #endif
+
             FT_Done_FreeType(freetype_library_instance);
         } else {
-            std::cerr << "[FontCatalogResolver Error] Khong the khoi tao thu vien FreeType. Ma loi: " 
-                      << freetype_init_error << "\n";
-        }
-#endif
-
-        // QUÉT THƯ MỤC ASSETS/FONTS BẢN ĐỊA CỦA DỰ ÁN
-        try {
-            if (std::filesystem::exists(assets_fonts_directory) == true) {
-                for (const auto& directory_entry : std::filesystem::directory_iterator(assets_fonts_directory)) {
-                    if (directory_entry.is_regular_file() == true) {
-                        const std::filesystem::path font_file_path = directory_entry.path();
-                        const std::string file_extension = font_file_path.extension().string();
-
-                        if (file_extension == ".ttf" || file_extension == ".otf" || file_extension == ".ttc") {
-                            const std::string stem_name = font_file_path.stem().string();
-                            operating_system_font_catalog[normalize_font_family_name(stem_name)] = font_file_path;
-                        }
-                    }
-                }
-            }
-        } catch (const std::exception& exception_instance) {
-            std::cerr << "[FontCatalogResolver Error] Ngoai le khi duyet thu muc assets/fonts: " 
-                      << exception_instance.what() << "\n";
+            LayoutLogger::get_global_logger_instance().log_error(
+                "FontCatalogResolver",
+                "Khong the khoi tao thu vien FreeType. Ma loi: " + std::to_string(freetype_init_error)
+            );
         }
 
-        // BƯỚC 3: LƯU BỘ NHỚ ĐỆM RA TẬP TIN
         save_font_catalog_to_disk_cache(disk_cache_file_path, operating_system_font_catalog);
-
         is_catalog_initialized = true;
     }
 
+    bool FontCatalogResolver::try_find_exact_or_regular_locked(
+        const std::string& font_family_name,
+        bool is_bold,
+        bool is_italic,
+        ResolvedFontFaceDescriptor& output_descriptor
+    ) const {
+        const std::string normalized_family = normalize_font_family_name(font_family_name);
+        if (normalized_family.empty()) {
+            return false;
+        }
+
+        const std::string exact_variant_key = build_font_lookup_key(normalized_family, is_bold, is_italic);
+        const auto exact_iterator = operating_system_font_catalog.find(exact_variant_key);
+        if (exact_iterator != operating_system_font_catalog.end() &&
+            std::filesystem::exists(exact_iterator->second.font_file_path)) {
+            output_descriptor = exact_iterator->second;
+            return true;
+        }
+
+        if (is_bold || is_italic) {
+            const std::string regular_key = build_font_lookup_key(normalized_family, false, false);
+            const auto regular_iterator = operating_system_font_catalog.find(regular_key);
+            if (regular_iterator != operating_system_font_catalog.end() &&
+                std::filesystem::exists(regular_iterator->second.font_file_path)) {
+                output_descriptor = regular_iterator->second;
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    FontResolutionResult FontCatalogResolver::resolve_font_with_fallback_locked(
+        const std::string& font_family_name,
+        bool is_bold,
+        bool is_italic,
+        bool allow_substitution
+    ) {
+        FontResolutionResult result;
+        result.requested_family_name = font_family_name;
+
+        if (font_family_name.empty()) {
+            result.resolution_status = FontResolutionStatus::NotFound;
+            result.diagnostic_message = "Ten phong chu yeu cau bi rong.";
+            LayoutLogger::get_global_logger_instance().log_error(
+                "FontCatalogResolver",
+                result.diagnostic_message
+            );
+            return result;
+        }
+
+        initialize_catalog_if_needed_locked();
+
+        // Nấc 1: Phông gốc
+        if (try_find_exact_or_regular_locked(font_family_name, is_bold, is_italic, result.face_descriptor)) {
+            result.resolution_status = FontResolutionStatus::ExactMatch;
+            return result;
+        }
+
+        if (!allow_substitution) {
+            result.resolution_status = FontResolutionStatus::NotFound;
+            result.diagnostic_message =
+                "Khong tim thay phong chu goc '" + font_family_name +
+                "' (Bold: " + (is_bold ? "Co" : "Khong") +
+                ", Italic: " + (is_italic ? "Co" : "Khong") + ").";
+            return result;
+        }
+
+        // Nấc 2: Phông đồng kích thước (Metric-compatible)
+        const std::vector<std::string> metric_candidates =
+            get_metric_compatible_substitute_candidates(font_family_name);
+        for (const std::string& candidate_family : metric_candidates) {
+            if (try_find_exact_or_regular_locked(candidate_family, is_bold, is_italic, result.face_descriptor)) {
+                result.resolution_status = FontResolutionStatus::MetricCompatibleSubstitute;
+                result.diagnostic_message =
+                    "Thay the phong '" + font_family_name + "' bang phong dong kich thuoc '" +
+                    result.face_descriptor.resolved_family_name + "'.";
+                return result;
+            }
+        }
+
+        // Nấc 3: Phông dự phòng mặc định trên hệ thống hoặc assets/fonts
+        const std::vector<std::string> default_fallback_families = {
+            "Noto Sans", "Liberation Sans", "DejaVu Sans", "Noto Serif"
+        };
+        for (const std::string& fallback_family : default_fallback_families) {
+            if (try_find_exact_or_regular_locked(fallback_family, is_bold, is_italic, result.face_descriptor)) {
+                result.resolution_status = FontResolutionStatus::FallbackDefault;
+                result.diagnostic_message =
+                    "Thay the phong '" + font_family_name + "' bang phong du phong mac dinh '" +
+                    result.face_descriptor.resolved_family_name + "'.";
+                return result;
+            }
+        }
+
+        for (const auto& [lookup_key, candidate_descriptor] : operating_system_font_catalog) {
+            (void)lookup_key;
+            if (!candidate_descriptor.is_bold && !candidate_descriptor.is_italic &&
+                std::filesystem::exists(candidate_descriptor.font_file_path)) {
+                result.face_descriptor = candidate_descriptor;
+                result.resolution_status = FontResolutionStatus::FallbackDefault;
+                result.diagnostic_message =
+                    "Thay the phong '" + font_family_name + "' bang phong du phong san co '" +
+                    result.face_descriptor.resolved_family_name + "'.";
+                return result;
+            }
+        }
+
+        for (const auto& [lookup_key, candidate_descriptor] : operating_system_font_catalog) {
+            (void)lookup_key;
+            if (std::filesystem::exists(candidate_descriptor.font_file_path)) {
+                result.face_descriptor = candidate_descriptor;
+                result.resolution_status = FontResolutionStatus::FallbackDefault;
+                result.diagnostic_message =
+                    "Thay the phong '" + font_family_name + "' bang phong du phong san co '" +
+                    result.face_descriptor.resolved_family_name + "'.";
+                return result;
+            }
+        }
+
+        // Nấc 4: Không còn phông khả dụng nào
+        result.resolution_status = FontResolutionStatus::NotFound;
+        result.diagnostic_message =
+            "Khong tim thay phong chu '" + font_family_name +
+            "' va khong co bat ky phong thay the nao trong he thong hoac assets/fonts.";
+        return result;
+    }
+
     void FontCatalogResolver::force_refresh_catalog() {
+        std::lock_guard<std::mutex> lock_guard_instance(catalog_mutex);
         operating_system_font_catalog.clear();
         is_catalog_initialized = false;
-        initialize_catalog_if_needed();
+        initialize_catalog_if_needed_locked();
     }
 
     bool FontCatalogResolver::is_font_available(
@@ -465,7 +1183,7 @@ namespace CoreLogic {
         bool is_italic
     ) {
         const std::filesystem::path font_path = resolve_font_file_path(font_family_name, is_bold, is_italic);
-        return font_path.empty() == false && std::filesystem::exists(font_path) == true;
+        return !font_path.empty() && std::filesystem::exists(font_path);
     }
 
     std::filesystem::path FontCatalogResolver::resolve_font_file_path(
@@ -473,44 +1191,100 @@ namespace CoreLogic {
         bool is_bold,
         bool is_italic
     ) {
-        if (font_family_name.empty() == true) {
-            std::cerr << "[FontCatalogResolver Error] Ten phong chu yeu cau bi rong.\n";
+        std::lock_guard<std::mutex> lock_guard_instance(catalog_mutex);
+        const FontResolutionResult result =
+            resolve_font_with_fallback_locked(font_family_name, is_bold, is_italic, false);
+        if (result.resolution_status == FontResolutionStatus::NotFound) {
+            LayoutLogger::get_global_logger_instance().log_warning(
+                "FontCatalogResolver",
+                "Khong tim thay tap tin phong chu cho: '" + font_family_name +
+                "' (Bold: " + (is_bold ? "Co" : "Khong") +
+                ", Italic: " + (is_italic ? "Co" : "Khong") +
+                ") trong danh ba he thong va assets/fonts."
+            );
             return {};
         }
+        return result.face_descriptor.font_file_path;
+    }
 
-        initialize_catalog_if_needed();
+    FontResolutionResult FontCatalogResolver::resolve_font_with_fallback(
+        const std::string& font_family_name,
+        bool is_bold,
+        bool is_italic,
+        bool allow_substitution
+    ) {
+        std::lock_guard<std::mutex> lock_guard_instance(catalog_mutex);
+        return resolve_font_with_fallback_locked(
+            font_family_name,
+            is_bold,
+            is_italic,
+            allow_substitution
+        );
+    }
 
-        std::string variant_suffix = "";
-        if (is_bold == true && is_italic == true) {
-            variant_suffix = "bolditalic";
-        } else if (is_bold == true) {
-            variant_suffix = "bold";
-        } else if (is_italic == true) {
-            variant_suffix = "italic";
-        }
+    std::size_t FontCatalogResolver::get_indexed_font_count() {
+        std::lock_guard<std::mutex> lock_guard_instance(catalog_mutex);
+        initialize_catalog_if_needed_locked();
+        return operating_system_font_catalog.size();
+    }
 
-        const std::string normalized_base_name = normalize_font_family_name(font_family_name);
+    std::filesystem::path FontCatalogResolver::get_assets_fonts_directory_path() {
+        return resolve_assets_fonts_directory_path_internal();
+    }
 
-        // 1. Tìm biến thể chính xác
-        if (variant_suffix.empty() == false) {
-            const auto variant_iterator = operating_system_font_catalog.find(normalized_base_name + variant_suffix);
-            if (variant_iterator != operating_system_font_catalog.end()) {
-                return variant_iterator->second;
+    std::vector<std::string> FontCatalogResolver::get_missing_common_font_families_locked() {
+        initialize_catalog_if_needed_locked();
+
+        struct EssentialFontGroup {
+            std::string group_description;
+            std::vector<std::string> candidate_families;
+        };
+
+        const std::vector<EssentialFontGroup> essential_groups = {
+            { "Serif (Times New Roman / Liberation Serif / Tinos / Noto Serif)",
+              { "Times New Roman", "Liberation Serif", "Tinos", "Noto Serif", "DejaVu Serif" } },
+            { "Sans-Serif (Arial / Liberation Sans / Arimo / Noto Sans)",
+              { "Arial", "Helvetica", "Liberation Sans", "Arimo", "Noto Sans", "DejaVu Sans" } },
+            { "Monospace (Courier New / Liberation Mono / Cousine / Noto Sans Mono)",
+              { "Courier New", "Consolas", "Liberation Mono", "Cousine", "Noto Sans Mono", "DejaVu Sans Mono" } },
+            { "Calibri-Compatible (Calibri / Carlito / Liberation Sans / Noto Sans)",
+              { "Calibri", "Carlito", "Liberation Sans", "Noto Sans" } },
+            { "Cambria-Compatible (Cambria / Caladea / Liberation Serif / Noto Serif)",
+              { "Cambria", "Caladea", "Liberation Serif", "Noto Serif" } },
+            { "Wide Unicode / Vietnamese (Noto Sans / DejaVu Sans)",
+              { "Noto Sans", "DejaVu Sans" } }
+        };
+
+        std::vector<std::string> missing_groups;
+        ResolvedFontFaceDescriptor unused_descriptor;
+        for (const EssentialFontGroup& group : essential_groups) {
+            bool has_any_member = false;
+            for (const std::string& candidate_family : group.candidate_families) {
+                if (try_find_exact_or_regular_locked(candidate_family, false, false, unused_descriptor)) {
+                    has_any_member = true;
+                    break;
+                }
+            }
+            if (!has_any_member) {
+                missing_groups.push_back(group.group_description);
             }
         }
 
-        // 2. Tìm phông cơ sở chính xác
-        const auto base_iterator = operating_system_font_catalog.find(normalized_base_name);
-        if (base_iterator != operating_system_font_catalog.end()) {
-            return base_iterator->second;
-        }
-
-        // BÁO LỖI VÀ TRẢ VỀ RỖNG ĐỂ CHỪA KHOẢNG TRẮNG, KHÔNG ÉP PHÔNG
-        std::cerr << "[FontCatalogResolver Warning] Khong tim thay tap tin phong chu cho: '" 
-                  << font_family_name << "' (Bold: " << (is_bold ? "Co" : "Khong") 
-                  << ", Italic: " << (is_italic ? "Co" : "Khong") 
-                  << ") trong danh ba he thong va assets/fonts. Tra ve rong de giu khoang trang.\n";
-        return {};
+        return missing_groups;
     }
 
-} // Kết thúc không gian tên CoreLogic
+    std::vector<std::string> FontCatalogResolver::get_missing_common_font_families() {
+        std::lock_guard<std::mutex> lock_guard_instance(catalog_mutex);
+        return get_missing_common_font_families_locked();
+    }
+
+    bool FontCatalogResolver::has_common_font_pack_ready() {
+        std::lock_guard<std::mutex> lock_guard_instance(catalog_mutex);
+        initialize_catalog_if_needed_locked();
+        if (operating_system_font_catalog.empty()) {
+            return false;
+        }
+        return get_missing_common_font_families_locked().empty();
+    }
+
+} // namespace CoreLogic

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>CoreVisualHarness — Báo cáo Trực quan Cô lập</title>
+<style>
+body {
+  margin: 0;
+  padding: 32px;
+  background: #f1f5f9;
+  color: #0f172a;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+.header-card {
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 20px 24px;
+  border-radius: 12px;
+  margin-bottom: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.header-card h1 { margin: 0 0 6px 0; font-size: 20px; }
+.header-card p { margin: 0; color: #cbd5e1; font-size: 13px; }
+.summary-pill {
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 13px;
+}
+.pill-pass { background: #16a34a; color: #ffffff; }
+.pill-fail { background: #dc2626; color: #ffffff; }
+table.index-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #ffffff;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+  font-size: 14px;
+}
+table.index-table th, table.index-table td {
+  padding: 12px 14px;
+  text-align: left;
+  border-bottom: 1px solid #e2e8f0;
+  vertical-align: top;
+}
+table.index-table th {
+  background: #f8fafc;
+  color: #334155;
+  font-size: 13px;
+}
+table.index-table a {
+  color: #2563eb;
+  font-weight: 600;
+  text-decoration: none;
+}
+table.index-table a:hover { text-decoration: underline; }
+.status-pass { color: #16a34a; font-weight: 700; }
+.status-fail { color: #dc2626; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="header-card">
+  <div>
+    <h1>CoreVisualHarness — Báo cáo Trực quan 4 Pha Core</h1>
+    <p>Mock Reader + Mock SVG/HTML Writer trung thực tuyệt đối (không PoDoFo, không Reader/Writer thật).</p>
+  </div>
+  <div class="summary-pill pill-pass">Đạt 7 / 7 kịch bản</div>
+</div>
+<table class="index-table">
+  <thead>
+    <tr>
+      <th>Kịch bản</th>
+      <th>Mô tả</th>
+      <th>Số trang</th>
+      <th>Info</th>
+      <th>Warning</th>
+      <th>Error</th>
+      <th>Critical</th>
+      <th>Bất biến Hình học</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="01_typography_and_vietnamese.html">01 - Kiểu chữ, Tiếng Việt &amp; Danh sách</a></td>
+      <td>Kiểm chứng tiếng Việt có dấu nhiều dòng, 4 kiểu căn lề, thụt lề, chữ hoa toàn bộ, chữ hoa nhỏ, chỉ số trên/dưới, gạch chân, gạch ngang, tô nền và danh sách thụt lề treo.</td>
+      <td>1</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td class="status-pass">PASS</td>
+    </tr>
+    <tr>
+      <td><a href="02_tabs_and_pagination_rules.html">02 - Điểm dừng Tab &amp; Luật phân trang</a></td>
+      <td>Kiểm chứng TabStop (Left, Center, Right, Decimal) kể cả tràn lề phải tự xuống dòng, đoạn có shading + borders cắt đôi qua 2 trang, widow/orphan, keep_lines, keep_with_next, và page_break_before / page_break_after (kể cả ở đoạn cuối).</td>
+      <td>4</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td class="status-pass">PASS</td>
+    </tr>
+    <tr>
+      <td><a href="03_tables_complex_multipage.html">03 - Bảng phức tạp nhiều trang &amp; Gộp ô</a></td>
+      <td>Bảng &gt;= 3 trang có lặp hàng tiêu đề (is_header_row), hàng không tách (cannot_split), hàng dài cắt đồng bộ đa cột, column_span = 2, row_span = 2 &amp; 3, căn dọc Top/Middle/Bottom, màu nền ô, viền riêng và bảng lồng bảng.</td>
+      <td>4</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td class="status-pass">PASS</td>
+    </tr>
+    <tr>
+      <td><a href="04_images_and_fail_visible_errors.html">04 - Hình ảnh, Fail-Visible &amp; Thay thế phông (SubstituteWithWarning)</a></td>
+      <td>Kiểm chứng ảnh inline (Left/Center/Right + tự co tỷ lệ), ảnh floating, ảnh mất tệp Fail-Visible, phông không tồn tại (NonExistentGhostFont_999) và đoạn chứa &#39;\t&#39; thiếu default_tab_stop.</td>
+      <td>2</td>
+      <td>0</td>
+      <td>1</td>
+      <td>3</td>
+      <td>0</td>
+      <td class="status-pass">PASS</td>
+    </tr>
+    <tr>
+      <td><a href="04_images_and_fail_visible_errors_reserve_blank.html">04b - Hình ảnh, Fail-Visible &amp; Chừa khoảng trống (ReserveBlankSpace)</a></td>
+      <td>Kiểm chứng ảnh inline (Left/Center/Right + tự co tỷ lệ), ảnh floating, ảnh mất tệp Fail-Visible, phông không tồn tại (NonExistentGhostFont_999) và đoạn chứa &#39;\t&#39; thiếu default_tab_stop.</td>
+      <td>2</td>
+      <td>0</td>
+      <td>0</td>
+      <td>4</td>
+      <td>0</td>
+      <td class="status-pass">PASS</td>
+    </tr>
+    <tr>
+      <td><a href="05_multisection_headers_footers.html">05 - Đa Section &amp; Header/Footer động</a></td>
+      <td>Section 1 khổ dọc (&gt;= 3 trang) dùng đủ 3 khe First/Even/Default cho Header &amp; Footer; Section 2 chuyển khổ ngang (&gt;= 2 trang) qua InputSectionBreak; kiểm chứng PAGE, NUMPAGES, SECTIONPAGES.</td>
+      <td>7</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td class="status-pass">PASS</td>
+    </tr>
+    <tr>
+      <td><a href="06_stress_and_adversarial.html">06 - Ca dị tật &amp; Kiểm thử chịu tải 20-25 trang</a></td>
+      <td>Kiểm chứng chốt chặn chống lặp vô hạn khi chiều cao 1 dòng vượt chiều cao trang, cụm row_span cao hơn cả trang trống, kèm tài liệu dài ~20-25 trang trộn đoạn văn và bảng.</td>
+      <td>21</td>
+      <td>0</td>
+      <td>3</td>
+      <td>0</td>
+      <td>0</td>
+      <td class="status-pass">PASS</td>
+    </tr>
+  </tbody>
+</table>
+</body>
+</html>

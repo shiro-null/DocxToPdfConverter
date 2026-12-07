@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>04 - Hình ảnh, Fail-Visible &amp; Thay thế phông (SubstituteWithWarning) — CoreVisualHarness</title>
+<style>
+@font-face {
+  font-family: 'VisualHarnessFont_0';
+  src: url('file:///mnt/Data/Documents/vsc/c_c%2B%2B/tool_pdf/build-linux/assets/fonts/NotoSans-Bold.ttf');
+  font-weight: bold;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'VisualHarnessFont_1';
+  src: url('file:///mnt/Data/Documents/vsc/c_c%2B%2B/tool_pdf/build-linux/assets/fonts/NotoSans-Regular.ttf');
+  font-weight: normal;
+  font-style: normal;
+}
+
+body {
+  margin: 0;
+  padding: 24px;
+  background: #e2e8f0;
+  color: #0f172a;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 14px 20px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.25);
+}
+.toolbar h1 {
+  margin: 0 0 4px 0;
+  font-size: 18px;
+}
+.toolbar p {
+  margin: 0;
+  font-size: 13px;
+  color: #cbd5e1;
+}
+.toolbar-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.toolbar a {
+  color: #38bdf8;
+  text-decoration: none;
+  font-weight: 600;
+}
+.toggle-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #1e293b;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.badge-pass { background: #16a34a; color: #ffffff; }
+.badge-fail { background: #dc2626; color: #ffffff; }
+.pages-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+.page-wrapper {
+  background: #cbd5e1;
+  padding: 8px;
+  border-radius: 6px;
+}
+.page-caption {
+  font-size: 12px;
+  font-weight: 600;
+  color: #334155;
+  margin-bottom: 6px;
+}
+svg.pdf-page-svg {
+  display: block;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.2);
+  background: #ffffff;
+}
+body.debug-overlay-hidden .debug-overlay-layer {
+  display: none;
+}
+.panel {
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 18px 20px;
+  margin-top: 24px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+}
+.panel h2 {
+  margin-top: 0;
+  font-size: 16px;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 8px;
+}
+table.diag-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+table.diag-table th, table.diag-table td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid #e2e8f0;
+  vertical-align: top;
+}
+table.diag-table th {
+  background: #f8fafc;
+  color: #334155;
+}
+.sev-info { color: #0284c7; font-weight: 600; }
+.sev-warn { color: #d97706; font-weight: 600; }
+.sev-error { color: #dc2626; font-weight: 700; }
+.sev-critical { color: #991b1b; font-weight: 800; background: #fee2e2; }
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 12px;
+  margin-bottom: 16px;
+  background: #ffffff;
+  padding: 10px 14px;
+  border-radius: 8px;
+}
+.legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.swatch { width: 14px; height: 14px; display: inline-block; border: 1px solid #475569; }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <div>
+    <h1>04 - Hình ảnh, Fail-Visible &amp; Thay thế phông (SubstituteWithWarning)</h1>
+    <p>Kiểm chứng ảnh inline (Left/Center/Right + tự co tỷ lệ), ảnh floating, ảnh mất tệp Fail-Visible, phông không tồn tại (NonExistentGhostFont_999) và đoạn chứa &#39;\t&#39; thiếu default_tab_stop.</p>
+  </div>
+  <div class="toolbar-controls">
+    <a href="index.html">&larr; Danh sách kịch bản</a>
+    <label class="toggle-label">
+      <input type="checkbox" id="toggle-debug-overlay" checked />
+      <span>Hiện Debug Overlay</span>
+    </label>
+    <span class="badge badge-pass">GEOMETRY PASS (2 trang)</span>
+  </div>
+</div>
+<div class="legend">
+  <span class="legend-item"><span class="swatch" style="border: 1.5px dashed #2563eb; background: transparent;"></span> Lề nội dung (PageSetup)</span>
+  <span class="legend-item"><span class="swatch" style="border: 1px solid #0f766e; background: transparent;"></span> Body</span>
+  <span class="legend-item"><span class="swatch" style="border: 1px solid #7c3aed; background: transparent;"></span> HeaderBand</span>
+  <span class="legend-item"><span class="swatch" style="border: 1px solid #d97706; background: transparent;"></span> FooterBand</span>
+  <span class="legend-item"><span class="swatch" style="border: 1.5px dashed #dc2626; background: rgba(220,38,38,0.08);"></span> Khối lỗi Fail-Visible (is_layout_valid=false)</span>
+</div>
+<div class="pages-container">
+<div class="page-wrapper">
+  <div class="page-caption">Trang 1 / 2 (595.28 &times; 841.89 pt)</div>
+  <svg class="pdf-page-svg" xmlns="http://www.w3.org/2000/svg" width="595.28pt" height="841.89pt" viewBox="0 0 595.28 841.89">
+    <rect x="0" y="0" width="595.28" height="841.89" fill="#ffffff" />
+    <image href="file:///mnt/Data/Documents/vsc/c_c%2B%2B/tool_pdf/test_data/visual_reports/assets/valid_sample_image.png" x="60.00" y="148.40" width="96.00" height="72.00" preserveAspectRatio="none" />
+    <image href="file:///mnt/Data/Documents/vsc/c_c%2B%2B/tool_pdf/test_data/visual_reports/assets/valid_sample_image.png" x="249.64" y="249.20" width="96.00" height="72.00" preserveAspectRatio="none" />
+    <image href="file:///mnt/Data/Documents/vsc/c_c%2B%2B/tool_pdf/test_data/visual_reports/assets/valid_sample_image.png" x="439.28" y="350.00" width="96.00" height="72.00" preserveAspectRatio="none" />
+    <image href="file:///mnt/Data/Documents/vsc/c_c%2B%2B/tool_pdf/test_data/visual_reports/assets/valid_sample_image.png" x="60.00" y="450.80" width="475.28" height="158.43" preserveAspectRatio="none" />
+    <image href="file:///mnt/Data/Documents/vsc/c_c%2B%2B/tool_pdf/test_data/visual_reports/assets/valid_sample_image.png" x="420.00" y="619.23" width="80.00" height="60.00" preserveAspectRatio="none" transform="rotate(15.00 460.00 649.23)" />
+    <text xml:space="preserve" x="146.81" y="87.00" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="14.00" font-weight="bold" font-style="normal" fill="#000000">04 - Hình ảnh, Fail-Visible &amp; Thay thế phông</text>
+    <text xml:space="preserve" x="210.19" y="109.80" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="14.00" font-weight="bold" font-style="normal" fill="#000000">(SubstituteWithWarning)</text>
+    <text xml:space="preserve" x="60.00" y="139.60" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="10.50" font-weight="normal" font-style="normal" fill="#000000">Ảnh inline căn trái (96x72 pt):</text>
+    <text xml:space="preserve" x="60.00" y="240.40" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="10.50" font-weight="normal" font-style="normal" fill="#000000">Ảnh inline căn giữa (96x72 pt):</text>
+    <text xml:space="preserve" x="60.00" y="341.20" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="10.50" font-weight="normal" font-style="normal" fill="#000000">Ảnh inline căn phải (96x72 pt):</text>
+    <text xml:space="preserve" x="60.00" y="442.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="10.50" font-weight="normal" font-style="normal" fill="#000000">Ảnh quá rộng (900x300 pt) buộc co tỷ lệ theo chiều rộng khả dụng:</text>
+    <text xml:space="preserve" x="60.00" y="631.23" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Đoạn văn ngay sau ảnh floating (offset_x=360, offset_y=0, xoay 15</text>
+    <text xml:space="preserve" x="60.00" y="649.23" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">độ): đoạn này không được bị ảnh floating đẩy xuống dòng chảy</text>
+    <text xml:space="preserve" x="60.00" y="667.23" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">dọc.</text>
+    <text xml:space="preserve" x="60.00" y="721.23" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="10.50" font-weight="normal" font-style="normal" fill="#000000">Ảnh mất tệp có kích thước hợp lệ (180x70 pt) — phải chừa trống đúng kích thước và vẽ khung</text>
+    <text xml:space="preserve" x="60.00" y="738.03" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="10.50" font-weight="normal" font-style="normal" fill="#000000">đỏ cảnh báo:</text>
+    <g class="debug-overlay-layer">
+      <rect x="60.00" y="72.00" width="475.28" height="697.89" fill="none" stroke="#2563eb" stroke-width="0.9" stroke-dasharray="6,4" />
+      <g>
+        <rect x="146.81" y="74.40" width="301.66" height="20.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="146.81" y1="87.00" x2="448.47" y2="87.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] 04 - Hình ảnh, Fail-Visible &amp; Thay thế phông | Font: Noto Sans (14.00pt)</title>
+      </g>
+      <g>
+        <rect x="210.19" y="97.20" width="174.89" height="20.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="210.19" y1="109.80" x2="385.09" y2="109.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] (SubstituteWithWarning) | Font: Noto Sans (14.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="130.15" width="143.22" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="139.60" x2="203.22" y2="139.60" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Ảnh inline căn trái (96x72 pt): | Font: Noto Sans (10.50pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="230.95" width="148.81" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="240.40" x2="208.81" y2="240.40" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Ảnh inline căn giữa (96x72 pt): | Font: Noto Sans (10.50pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="331.75" width="148.22" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="341.20" x2="208.22" y2="341.20" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Ảnh inline căn phải (96x72 pt): | Font: Noto Sans (10.50pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="432.55" width="328.44" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="442.00" x2="388.44" y2="442.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Ảnh quá rộng (900x300 pt) buộc co tỷ lệ theo chiều rộng khả dụng: | Font: Noto Sans (10.50pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="621.33" width="339.25" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="631.23" x2="399.25" y2="631.23" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Đoạn văn ngay sau ảnh floating (offset_x=360, offset_y=0, xoay 15 | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="639.33" width="326.70" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="649.23" x2="386.70" y2="649.23" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] độ): đoạn này không được bị ảnh floating đẩy xuống dòng chảy | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="657.33" width="21.66" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="667.23" x2="81.66" y2="667.23" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] dọc. | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="711.78" width="459.94" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="721.23" x2="519.94" y2="721.23" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Ảnh mất tệp có kích thước hợp lệ (180x70 pt) — phải chừa trống đúng kích thước và vẽ khung | Font: Noto Sans (10.50pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="728.58" width="63.73" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="738.03" x2="123.73" y2="738.03" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] đỏ cảnh báo: | Font: Noto Sans (10.50pt)</title>
+      </g>
+    </g>
+  </svg>
+</div>
+<div class="page-wrapper">
+  <div class="page-caption">Trang 2 / 2 (595.28 &times; 841.89 pt)</div>
+  <svg class="pdf-page-svg" xmlns="http://www.w3.org/2000/svg" width="595.28pt" height="841.89pt" viewBox="0 0 595.28 841.89">
+    <rect x="0" y="0" width="595.28" height="841.89" fill="#ffffff" />
+    <g>
+      <defs>
+        <clipPath id="fail_visible_image_clip_p2_i0">
+          <rect x="207.64" y="72.00" width="180.00" height="70.00" />
+        </clipPath>
+      </defs>
+      <rect x="207.64" y="72.00" width="180.00" height="70.00" fill="rgba(220, 38, 38, 0.08)" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="5,3" />
+      <g clip-path="url(#fail_visible_image_clip_p2_i0)">
+        <text x="211.64" y="84.00" font-size="8" fill="#b91c1c">Section[0]/Body/Block[12](Image): Tap <tspan x="211.64" dy="10.00">tin hinh anh khong ton tai tren o dia:</tspan><tspan x="211.64" dy="10.00"> &#39;/nonexistent/visual_harness_missing_</tspan><tspan x="211.64" dy="10.00">file.png&#39;.</tspan></text>
+      </g>
+      <title>Section[0]/Body/Block[12](Image): Tap tin hinh anh khong ton tai tren o dia: &#39;/nonexistent/visual_harness_missing_file.png&#39;.</title>
+    </g>
+    <text xml:space="preserve" x="60.00" y="164.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Văn bản bình thường trước phông lỗi | Văn bản dùng NonExistentGhostFont_999</text>
+    <text xml:space="preserve" x="60.00" y="179.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">(ReserveBlankSpace phải ẩn chữ, giữ khoảng trống)</text>
+    <text xml:space="preserve" x="60.00" y="202.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Cột A</text>
+    <text xml:space="preserve" x="96.00" y="202.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Cột B (thiếu default_tab_stop_interval_in_points)</text>
+    <g class="debug-overlay-layer">
+      <rect x="60.00" y="72.00" width="475.28" height="697.89" fill="none" stroke="#2563eb" stroke-width="0.9" stroke-dasharray="6,4" />
+      <g>
+        <rect x="60.00" y="154.10" width="419.02" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="164.00" x2="479.02" y2="164.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Văn bản bình thường trước phông lỗi | Văn bản dùng NonExistentGhostFont_999 | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="169.10" width="266.48" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="179.00" x2="326.48" y2="179.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] (ReserveBlankSpace phải ẩn chữ, giữ khoảng trống) | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="192.10" width="27.47" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="202.00" x2="87.47" y2="202.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Cột A | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="96.00" y="192.10" width="247.97" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="96.00" y1="202.00" x2="343.97" y2="202.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Cột B (thiếu default_tab_stop_interval_in_points) | Font: Noto Sans (11.00pt)</title>
+      </g>
+    </g>
+  </svg>
+</div>
+</div>
+<div class="panel">
+  <h2>Kết quả Kiểm định Bất biến Hình học (ĐẠT)</h2>
+  <p>Không phát hiện vi phạm hình học nào (0 NaN/Inf, kích thước trang và phần tử hợp lệ).</p>
+</div>
+<div class="panel">
+  <h2>Bảng Chẩn đoán từ Core (Diagnostic Records: 4)</h2>
+  <table class="diag-table">
+    <thead><tr><th>Cấp độ</th><th>Thành phần</th><th>Trang</th><th>Tọa độ (X, Y)</th><th>Thông điệp</th></tr></thead>
+<tbody>
+    <tr><td class="sev-error">Error</td><td>BlockConversionAndAuditNormalizationPass</td><td>0</td><td>(0.00, 0.00)</td><td>Section[0]/Body/Block[12](Image): Tap tin hinh anh khong ton tai tren o dia: &#39;/nonexistent/visual_harness_missing_file.png&#39;.</td></tr>
+    <tr><td class="sev-error">Error</td><td>BlockConversionAndAuditNormalizationPass</td><td>0</td><td>(0.00, 0.00)</td><td>Section[0]/Body/Block[14](Paragraph): Doan van chua ky tu &#39;\t&#39; nhung thieu default_tab_stop_interval_in_points (&gt; 0) va tab_stops rong.</td></tr>
+    <tr><td class="sev-warn">Warning</td><td>ParagraphLayoutMeasurer</td><td>0</td><td>(0.00, 0.00)</td><td>Phong &#39;NonExistentGhostFont_999&#39; duoc thay the tam bang &#39;Noto Sans&#39;.</td></tr>
+    <tr><td class="sev-error">Error</td><td>ParagraphLayoutMeasurer</td><td>0</td><td>(0.00, 0.00)</td><td>Gap ky tu tab &#39;\t&#39; khi has_valid_default_tab_stop=false va sorted_tab_stops rong; da ghi loi va nhay tab du phong 36.0f.</td></tr>
+  </tbody></table>
+</div>
+
+<script>
+(function() {
+  var checkbox = document.getElementById('toggle-debug-overlay');
+  if (checkbox) {
+    checkbox.addEventListener('change', function() {
+      if (checkbox.checked) {
+        document.body.classList.remove('debug-overlay-hidden');
+      } else {
+        document.body.classList.add('debug-overlay-hidden');
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>

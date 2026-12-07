@@ -203,7 +203,7 @@ CoreLogic::DocumentDataInput DocxReader::Parse(const std::filesystem::path& docx
     }
 
     pugi::xml_node document_body_node = xml_document_object.child("w:document").child("w:body");
-    if (document_body_node == false) {
+    if (document_body_node.empty () == false) {
         std::cerr << "Canh bao: Khong tim thay the <w:body>!\n";
         return document_data_output;
     }

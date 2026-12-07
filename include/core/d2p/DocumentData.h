@@ -2,6 +2,7 @@
 #include <string>
 #include <vector>
 #include <variant>
+#include <unordered_map>
 #include <cstddef>
 
 namespace CoreLogic {
@@ -30,6 +31,9 @@ namespace CoreLogic {
     // PHẦN 2: DỮ LIỆU ĐẦU VÀO TỪ BỘ BÓC TÁCH XML (DOCX READER)
     // ========================================================
 
+    using DynamicAttributeValue = std::variant<bool, int, float, std::string>;
+    using DynamicAttributeMap = std::unordered_map<std::string, DynamicAttributeValue>;
+
     struct PageSetup {
         enum class PageOrientation { 
             Portrait, 
@@ -51,6 +55,7 @@ namespace CoreLogic {
         float header_distance_in_points = 0.0f;
         float footer_distance_in_points = 0.0f;
         int column_count = 1;
+        DynamicAttributeMap extension_attributes;
     };
 
     struct HeaderFooterReference {
@@ -76,6 +81,13 @@ namespace CoreLogic {
 
     enum class VerticalAlignment {
         Baseline, Superscript, Subscript
+    };
+
+    enum class DynamicFieldType {
+        None,
+        PageNumber,
+        TotalPages,
+        SectionPages
     };
 
     struct InputTextRun {
@@ -105,6 +117,9 @@ namespace CoreLogic {
         std::string complex_script_font = "";
         float complex_script_font_size = 0.0f;
         std::string language = "";
+        DynamicFieldType dynamic_field_type = DynamicFieldType::None;
+        std::string dynamic_field_instruction = "";
+        DynamicAttributeMap extension_attributes;
     };
 
     struct TabStop {
@@ -190,6 +205,9 @@ namespace CoreLogic {
         ParagraphBorders borders;
         int outline_level = -1;
         bool contextual_spacing = false;
+        float indent_right_in_points = 0.0f;
+        std::string style_identifier = "";
+        DynamicAttributeMap extension_attributes;
     };
 
     struct InputParagraph {
@@ -218,6 +236,7 @@ namespace CoreLogic {
         float offset_x_in_points = 0.0f;
         float offset_y_in_points = 0.0f;
         float rotation_degrees = 0.0f;
+        DynamicAttributeMap extension_attributes;
     };
 
     struct DocumentBlock; 
@@ -258,6 +277,7 @@ namespace CoreLogic {
         VerticalAlignment vertical_alignment = VerticalAlignment::Top;
         std::string shading_fill = "";
         TableBorders borders;
+        DynamicAttributeMap extension_attributes;
     };
 
     struct TableRow {
@@ -271,6 +291,8 @@ namespace CoreLogic {
         float height_in_points = 0.0f;
         HeightRule height_rule = HeightRule::Auto;
         bool is_header_row = false;
+        bool cannot_split_across_pages = false;
+        DynamicAttributeMap extension_attributes;
     };
 
     struct InputTable {
@@ -293,6 +315,7 @@ namespace CoreLogic {
         std::vector<float> grid_column_widths;
         TableBorders borders;
         float cell_spacing = 0.0f;
+        DynamicAttributeMap extension_attributes;
     };
 
     struct DocumentBlock {
@@ -304,12 +327,14 @@ namespace CoreLogic {
         HeaderFooterReference::ReferenceType reference_type = HeaderFooterReference::ReferenceType::Default;
         bool is_footer = false;
         std::vector<DocumentBlock> content;
+        std::string relationship_id = "";
     };
 
     struct DocumentDataInput {
         PageSetup page_setup;
         std::vector<DocumentBlock> document_blocks;
         std::vector<HeaderFooterPart> header_footer_parts;
+        DynamicAttributeMap extension_attributes;
     };
 
     // ========================================================

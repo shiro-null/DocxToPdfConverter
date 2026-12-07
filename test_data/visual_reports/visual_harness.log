@@ -1,0 +1,40 @@
+[2026-12-08 00:55:22.462] [INFO - CoreVisualHarness] === Bat dau kich ban: 01_typography_and_vietnamese ===
+[2026-12-08 00:55:22.462] [METRIC_NORMALIZER] TotalSections: 1 | ValidSections: 1 | TotalBlocks: 10 | Diagnostics(Info=0, Warning=0, Error=0, Critical=0)
+[2026-12-08 00:55:22.463] [INFO - FontCatalogResolver] Da nap thanh cong 579 muc phong chu tu tap tin cache phien ban 3.
+[2026-12-08 00:55:22.468] [METRIC_PAGINATOR] TotalSections: 1 | TotalPages: 1 | TotalDiagnostics: 0
+[2026-12-08 00:55:22.468] [METRIC_EMITTER] EmittedPages: 1 | TotalDiagnostics: 0
+[2026-12-08 00:55:22.469] [INFO - CoreVisualHarness] === Bat dau kich ban: 02_tabs_and_pagination_rules ===
+[2026-12-08 00:55:22.469] [METRIC_NORMALIZER] TotalSections: 1 | ValidSections: 1 | TotalBlocks: 40 | Diagnostics(Info=0, Warning=0, Error=0, Critical=0)
+[2026-12-08 00:55:22.480] [METRIC_PAGINATOR] TotalSections: 1 | TotalPages: 4 | TotalDiagnostics: 0
+[2026-12-08 00:55:22.481] [METRIC_EMITTER] EmittedPages: 4 | TotalDiagnostics: 0
+[2026-12-08 00:55:22.482] [INFO - CoreVisualHarness] === Bat dau kich ban: 03_tables_complex_multipage ===
+[2026-12-08 00:55:22.482] [METRIC_NORMALIZER] TotalSections: 1 | ValidSections: 1 | TotalBlocks: 160 | Diagnostics(Info=0, Warning=0, Error=0, Critical=0)
+[2026-12-08 00:55:22.493] [METRIC_PAGINATOR] TotalSections: 1 | TotalPages: 4 | TotalDiagnostics: 0
+[2026-12-08 00:55:22.496] [METRIC_EMITTER] EmittedPages: 4 | TotalDiagnostics: 0
+[2026-12-08 00:55:22.497] [INFO - CoreVisualHarness] === Bat dau kich ban: 04_images_and_fail_visible_errors ===
+[2026-12-08 00:55:22.497] [ERROR - BlockConversionAndAuditNormalizationPass] Section[0]/Body/Block[12](Image): Tap tin hinh anh khong ton tai tren o dia: '/nonexistent/visual_harness_missing_file.png'.
+[2026-12-08 00:55:22.497] [ERROR - BlockConversionAndAuditNormalizationPass] Section[0]/Body/Block[14](Paragraph): Doan van chua ky tu '\t' nhung thieu default_tab_stop_interval_in_points (> 0) va tab_stops rong.
+[2026-12-08 00:55:22.497] [METRIC_NORMALIZER] TotalSections: 1 | ValidSections: 1 | TotalBlocks: 15 | Diagnostics(Info=0, Warning=0, Error=2, Critical=0)
+[2026-12-08 00:55:22.499] [WARN - ParagraphLayoutMeasurer] Phong 'NonExistentGhostFont_999' duoc thay the tam bang 'Noto Sans'.
+[2026-12-08 00:55:22.499] [ERROR - ParagraphLayoutMeasurer] Gap ky tu tab '\t' khi has_valid_default_tab_stop=false va sorted_tab_stops rong; da ghi loi va nhay tab du phong 36.0f.
+[2026-12-08 00:55:22.499] [METRIC_PAGINATOR] TotalSections: 1 | TotalPages: 2 | TotalDiagnostics: 4
+[2026-12-08 00:55:22.499] [METRIC_EMITTER] EmittedPages: 2 | TotalDiagnostics: 4
+[2026-12-08 00:55:22.499] [INFO - CoreVisualHarness] === Bat dau kich ban: 04_images_and_fail_visible_errors_reserve_blank ===
+[2026-12-08 00:55:22.499] [ERROR - BlockConversionAndAuditNormalizationPass] Section[0]/Body/Block[12](Image): Tap tin hinh anh khong ton tai tren o dia: '/nonexistent/visual_harness_missing_file.png'.
+[2026-12-08 00:55:22.499] [ERROR - BlockConversionAndAuditNormalizationPass] Section[0]/Body/Block[14](Paragraph): Doan van chua ky tu '\t' nhung thieu default_tab_stop_interval_in_points (> 0) va tab_stops rong.
+[2026-12-08 00:55:22.499] [METRIC_NORMALIZER] TotalSections: 1 | ValidSections: 1 | TotalBlocks: 15 | Diagnostics(Info=0, Warning=0, Error=2, Critical=0)
+[2026-12-08 00:55:22.501] [ERROR - ParagraphLayoutMeasurer] Khong tim thay phong 'NonExistentGhostFont_999': Khong tim thay phong chu goc 'NonExistentGhostFont_999' (Bold: Khong, Italic: Khong). (giu khoang trong du phong).
+[2026-12-08 00:55:22.501] [ERROR - ParagraphLayoutMeasurer] Gap ky tu tab '\t' khi has_valid_default_tab_stop=false va sorted_tab_stops rong; da ghi loi va nhay tab du phong 36.0f.
+[2026-12-08 00:55:22.501] [METRIC_PAGINATOR] TotalSections: 1 | TotalPages: 2 | TotalDiagnostics: 4
+[2026-12-08 00:55:22.501] [METRIC_EMITTER] EmittedPages: 2 | TotalDiagnostics: 4
+[2026-12-08 00:55:22.501] [INFO - CoreVisualHarness] === Bat dau kich ban: 05_multisection_headers_footers ===
+[2026-12-08 00:55:22.501] [METRIC_NORMALIZER] TotalSections: 2 | ValidSections: 2 | TotalBlocks: 91 | Diagnostics(Info=0, Warning=0, Error=0, Critical=0)
+[2026-12-08 00:55:22.528] [METRIC_PAGINATOR] TotalSections: 2 | TotalPages: 7 | TotalDiagnostics: 0
+[2026-12-08 00:55:22.533] [METRIC_EMITTER] EmittedPages: 7 | TotalDiagnostics: 0
+[2026-12-08 00:55:22.535] [INFO - CoreVisualHarness] === Bat dau kich ban: 06_stress_and_adversarial ===
+[2026-12-08 00:55:22.535] [METRIC_NORMALIZER] TotalSections: 1 | ValidSections: 1 | TotalBlocks: 576 | Diagnostics(Info=0, Warning=0, Error=0, Critical=0)
+[2026-12-08 00:55:22.636] [WARN - LayoutPaginator] Doan van co dong hoac quy tac giu dong vuot chieu cao trang giay, da ep cat de tranh vong lap vo han.
+[2026-12-08 00:55:22.636] [WARN - LayoutPaginator] Doan van co dong hoac quy tac giu dong vuot chieu cao trang giay, da ep cat de tranh vong lap vo han.
+[2026-12-08 00:55:22.636] [WARN - LayoutPaginator] Cum hang gop doc (row_span) cao hon ca mot trang giay trong, da ep tach qua trang va danh dau ranh gioi.
+[2026-12-08 00:55:22.640] [METRIC_PAGINATOR] TotalSections: 1 | TotalPages: 21 | TotalDiagnostics: 3
+[2026-12-08 00:55:22.647] [METRIC_EMITTER] EmittedPages: 21 | TotalDiagnostics: 3
