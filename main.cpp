@@ -11,6 +11,7 @@
 #ifdef _WIN32
 #include <shellapi.h>
 #include <windows.h>
+#include <shellapi.h>
 #endif
 
 #include "core/d2p/DocumentData.h"
