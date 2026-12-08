@@ -1,6 +1,8 @@
 # Bỏ qua thư mục chứa kết quả biên dịch
 build/
 out/
+build-local/
+build-linux/
 
 # Bỏ qua thư mục cấu hình cá nhân của VS Code
 .vscode/
@@ -12,4 +14,7 @@ vcpkg_installed/
 *.exe
 *.pdb
 *.ilk
+*.tmp
 test_data/unzip/
+assets/fonts/font_catalog_cache.txt
+.github/modernize/

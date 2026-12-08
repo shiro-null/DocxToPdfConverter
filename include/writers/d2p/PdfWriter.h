@@ -2,6 +2,7 @@
 #include "IDocumentWriter.h"
 #include "WriterDiagnostics.h"
 #include "WriterFacade.h"
+#include <filesystem>
 
 namespace DocumentWriters {
 
@@ -13,6 +14,8 @@ namespace DocumentWriters {
 
         // Triển khai phương thức xuất tài liệu từ lớp giao diện cơ sở.
         bool write(const CoreLogic::DocumentDataOutput& document_data_output, const std::string& output_file_path) override;
+        bool write(const CoreLogic::DocumentDataOutput& document_data_output,
+                   const std::filesystem::path& output_file_path);
 
     private:
         WriterDiagnostics diagnostics;

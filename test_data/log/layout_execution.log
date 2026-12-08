@@ -1,0 +1,5 @@
+[2026-12-07 11:54:17.968] [METRIC_NORMALIZER] TotalSections: 1 | ValidSections: 1 | TotalBlocks: 1 | Diagnostics(Info=0, Warning=0, Error=0, Critical=0)
+[FontCatalogResolver Info] Da nap thanh cong 1278 muc phong chu tu tap tin bo nho dem tren dia.
+[METRIC_LINE] LineIdx: 0 | Y_Cursor: 769.89pt | MaxAscent: 12.1904pt | CalculatedLineHeight: 20.6982pt | BaselineY: 757.7pt | WordsCount: 15
+[DEBUG FONT] Text: 'BAO' | Family: 'Times New Roman' | Size: 18 | Bold: Yes
+[PdfWriter][ERROR] PDF generation failed: Khong tim thay phông chữ chuẩn trên hệ điều hành hiện tại.

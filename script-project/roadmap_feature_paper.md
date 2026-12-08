@@ -116,3 +116,21 @@ Hoàn thiện các thành phần bổ trợ bắt buộc phải có trong một 
 ---
 
 *Roadmap này là phân hệ mở rộng chuyên biệt, chạy trên nền tảng Core Layout Engine 2D của dự án.*
+
+
+v3
+
+Lộ trình nâng cấp CoreLogic để tiêu hóa hết đống dữ liệu từ Reader, xếp theo thứ tự từ dễ ăn tới khoai nhất.
+
+| Giai đoạn | Hạng mục | Việc cần làm bên Core (C++) |
+| --- | --- | --- |
+| **1. Hình ảnh** | **Hình trôi nổi (Floating Image)** | Tách luồng tính toán: lấy `offset_x` và `offset_y` để ghim tọa độ tuyệt đối, bỏ qua việc cộng dồn trục Y như hình nội tuyến. |
+| **2. Chữ (Text)** | **Màu nền chữ (Highlight)** | Bắt cờ `highlight_color`, tính chiều rộng chữ để đẻ `OutputRectangle` lót dưới nền. |
+|  | **Chỉ số trên/dưới** | Thu nhỏ `font_size`, đồng thời dời tọa độ Y lên/xuống dựa theo `vertical_alignment` và `baseline_shift_in_points`. |
+|  | **Ép kiểu in hoa** | Dùng thư viện chuẩn C++ biến đổi chuỗi sang in hoa trước khi đo chiều rộng nếu gặp `is_all_caps` hoặc `is_small_caps`. |
+| **3. Đoạn văn** | **Điểm dừng Tab (Tab Stops)** | Viết thuật toán bắt ký tự `\t`, tính toán và đẩy tọa độ X nhảy tới chính xác vị trí `position_in_points`. |
+|  | **Cờ ngắt trang thông minh** | Can thiệp vô `PageManager` để ép nhảy trang hoặc giữ các dòng không rớt trang nếu dính cờ `page_break_before` hoặc `keep_lines`. |
+|  | **Khung viền đoạn** | Đọc `borders` của đoạn văn, xác định 4 góc bao quanh toàn bộ chữ để đẻ ra mớ `OutputLine`. |
+| **4. Bảng biểu** | **Khoảng đệm (Padding)** | Tính lại mốc tọa độ bắt đầu vẽ chữ bên trong ô, lùi vô theo `padding_top`, `bottom`, `left`, `right`. |
+| *(Trùm cuối)* | **Gộp ô (Merge Cells)** | Cộng dồn kích thước các ô liền kề để ra chiều rộng/cao tổng thể dựa trên `row_span` và `column_span`. |
+|  | **Khung lưới Bảng** | Xử lý tọa độ mạng lưới từ thuộc tính `borders` của từng `TableCell` để đẻ ra hàng loạt `OutputLine` nét đứt/nét liền. |

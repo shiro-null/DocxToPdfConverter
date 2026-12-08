@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>01 - Kiểu chữ, Tiếng Việt &amp; Danh sách — CoreVisualHarness</title>
+<style>
+@font-face {
+  font-family: 'VisualHarnessFont_0';
+  src: url('file:///mnt/Data/Documents/vsc/c_c%2B%2B/tool_pdf/build-linux/assets/fonts/NotoSans-Bold.ttf');
+  font-weight: bold;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'VisualHarnessFont_1';
+  src: url('file:///mnt/Data/Documents/vsc/c_c%2B%2B/tool_pdf/build-linux/assets/fonts/NotoSans-Regular.ttf');
+  font-weight: normal;
+  font-style: normal;
+}
+
+body {
+  margin: 0;
+  padding: 24px;
+  background: #e2e8f0;
+  color: #0f172a;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 14px 20px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.25);
+}
+.toolbar h1 {
+  margin: 0 0 4px 0;
+  font-size: 18px;
+}
+.toolbar p {
+  margin: 0;
+  font-size: 13px;
+  color: #cbd5e1;
+}
+.toolbar-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.toolbar a {
+  color: #38bdf8;
+  text-decoration: none;
+  font-weight: 600;
+}
+.toggle-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #1e293b;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.badge-pass { background: #16a34a; color: #ffffff; }
+.badge-fail { background: #dc2626; color: #ffffff; }
+.pages-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+.page-wrapper {
+  background: #cbd5e1;
+  padding: 8px;
+  border-radius: 6px;
+}
+.page-caption {
+  font-size: 12px;
+  font-weight: 600;
+  color: #334155;
+  margin-bottom: 6px;
+}
+svg.pdf-page-svg {
+  display: block;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.2);
+  background: #ffffff;
+}
+body.debug-overlay-hidden .debug-overlay-layer {
+  display: none;
+}
+.panel {
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 18px 20px;
+  margin-top: 24px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+}
+.panel h2 {
+  margin-top: 0;
+  font-size: 16px;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 8px;
+}
+table.diag-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+table.diag-table th, table.diag-table td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid #e2e8f0;
+  vertical-align: top;
+}
+table.diag-table th {
+  background: #f8fafc;
+  color: #334155;
+}
+.sev-info { color: #0284c7; font-weight: 600; }
+.sev-warn { color: #d97706; font-weight: 600; }
+.sev-error { color: #dc2626; font-weight: 700; }
+.sev-critical { color: #991b1b; font-weight: 800; background: #fee2e2; }
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 12px;
+  margin-bottom: 16px;
+  background: #ffffff;
+  padding: 10px 14px;
+  border-radius: 8px;
+}
+.legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.swatch { width: 14px; height: 14px; display: inline-block; border: 1px solid #475569; }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <div>
+    <h1>01 - Kiểu chữ, Tiếng Việt &amp; Danh sách</h1>
+    <p>Kiểm chứng tiếng Việt có dấu nhiều dòng, 4 kiểu căn lề, thụt lề, chữ hoa toàn bộ, chữ hoa nhỏ, chỉ số trên/dưới, gạch chân, gạch ngang, tô nền và danh sách thụt lề treo.</p>
+  </div>
+  <div class="toolbar-controls">
+    <a href="index.html">&larr; Danh sách kịch bản</a>
+    <label class="toggle-label">
+      <input type="checkbox" id="toggle-debug-overlay" checked />
+      <span>Hiện Debug Overlay</span>
+    </label>
+    <span class="badge badge-pass">GEOMETRY PASS (1 trang)</span>
+  </div>
+</div>
+<div class="legend">
+  <span class="legend-item"><span class="swatch" style="border: 1.5px dashed #2563eb; background: transparent;"></span> Lề nội dung (PageSetup)</span>
+  <span class="legend-item"><span class="swatch" style="border: 1px solid #0f766e; background: transparent;"></span> Body</span>
+  <span class="legend-item"><span class="swatch" style="border: 1px solid #7c3aed; background: transparent;"></span> HeaderBand</span>
+  <span class="legend-item"><span class="swatch" style="border: 1px solid #d97706; background: transparent;"></span> FooterBand</span>
+  <span class="legend-item"><span class="swatch" style="border: 1.5px dashed #dc2626; background: rgba(220,38,38,0.08);"></span> Khối lỗi Fail-Visible (is_layout_valid=false)</span>
+</div>
+<div class="pages-container">
+<div class="page-wrapper">
+  <div class="page-caption">Trang 1 / 1 (595.28 &times; 841.89 pt)</div>
+  <svg class="pdf-page-svg" xmlns="http://www.w3.org/2000/svg" width="595.28pt" height="841.89pt" viewBox="0 0 595.28 841.89">
+    <rect x="0" y="0" width="595.28" height="841.89" fill="#ffffff" />
+    <rect x="60.00" y="350.80" width="475.28" height="43.00" fill="#F1F5F9" />
+    <rect x="193.23" y="372.30" width="76.97" height="16.00" fill="#FEF08A" />
+    <text xml:space="preserve" x="83.28" y="90.00" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="16.00" font-weight="bold" font-style="normal" fill="#000000">BÁO CÁO KIỂM THỬ TYPOGRAPHY TIẾNG VIỆT (CHUẨN</text>
+    <text xml:space="preserve" x="257.56" y="116.40" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="16.00" font-weight="bold" font-style="normal" fill="#000000">UNICODE)</text>
+    <text xml:space="preserve" x="60.00" y="148.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">1. Căn trái (Left): Cộng hòa Xã hội Chủ nghĩa Việt Nam — Độc lập, Tự do, Hạnh phúc. Đoạn</text>
+    <text xml:space="preserve" x="60.00" y="166.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">văn bản dài nhằm kiểm tra ngắt dòng tự nhiên trên tiếng Việt có dấu: ă â ê ô ơ ư đ cùng các</text>
+    <text xml:space="preserve" x="60.00" y="184.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">thanh sắc, huyền, hỏi, ngã, nặng ở nhiều từ ghép phức tạp như khuỷu tay, ngoằn ngoèo.</text>
+    <text xml:space="preserve" x="67.58" y="210.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">2. Căn giữa (Center): Trung tâm Kiểm định Kỹ thuật Bố cục Tài liệu — Dữ liệu mẫu hiển thị</text>
+    <text xml:space="preserve" x="219.14" y="228.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">chính giữa khung lề khả dụng.</text>
+    <text xml:space="preserve" x="91.91" y="254.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">3. Căn phải (Right): Hà Nội, ngày 07 tháng 12 năm 2026 — Người lập báo cáo kỹ thuật.</text>
+    <text xml:space="preserve" x="104.00" y="280.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">4.</text>
+    <text xml:space="preserve" x="116.58" y="280.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Căn</text>
+    <text xml:space="preserve" x="139.83" y="280.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">đều</text>
+    <text xml:space="preserve" x="162.94" y="280.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">hai</text>
+    <text xml:space="preserve" x="182.09" y="280.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">bên</text>
+    <text xml:space="preserve" x="205.18" y="280.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">(Justify)</text>
+    <text xml:space="preserve" x="247.35" y="280.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">kèm</text>
+    <text xml:space="preserve" x="273.04" y="280.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">thụt</text>
+    <text xml:space="preserve" x="297.90" y="280.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">lề</text>
+    <text xml:space="preserve" x="310.28" y="280.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">trái</text>
+    <text xml:space="preserve" x="330.92" y="280.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">24pt,</text>
+    <text xml:space="preserve" x="360.54" y="280.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">thụt</text>
+    <text xml:space="preserve" x="385.40" y="280.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">lề</text>
+    <text xml:space="preserve" x="397.77" y="280.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">phải</text>
+    <text xml:space="preserve" x="423.68" y="280.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">18pt</text>
+    <text xml:space="preserve" x="450.34" y="280.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">và</text>
+    <text xml:space="preserve" x="465.43" y="280.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">thụt</text>
+    <text xml:space="preserve" x="490.30" y="280.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">dòng</text>
+    <text xml:space="preserve" x="84.00" y="298.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">đầu</text>
+    <text xml:space="preserve" x="107.02" y="298.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">20pt:</text>
+    <text xml:space="preserve" x="136.57" y="298.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Hệ</text>
+    <text xml:space="preserve" x="154.20" y="298.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">thống</text>
+    <text xml:space="preserve" x="188.45" y="298.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">đo</text>
+    <text xml:space="preserve" x="205.16" y="298.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">phông</text>
+    <text xml:space="preserve" x="242.21" y="298.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">FreeType</text>
+    <text xml:space="preserve" x="292.38" y="298.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">kết</text>
+    <text xml:space="preserve" x="311.70" y="298.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">hợp</text>
+    <text xml:space="preserve" x="335.31" y="298.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">HarfBuzz</text>
+    <text xml:space="preserve" x="385.53" y="298.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">thực</text>
+    <text xml:space="preserve" x="412.25" y="298.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">hiện</text>
+    <text xml:space="preserve" x="438.16" y="298.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">định</text>
+    <text xml:space="preserve" x="464.65" y="298.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">hình</text>
+    <text xml:space="preserve" x="491.15" y="298.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">ký</text>
+    <text xml:space="preserve" x="505.91" y="298.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">tự</text>
+    <text xml:space="preserve" x="84.00" y="316.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">chuẩn</text>
+    <text xml:space="preserve" x="120.10" y="316.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">xác</text>
+    <text xml:space="preserve" x="141.62" y="316.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">cho</text>
+    <text xml:space="preserve" x="164.61" y="316.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">chữ</text>
+    <text xml:space="preserve" x="188.34" y="316.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">tiếng</text>
+    <text xml:space="preserve" x="219.18" y="316.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Việt</text>
+    <text xml:space="preserve" x="243.04" y="316.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">trước</text>
+    <text xml:space="preserve" x="275.28" y="316.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">khi</text>
+    <text xml:space="preserve" x="295.05" y="316.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">bộ</text>
+    <text xml:space="preserve" x="312.72" y="316.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">ngắt</text>
+    <text xml:space="preserve" x="340.68" y="316.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">dòng</text>
+    <text xml:space="preserve" x="371.92" y="316.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">phân</text>
+    <text xml:space="preserve" x="402.71" y="316.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">bổ</text>
+    <text xml:space="preserve" x="420.38" y="316.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">khoảng</text>
+    <text xml:space="preserve" x="463.70" y="316.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">trắng</text>
+    <text xml:space="preserve" x="495.98" y="316.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">trên</text>
+    <text xml:space="preserve" x="84.00" y="334.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">từng dòng không phải dòng cuối của đoạn văn bản này.</text>
+    <text xml:space="preserve" x="62.00" y="364.80" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="11.00" font-weight="bold" font-style="normal" fill="#000000">CHỮ VIẾT HOA TOÀN BỘ TIẾNG VIỆT ĐẶNG THÁI SƠN</text>
+    <text xml:space="preserve" x="352.48" y="364.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">S</text>
+    <text xml:space="preserve" x="358.52" y="364.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="8.80" font-weight="normal" font-style="normal" fill="#000000">MALL</text>
+    <text xml:space="preserve" x="383.62" y="364.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">C</text>
+    <text xml:space="preserve" x="390.58" y="364.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="8.80" font-weight="normal" font-style="normal" fill="#000000">APS</text>
+    <text xml:space="preserve" x="408.64" y="364.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">T</text>
+    <text xml:space="preserve" x="414.75" y="364.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="8.80" font-weight="normal" font-style="normal" fill="#000000">IẾNG</text>
+    <text xml:space="preserve" x="438.00" y="364.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">V</text>
+    <text xml:space="preserve" x="444.59" y="364.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="8.80" font-weight="normal" font-style="normal" fill="#000000">IỆT</text>
+    <text xml:space="preserve" x="459.64" y="364.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">H</text>
+    <text xml:space="preserve" x="467.80" y="366.34" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="6.38" font-weight="normal" font-style="normal" fill="#000000">2</text>
+    <text xml:space="preserve" x="471.44" y="364.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">O + x</text>
+    <text xml:space="preserve" x="497.86" y="360.95" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="6.38" font-weight="normal" font-style="normal" fill="#000000">2</text>
+    <text xml:space="preserve" x="504.36" y="364.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#1D4ED8" text-decoration="underline">|</text>
+    <text xml:space="preserve" x="62.00" y="384.30" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#1D4ED8" text-decoration="underline">Gạch chân</text>
+    <text xml:space="preserve" x="119.03" y="384.30" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#B91C1C" text-decoration="line-through">| Gạch ngang</text>
+    <text xml:space="preserve" x="193.23" y="384.30" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">| Tô sáng vàng</text>
+    <text xml:space="preserve" x="60.00" y="415.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Dòng trước khoảng trống.</text>
+    <text xml:space="preserve" x="60.00" y="445.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Dòng sau hai ký tự xuống dòng (\n\n).</text>
+    <text xml:space="preserve" x="78.00" y="466.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">1.</text>
+    <text xml:space="preserve" x="96.00" y="466.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Mục danh sách thứ nhất: Văn bản đủ dài để xuống dòng thứ hai và kiểm tra rằng</text>
+    <text xml:space="preserve" x="96.00" y="484.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">dòng thứ hai thẳng hàng tại indent_left chứ không đè lên nhãn đầu dòng.</text>
+    <text xml:space="preserve" x="78.00" y="506.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">2.</text>
+    <text xml:space="preserve" x="96.00" y="506.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Mục danh sách thứ hai: Sử dụng thụt lề treo 18pt tại vị trí lề trái 36pt.</text>
+    <text xml:space="preserve" x="78.00" y="528.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">3.</text>
+    <text xml:space="preserve" x="96.00" y="528.80" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Mục danh sách thứ ba: Kết thúc khối danh sách kiểm thử typography.</text>
+    <g class="debug-overlay-layer">
+      <rect x="60.00" y="72.00" width="475.28" height="697.89" fill="none" stroke="#2563eb" stroke-width="0.9" stroke-dasharray="6,4" />
+      <g>
+        <rect x="83.28" y="75.60" width="428.72" height="23.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="83.28" y1="90.00" x2="512.00" y2="90.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] BÁO CÁO KIỂM THỬ TYPOGRAPHY TIẾNG VIỆT (CHUẨN | Font: Noto Sans (16.00pt)</title>
+      </g>
+      <g>
+        <rect x="257.56" y="102.00" width="80.16" height="23.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="257.56" y1="116.40" x2="337.72" y2="116.40" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] UNICODE) | Font: Noto Sans (16.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="138.90" width="463.36" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="148.80" x2="523.36" y2="148.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] 1. Căn trái (Left): Cộng hòa Xã hội Chủ nghĩa Việt Nam — Độc lập, Tự do, Hạnh phúc. Đoạn | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="156.90" width="471.72" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="166.80" x2="531.72" y2="166.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] văn bản dài nhằm kiểm tra ngắt dòng tự nhiên trên tiếng Việt có dấu: ă â ê ô ơ ư đ cùng các | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="174.90" width="457.22" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="184.80" x2="517.22" y2="184.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] thanh sắc, huyền, hỏi, ngã, nặng ở nhiều từ ghép phức tạp như khuỷu tay, ngoằn ngoèo. | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="67.58" y="200.90" width="460.12" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="67.58" y1="210.80" x2="527.70" y2="210.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] 2. Căn giữa (Center): Trung tâm Kiểm định Kỹ thuật Bố cục Tài liệu — Dữ liệu mẫu hiển thị | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="219.14" y="218.90" width="157.00" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="219.14" y1="228.80" x2="376.14" y2="228.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] chính giữa khung lề khả dụng. | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="91.91" y="244.90" width="443.38" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="91.91" y1="254.80" x2="535.28" y2="254.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] 3. Căn phải (Right): Hà Nội, ngày 07 tháng 12 năm 2026 — Người lập báo cáo kỹ thuật. | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="104.00" y="270.90" width="9.25" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="104.00" y1="280.80" x2="113.25" y2="280.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] 4. | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="116.58" y="270.90" width="19.92" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="116.58" y1="280.80" x2="136.50" y2="280.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Căn | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="139.83" y="270.90" width="19.78" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="139.83" y1="280.80" x2="159.61" y2="280.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] đều | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="162.94" y="270.90" width="15.81" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="162.94" y1="280.80" x2="178.76" y2="280.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] hai | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="182.09" y="270.90" width="19.77" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="182.09" y1="280.80" x2="201.85" y2="280.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] bên | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="205.18" y="270.90" width="38.84" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="205.18" y1="280.80" x2="244.02" y2="280.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] (Justify) | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="247.35" y="270.90" width="22.36" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="247.35" y1="280.80" x2="269.71" y2="280.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] kèm | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="273.04" y="270.90" width="21.53" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="273.04" y1="280.80" x2="294.57" y2="280.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] thụt | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="297.90" y="270.90" width="9.05" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="297.90" y1="280.80" x2="306.95" y2="280.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] lề | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="310.28" y="270.90" width="17.31" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="310.28" y1="280.80" x2="327.59" y2="280.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] trái | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="330.92" y="270.90" width="26.28" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="330.92" y1="280.80" x2="357.21" y2="280.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] 24pt, | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="360.54" y="270.90" width="21.53" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="360.54" y1="280.80" x2="382.07" y2="280.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] thụt | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="385.40" y="270.90" width="9.05" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="385.40" y1="280.80" x2="394.44" y2="280.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] lề | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="397.77" y="270.90" width="22.58" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="397.77" y1="280.80" x2="420.35" y2="280.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] phải | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="423.68" y="270.90" width="23.33" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="423.68" y1="280.80" x2="447.01" y2="280.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] 18pt | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="450.34" y="270.90" width="11.77" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="450.34" y1="280.80" x2="462.10" y2="280.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] và | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="465.43" y="270.90" width="21.53" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="465.43" y1="280.80" x2="486.97" y2="280.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] thụt | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="490.30" y="270.90" width="26.98" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="490.30" y1="280.80" x2="517.28" y2="280.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] dòng | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="84.00" y="288.90" width="19.75" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="84.00" y1="298.80" x2="103.75" y2="298.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] đầu | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="107.02" y="288.90" width="26.28" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="107.02" y1="298.80" x2="133.30" y2="298.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] 20pt: | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="136.57" y="288.90" width="14.36" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="136.57" y1="298.80" x2="150.93" y2="298.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Hệ | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="154.20" y="288.90" width="30.98" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="154.20" y1="298.80" x2="185.18" y2="298.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] thống | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="188.45" y="288.90" width="13.44" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="188.45" y1="298.80" x2="201.89" y2="298.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] đo | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="205.16" y="288.90" width="33.78" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="205.16" y1="298.80" x2="238.94" y2="298.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] phông | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="242.21" y="288.90" width="46.91" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="242.21" y1="298.80" x2="289.11" y2="298.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] FreeType | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="292.38" y="288.90" width="16.05" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="292.38" y1="298.80" x2="308.43" y2="298.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] kết | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="311.70" y="288.90" width="20.34" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="311.70" y1="298.80" x2="332.04" y2="298.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] hợp | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="335.31" y="288.90" width="46.95" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="335.31" y1="298.80" x2="382.26" y2="298.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] HarfBuzz | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="385.53" y="288.90" width="23.45" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="385.53" y1="298.80" x2="408.98" y2="298.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] thực | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="412.25" y="288.90" width="22.64" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="412.25" y1="298.80" x2="434.89" y2="298.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] hiện | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="438.16" y="288.90" width="23.22" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="438.16" y1="298.80" x2="461.38" y2="298.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] định | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="464.65" y="288.90" width="23.23" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="464.65" y1="298.80" x2="487.88" y2="298.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] hình | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="491.15" y="288.90" width="11.48" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="491.15" y1="298.80" x2="502.64" y2="298.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] ký | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="505.91" y="288.90" width="11.38" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="505.91" y1="298.80" x2="517.28" y2="298.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] tự | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="84.00" y="306.90" width="31.84" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="84.00" y1="316.80" x2="115.84" y2="316.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] chuẩn | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="120.10" y="306.90" width="17.27" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="120.10" y1="316.80" x2="137.36" y2="316.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] xác | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="141.62" y="306.90" width="18.73" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="141.62" y1="316.80" x2="160.35" y2="316.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] cho | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="164.61" y="306.90" width="19.48" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="164.61" y1="316.80" x2="184.09" y2="316.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] chữ | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="188.34" y="306.90" width="26.58" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="188.34" y1="316.80" x2="214.92" y2="316.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] tiếng | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="219.18" y="306.90" width="19.61" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="219.18" y1="316.80" x2="238.79" y2="316.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Việt | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="243.04" y="306.90" width="27.98" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="243.04" y1="316.80" x2="271.02" y2="316.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] trước | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="275.28" y="306.90" width="15.52" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="275.28" y1="316.80" x2="290.79" y2="316.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] khi | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="295.05" y="306.90" width="13.42" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="295.05" y1="316.80" x2="308.47" y2="316.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] bộ | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="312.72" y="306.90" width="23.70" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="312.72" y1="316.80" x2="336.43" y2="316.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] ngắt | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="340.68" y="306.90" width="26.98" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="340.68" y1="316.80" x2="367.67" y2="316.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] dòng | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="371.92" y="306.90" width="26.53" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="371.92" y1="316.80" x2="398.45" y2="316.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] phân | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="402.71" y="306.90" width="13.42" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="402.71" y1="316.80" x2="416.13" y2="316.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] bổ | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="420.38" y="306.90" width="39.06" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="420.38" y1="316.80" x2="459.44" y2="316.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] khoảng | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="463.70" y="306.90" width="28.03" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="463.70" y1="316.80" x2="491.73" y2="316.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] trắng | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="495.98" y="306.90" width="21.30" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="495.98" y1="316.80" x2="517.28" y2="316.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] trên | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="84.00" y="324.90" width="288.59" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="84.00" y1="334.80" x2="372.59" y2="334.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] từng dòng không phải dòng cuối của đoạn văn bản này. | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="62.00" y="354.90" width="287.62" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="62.00" y1="364.80" x2="349.62" y2="364.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] CHỮ VIẾT HOA TOÀN BỘ TIẾNG VIỆT ĐẶNG THÁI SƠN | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="352.48" y="354.90" width="6.03" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="352.48" y1="364.80" x2="358.52" y2="364.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] S | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="358.52" y="356.88" width="22.83" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="358.52" y1="364.80" x2="381.34" y2="364.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] MALL | Font: Noto Sans (8.80pt)</title>
+      </g>
+      <g>
+        <rect x="383.62" y="354.90" width="6.95" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="383.62" y1="364.80" x2="390.58" y2="364.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] C | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="390.58" y="356.88" width="15.78" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="390.58" y1="364.80" x2="406.36" y2="364.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] APS | Font: Noto Sans (8.80pt)</title>
+      </g>
+      <g>
+        <rect x="408.64" y="354.90" width="6.11" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="408.64" y1="364.80" x2="414.75" y2="364.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] T | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="414.75" y="356.88" width="20.97" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="414.75" y1="364.80" x2="435.72" y2="364.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] IẾNG | Font: Noto Sans (8.80pt)</title>
+      </g>
+      <g>
+        <rect x="438.00" y="354.90" width="6.59" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="438.00" y1="364.80" x2="444.59" y2="364.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] V | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="444.59" y="356.88" width="12.77" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="444.59" y1="364.80" x2="457.36" y2="364.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] IỆT | Font: Noto Sans (8.80pt)</title>
+      </g>
+      <g>
+        <rect x="459.64" y="354.90" width="8.16" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="459.64" y1="364.80" x2="467.80" y2="364.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] H | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="467.80" y="360.60" width="3.64" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="467.80" y1="366.34" x2="471.44" y2="366.34" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] 2 | Font: Noto Sans (6.38pt)</title>
+      </g>
+      <g>
+        <rect x="471.44" y="354.90" width="26.42" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="471.44" y1="364.80" x2="497.86" y2="364.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] O + x | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="497.86" y="355.21" width="3.64" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="497.86" y1="360.95" x2="501.50" y2="360.95" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] 2 | Font: Noto Sans (6.38pt)</title>
+      </g>
+      <g>
+        <rect x="504.36" y="354.90" width="6.06" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="504.36" y1="364.80" x2="510.42" y2="364.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] | | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="62.00" y="374.40" width="54.17" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="62.00" y1="384.30" x2="116.17" y2="384.30" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Gạch chân | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="119.03" y="374.40" width="71.34" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="119.03" y1="384.30" x2="190.38" y2="384.30" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] | Gạch ngang | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="193.23" y="374.40" width="76.97" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="193.23" y1="384.30" x2="270.20" y2="384.30" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] | Tô sáng vàng | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="405.90" width="135.34" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="415.80" x2="195.34" y2="415.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Dòng trước khoảng trống. | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="435.90" width="196.31" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="445.80" x2="256.31" y2="445.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Dòng sau hai ký tự xuống dòng (\n\n). | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="78.00" y="456.90" width="9.25" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="78.00" y1="466.80" x2="87.25" y2="466.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] 1. | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="96.00" y="456.90" width="416.30" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="96.00" y1="466.80" x2="512.30" y2="466.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Mục danh sách thứ nhất: Văn bản đủ dài để xuống dòng thứ hai và kiểm tra rằng | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="96.00" y="474.90" width="380.67" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="96.00" y1="484.80" x2="476.67" y2="484.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] dòng thứ hai thẳng hàng tại indent_left chứ không đè lên nhãn đầu dòng. | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="78.00" y="496.90" width="9.25" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="78.00" y1="506.80" x2="87.25" y2="506.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] 2. | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="96.00" y="496.90" width="355.84" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="96.00" y1="506.80" x2="451.84" y2="506.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Mục danh sách thứ hai: Sử dụng thụt lề treo 18pt tại vị trí lề trái 36pt. | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="78.00" y="518.90" width="9.25" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="78.00" y1="528.80" x2="87.25" y2="528.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] 3. | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="96.00" y="518.90" width="357.86" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="96.00" y1="528.80" x2="453.86" y2="528.80" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Mục danh sách thứ ba: Kết thúc khối danh sách kiểm thử typography. | Font: Noto Sans (11.00pt)</title>
+      </g>
+    </g>
+  </svg>
+</div>
+</div>
+<div class="panel">
+  <h2>Kết quả Kiểm định Bất biến Hình học (ĐẠT)</h2>
+  <p>Không phát hiện vi phạm hình học nào (0 NaN/Inf, kích thước trang và phần tử hợp lệ).</p>
+</div>
+<div class="panel">
+  <h2>Bảng Chẩn đoán từ Core (Diagnostic Records: 0)</h2>
+  <p>Không có cảnh báo hoặc lỗi nào.</p>
+</div>
+
+<script>
+(function() {
+  var checkbox = document.getElementById('toggle-debug-overlay');
+  if (checkbox) {
+    checkbox.addEventListener('change', function() {
+      if (checkbox.checked) {
+        document.body.classList.remove('debug-overlay-hidden');
+      } else {
+        document.body.classList.add('debug-overlay-hidden');
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>

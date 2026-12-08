@@ -1,267 +1,499 @@
+#include <cstddef>
+#include <exception>
+#include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <string>
+#include <system_error>
 #include <variant>
-#include <filesystem>
+#include <vector>
 
-// Cập nhật thư mục theo đúng quy hoạch kiến trúc
+#ifdef _WIN32
+#include <shellapi.h>
+#include <windows.h>
+#endif
+
 #include "core/d2p/DocumentData.h"
 #include "core/d2p/LayoutEngine.h"
-#include "readers/d2p/IDocumentReader.h"
-#include "readers/d2p/DocxUnzipper.h"
+#include "core/d2p/LayoutLogger.h"
 #include "readers/d2p/DocxReader.h"
-#include "writers/d2p/PdfWriter.h" 
+#include "writers/d2p/PdfWriter.h"
 
-// Hàm tạo dữ liệu giả lập đầy đủ Chữ, Hình ảnh và Bảng biểu để test Core
-CoreLogic::DocumentDataInput generate_mock_document_data() {
-    CoreLogic::DocumentDataInput mock_input_data;
+namespace {
 
-    // =========================================================================
-    // KHỐI 1: ĐOẠN VĂN TIÊU ĐỀ (TEST CANH GIỮA VÀ CHỮ ĐẬM)
-    // =========================================================================
-    CoreLogic::InputParagraph first_mock_paragraph;
-    first_mock_paragraph.paragraph_format.alignment_type = CoreLogic::ParagraphFormat::AlignmentType::Center;
-    first_mock_paragraph.paragraph_format.space_after_in_points = 20.0f;
-    
-    CoreLogic::InputTextRun header_text_run;
-    header_text_run.text_content = "BAO CAO THU TIEU CHUAN LAYOUT ENGINE 2D";
-    header_text_run.font_size = 18.0f;
-    header_text_run.is_bold = true;
-    
-    first_mock_paragraph.text_runs.push_back(header_text_run);
-    
-    CoreLogic::DocumentBlock first_document_block;
-    first_document_block.block_element = first_mock_paragraph;
-    mock_input_data.document_blocks.push_back(first_document_block);
+    struct CommandLineArgumentItem {
+        std::string utf8_text;
+        std::filesystem::path filesystem_path;
+    };
 
-    // =========================================================================
-    // KHỐI 2: ĐOẠN VĂN THƯỜNG (TEST CHẺ CHỮ VÀ THỤT ĐẦU DÒNG)
-    // =========================================================================
-    CoreLogic::InputParagraph second_mock_paragraph;
-    second_mock_paragraph.paragraph_format.alignment_type = CoreLogic::ParagraphFormat::AlignmentType::Left;
-    second_mock_paragraph.paragraph_format.indent_first_line_in_points = 30.0f;
-    second_mock_paragraph.paragraph_format.space_after_in_points = 15.0f;
-    
-    CoreLogic::InputTextRun body_text_run;
-    body_text_run.text_content = "Day la doan van ban dai dung de kiem tra tinh nang tu dong ngat dong va tinh toan toa do Y khi chu bi tran qua le phai cua trang giay A4.";
-    body_text_run.font_size = 12.0f;
-    
-    second_mock_paragraph.text_runs.push_back(body_text_run);
-    
-    CoreLogic::DocumentBlock second_document_block;
-    second_document_block.block_element = second_mock_paragraph;
-    mock_input_data.document_blocks.push_back(second_document_block);
+    class StreamRedirectorGuard {
+    private:
+        std::streambuf* original_standard_output_buffer = nullptr;
+        std::streambuf* original_standard_error_buffer = nullptr;
+        std::ofstream log_file_stream;
 
-    // =========================================================================
-    // KHỐI 3: HÌNH ẢNH MÔ PHỎNG (TEST IMAGE LAYOUT CALCULATOR)
-    // =========================================================================
-    CoreLogic::InputImage mock_image;
-    mock_image.image_file_path = "assets/sample_diagram.png";
-    mock_image.width_in_points = 200.0f;
-    mock_image.height_in_points = 100.0f;
-    mock_image.image_alignment = CoreLogic::ParagraphFormat::AlignmentType::Center;
-    mock_image.space_before_in_points = 10.0f;
-    mock_image.space_after_in_points = 15.0f;
+    public:
+        explicit StreamRedirectorGuard(const std::filesystem::path& log_file_path) {
+            std::error_code directory_error;
+            if (log_file_path.has_parent_path()) {
+                std::filesystem::create_directories(log_file_path.parent_path(), directory_error);
+            }
+            log_file_stream.open(log_file_path, std::ios::out | std::ios::trunc);
+            if (log_file_stream.is_open() == true) {
+                original_standard_output_buffer = std::cout.rdbuf(log_file_stream.rdbuf());
+                original_standard_error_buffer = std::cerr.rdbuf(log_file_stream.rdbuf());
+            }
+        }
 
-    CoreLogic::DocumentBlock third_document_block;
-    third_document_block.block_element = mock_image;
-    mock_input_data.document_blocks.push_back(third_document_block);
+        ~StreamRedirectorGuard() {
+            if (original_standard_output_buffer != nullptr) {
+                std::cout.rdbuf(original_standard_output_buffer);
+            }
+            if (original_standard_error_buffer != nullptr) {
+                std::cerr.rdbuf(original_standard_error_buffer);
+            }
+            if (log_file_stream.is_open() == true) {
+                log_file_stream.flush();
+                log_file_stream.close();
+            }
+        }
 
-    // =========================================================================
-    // KHỐI 4: BẢNG BIỂU MÔ PHỎNG (TEST TABLE LAYOUT CALCULATOR)
-    // =========================================================================
-    CoreLogic::InputTable mock_table;
-    mock_table.has_border_lines = true;
-    mock_table.border_line_thickness = 1.0f;
-    mock_table.space_before_in_points = 10.0f;
-    mock_table.space_after_in_points = 10.0f;
+        bool is_redirected_successfully() const {
+            return log_file_stream.is_open();
+        }
 
-    // Hàng số 1 của Bảng
-    CoreLogic::TableRow first_table_row;
-    
-    CoreLogic::TableCell first_cell;
-    first_cell.width_in_points = 150.0f;
-    first_table_row.table_cells.push_back(first_cell);
+        StreamRedirectorGuard(const StreamRedirectorGuard&) = delete;
+        StreamRedirectorGuard& operator=(const StreamRedirectorGuard&) = delete;
+    };
 
-    CoreLogic::TableCell second_cell;
-    second_cell.width_in_points = 250.0f;
-    first_table_row.table_cells.push_back(second_cell);
+    class TemporaryDirectoryCleanupGuard {
+    private:
+        std::filesystem::path target_directory_path;
 
-    mock_table.table_rows.push_back(first_table_row);
+    public:
+        explicit TemporaryDirectoryCleanupGuard(std::filesystem::path directory_path)
+            : target_directory_path(std::move(directory_path)) {
+        }
 
-    CoreLogic::DocumentBlock fourth_document_block;
-    fourth_document_block.block_element = mock_table;
-    mock_input_data.document_blocks.push_back(fourth_document_block);
+        ~TemporaryDirectoryCleanupGuard() {
+            if (target_directory_path.empty()) {
+                return;
+            }
+            std::error_code remove_error;
+            if (std::filesystem::exists(target_directory_path, remove_error)) {
+                std::filesystem::remove_all(target_directory_path, remove_error);
+            }
+        }
 
-    return mock_input_data;
-}
+        TemporaryDirectoryCleanupGuard(const TemporaryDirectoryCleanupGuard&) = delete;
+        TemporaryDirectoryCleanupGuard& operator=(const TemporaryDirectoryCleanupGuard&) = delete;
+    };
+
+#ifdef _WIN32
+    std::string convert_wide_string_to_utf8(const std::wstring& wide_text) {
+        if (wide_text.empty()) {
+            return "";
+        }
+        const int required_size = WideCharToMultiByte(
+            CP_UTF8,
+            0,
+            wide_text.data(),
+            static_cast<int>(wide_text.size()),
+            nullptr,
+            0,
+            nullptr,
+            nullptr
+        );
+        if (required_size <= 0) {
+            return "";
+        }
+        std::string utf8_result(static_cast<std::size_t>(required_size), '\0');
+        WideCharToMultiByte(
+            CP_UTF8,
+            0,
+            wide_text.data(),
+            static_cast<int>(wide_text.size()),
+            utf8_result.data(),
+            required_size,
+            nullptr,
+            nullptr
+        );
+        return utf8_result;
+    }
+
+    std::vector<CommandLineArgumentItem> collect_command_line_arguments(int argument_count, char* argument_values[]) {
+        std::vector<CommandLineArgumentItem> collected_arguments;
+        int wide_argument_count = 0;
+        wchar_t** wide_argument_values = CommandLineToArgvW(GetCommandLineW(), &wide_argument_count);
+        if (wide_argument_values != nullptr && wide_argument_count > 0) {
+            collected_arguments.reserve(static_cast<std::size_t>(wide_argument_count));
+            for (int index = 0; index < wide_argument_count; ++index) {
+                const std::wstring wide_argument(wide_argument_values[index]);
+                CommandLineArgumentItem argument_item;
+                argument_item.utf8_text = convert_wide_string_to_utf8(wide_argument);
+                argument_item.filesystem_path = std::filesystem::path(wide_argument);
+                collected_arguments.push_back(std::move(argument_item));
+            }
+            LocalFree(wide_argument_values);
+            return collected_arguments;
+        }
+
+        collected_arguments.reserve(static_cast<std::size_t>(argument_count));
+        for (int index = 0; index < argument_count; ++index) {
+            CommandLineArgumentItem argument_item;
+            argument_item.utf8_text = argument_values[index];
+            argument_item.filesystem_path = std::filesystem::u8path(argument_item.utf8_text);
+            collected_arguments.push_back(std::move(argument_item));
+        }
+        return collected_arguments;
+    }
+#else
+    std::vector<CommandLineArgumentItem> collect_command_line_arguments(int argument_count, char* argument_values[]) {
+        std::vector<CommandLineArgumentItem> collected_arguments;
+        collected_arguments.reserve(static_cast<std::size_t>(argument_count));
+        for (int index = 0; index < argument_count; ++index) {
+            CommandLineArgumentItem argument_item;
+            argument_item.utf8_text = argument_values[index];
+            argument_item.filesystem_path = std::filesystem::path(argument_values[index]);
+            collected_arguments.push_back(std::move(argument_item));
+        }
+        return collected_arguments;
+    }
+#endif
+
+    void print_usage_instructions(std::ostream& output_stream) {
+        output_stream
+            << "Cach su dung:\n"
+            << "  DocxToPdfConverter --real <input.docx> [tuy chon]\n"
+            << "  DocxToPdfConverter --demo [tuy chon]\n\n"
+            << "Tuy chon:\n"
+            << "  -o, --output <output.pdf>                    Duong dan tep PDF dau ra.\n"
+            << "  --missing-font-policy <substitute|reserve-blank>\n"
+            << "                                               Chinh sach xu ly thieu phong (mac dinh: substitute).\n"
+            << "  --log <log_file.log>                         Duong dan tep ghi nhat ky chi tiet.\n"
+            << "  -h, --help                                   Hien thi huong dan nay.\n";
+    }
+
+    void print_core_diagnostics_summary(
+        std::ostream& output_stream,
+        const CoreLogic::DocumentDataOutput& layout_output
+    ) {
+        std::size_t information_count = 0;
+        std::size_t warning_count = 0;
+        std::size_t error_count = 0;
+        std::size_t critical_count = 0;
+
+        for (const CoreLogic::LayoutDiagnosticRecord& diagnostic_record : layout_output.diagnostic_records) {
+            if (diagnostic_record.severity_level == CoreLogic::DiagnosticSeverityLevel::Information) {
+                ++information_count;
+            } else if (diagnostic_record.severity_level == CoreLogic::DiagnosticSeverityLevel::Warning) {
+                ++warning_count;
+            } else if (diagnostic_record.severity_level == CoreLogic::DiagnosticSeverityLevel::Error) {
+                ++error_count;
+            } else if (diagnostic_record.severity_level == CoreLogic::DiagnosticSeverityLevel::Critical) {
+                ++critical_count;
+            }
+        }
+
+        output_stream << "[Core] Trang dau ra: " << layout_output.output_pages.size()
+                      << " | Chan doan: Info=" << information_count
+                      << ", Warning=" << warning_count
+                      << ", Error=" << error_count
+                      << ", Critical=" << critical_count << "\n";
+
+        constexpr std::size_t MAXIMUM_PRINTED_ERRORS = 20;
+        std::size_t printed_error_count = 0;
+        for (const CoreLogic::LayoutDiagnosticRecord& diagnostic_record : layout_output.diagnostic_records) {
+            if (diagnostic_record.severity_level != CoreLogic::DiagnosticSeverityLevel::Error &&
+                diagnostic_record.severity_level != CoreLogic::DiagnosticSeverityLevel::Critical) {
+                continue;
+            }
+            if (printed_error_count >= MAXIMUM_PRINTED_ERRORS) {
+                output_stream << "  ... con nhieu loi khac trong tep nhat ky.\n";
+                break;
+            }
+            const char* severity_label =
+                (diagnostic_record.severity_level == CoreLogic::DiagnosticSeverityLevel::Critical)
+                    ? "CRITICAL"
+                    : "ERROR";
+            output_stream << "  [" << severity_label << "][" << diagnostic_record.component_name << "] "
+                          << diagnostic_record.error_message << "\n";
+            ++printed_error_count;
+        }
+    }
+
+    CoreLogic::DocumentDataInput generate_mock_document_data() {
+        CoreLogic::DocumentDataInput mock_input_data;
+
+        mock_input_data.page_setup.page_width_in_points = 595.28f;
+        mock_input_data.page_setup.page_height_in_points = 841.89f;
+        mock_input_data.page_setup.margin_left_in_points = 72.0f;
+        mock_input_data.page_setup.margin_right_in_points = 72.0f;
+        mock_input_data.page_setup.margin_top_in_points = 72.0f;
+        mock_input_data.page_setup.margin_bottom_in_points = 72.0f;
+
+        CoreLogic::InputParagraph first_mock_paragraph;
+        first_mock_paragraph.paragraph_format.alignment_type = CoreLogic::ParagraphFormat::AlignmentType::Center;
+        first_mock_paragraph.paragraph_format.line_spacing_multiplier = 1.15f;
+        first_mock_paragraph.paragraph_format.space_after_in_points = 20.0f;
+
+        CoreLogic::InputTextRun header_text_run;
+        header_text_run.text_content = "BAO CAO THU TIEU CHUAN LAYOUT ENGINE 2D";
+        header_text_run.font_family = "Noto Sans";
+        header_text_run.font_size = 18.0f;
+        header_text_run.is_bold = true;
+
+        first_mock_paragraph.text_runs.push_back(std::move(header_text_run));
+
+        CoreLogic::DocumentBlock first_document_block;
+        first_document_block.block_element = std::move(first_mock_paragraph);
+        mock_input_data.document_blocks.push_back(std::move(first_document_block));
+
+        return mock_input_data;
+    }
+
+    bool get_boolean_extension_attribute_or(
+        const CoreLogic::DynamicAttributeMap& extension_attributes,
+        const std::string& attribute_key,
+        bool default_value
+    ) {
+        const auto iterator = extension_attributes.find(attribute_key);
+        if (iterator == extension_attributes.end()) {
+            return default_value;
+        }
+        if (const bool* stored_boolean = std::get_if<bool>(&iterator->second)) {
+            return *stored_boolean;
+        }
+        return default_value;
+    }
+
+    std::string get_string_extension_attribute_or(
+        const CoreLogic::DynamicAttributeMap& extension_attributes,
+        const std::string& attribute_key,
+        const std::string& default_value
+    ) {
+        const auto iterator = extension_attributes.find(attribute_key);
+        if (iterator == extension_attributes.end()) {
+            return default_value;
+        }
+        if (const std::string* stored_string = std::get_if<std::string>(&iterator->second)) {
+            return *stored_string;
+        }
+        return default_value;
+    }
+
+} // namespace
 
 int main(int argument_count, char* argument_values[]) {
-    
-    if (argument_count < 2) {
-        std::cerr << "Loi: Ban chua cung cap che do chay hoac duong dan!\n";
-        std::cerr << "Huong dan su dung tren Terminal:\n";
-        std::cerr << "  Chay thu:  DocxToPdfConverter --demo\n";
-        std::cerr << "  Chay that: DocxToPdfConverter --real <duong_dan_docx>\n";
+    std::streambuf* console_stream_buffer = std::cout.rdbuf();
+    std::ostream console_output_stream(console_stream_buffer);
+
+    const std::vector<CommandLineArgumentItem> arguments =
+        collect_command_line_arguments(argument_count, argument_values);
+
+    if (arguments.size() < 2) {
+        console_output_stream << "Loi: Chua cung cap che do chay hoac duong dan tap tin.\n";
+        print_usage_instructions(console_output_stream);
         return 1;
     }
 
-    std::string execution_mode = argument_values[1];
+    bool is_demo_mode = false;
+    bool is_real_mode = false;
+    std::filesystem::path input_docx_file_path;
+    std::filesystem::path custom_output_pdf_path;
+    std::filesystem::path execution_log_file_path;
+    CoreLogic::MissingFontPolicy missing_font_policy = CoreLogic::MissingFontPolicy::SubstituteWithWarning;
 
-    // =========================================================================
-    // LUỒNG SỐ 1: CHẠY THỬ NGHIỆM DỮ LIỆU GIẢ CÔ LẬP
-    // =========================================================================
-    if (execution_mode == "--demo") {
-        std::cout << "==================================================\n";
-        std::cout << "KICH HOAT CHE DO KHOI CHAY CO LAP CORE\n";
-        std::cout << "==================================================\n";
-        
-        CoreLogic::DocumentDataInput mock_document_data = generate_mock_document_data();
-        
-        std::cout << "Khoi tao du lieu gia thanh cong! Bat dau Layout Engine...\n\n";
-        
-        try {
-            CoreLogic::LayoutEngine document_layout_calculator;
-            CoreLogic::DocumentDataOutput final_layout_output = document_layout_calculator.calculate_document_layout(mock_document_data);
+    for (std::size_t argument_index = 1; argument_index < arguments.size(); ++argument_index) {
+        const std::string& current_flag = arguments[argument_index].utf8_text;
 
-            std::cout << "--- KET QUA TOA DO BAN IN TREN CONSOLE ---\n";
-            int page_counter = 0;
-            
-            for (const auto& current_page : final_layout_output.output_pages) {
-                page_counter = page_counter + 1;
-                std::cout << "TRANG SO " << page_counter << ":\n";
-                
-                // 1. In danh sách tọa độ văn bản
-                std::cout << "  [1. KHONG GIAN CHU (TEXT BLOCKS)]:\n";
-                for (const auto& text_block : current_page.text_blocks) {
-                    std::cout << "    -> [X: " << text_block.coordinate_x << ", Y: " << text_block.coordinate_y << "] "
-                              << "Kich thuoc: " << text_block.font_size << " | "
-                              << "Chu: '" << text_block.text_content << "'\n";
-                }
-
-                // 2. In danh sách tọa độ hình ảnh
-                std::cout << "  [2. KHONG GIAN HINH ANH (IMAGE BLOCKS)]:\n";
-                for (const auto& image_block : current_page.image_blocks) {
-                    std::cout << "    -> [X: " << image_block.coordinate_x << ", Y: " << image_block.coordinate_y << "] "
-                              << "Rong: " << image_block.width_in_points << ", Cao: " << image_block.height_in_points << " | "
-                              << "Path: '" << image_block.image_file_path << "'\n";
-                }
-
-                // 3. In danh sách tọa độ đường kẻ khung (Bảng biểu)
-                std::cout << "  [3. KHONG GIAN DUONG KE KHUNG (LINE BLOCKS)]:\n";
-                for (const auto& line_block : current_page.line_blocks) {
-                    std::cout << "    -> Khung: Tu (" << line_block.start_coordinate_x << ", " << line_block.start_coordinate_y << ") "
-                              << "Den (" << line_block.end_coordinate_x << ", " << line_block.end_coordinate_y << ") | "
-                              << "Do day: " << line_block.line_thickness << "\n";
-                }
-            }
-            std::cout << "-----------------------------------\n";
-
-            const std::filesystem::path demo_output_pdf_path = std::filesystem::current_path() / "demo_output.pdf";
-            std::cout << "Ghi file PDF demo qua writer...\n";
-            DocumentWriters::PdfWriter pdf_writer;
-            if (pdf_writer.write(final_layout_output, demo_output_pdf_path.string()) == false) {
-                std::cerr << "Loi: Khong the ghi file PDF demo.\n";
+        if (current_flag == "-h" || current_flag == "--help") {
+            print_usage_instructions(console_output_stream);
+            return 0;
+        } else if (current_flag == "--demo") {
+            is_demo_mode = true;
+        } else if (current_flag == "--real") {
+            if (argument_index + 1 >= arguments.size()) {
+                console_output_stream << "Loi: Thieu duong dan tap tin DOCX sau --real.\n";
                 return 1;
             }
-
-            std::cout << "File PDF demo da duoc luu tai: " << demo_output_pdf_path << "\n";
-            std::cout << "Kiem tra Core hoan tat thanh cong!\n";
-            
-        } catch (const std::exception& error_message) {
-            std::cerr << "Loi toan hoc hoac he thong trong Core: " << error_message.what() << "\n";
+            is_real_mode = true;
+            input_docx_file_path = arguments[++argument_index].filesystem_path;
+        } else if (current_flag == "-o" || current_flag == "--output") {
+            if (argument_index + 1 >= arguments.size()) {
+                console_output_stream << "Loi: Thieu duong dan PDF sau " << current_flag << ".\n";
+                return 1;
+            }
+            custom_output_pdf_path = arguments[++argument_index].filesystem_path;
+        } else if (current_flag == "--log") {
+            if (argument_index + 1 >= arguments.size()) {
+                console_output_stream << "Loi: Thieu duong dan tep log sau --log.\n";
+                return 1;
+            }
+            execution_log_file_path = arguments[++argument_index].filesystem_path;
+        } else if (current_flag == "--missing-font-policy") {
+            if (argument_index + 1 >= arguments.size()) {
+                console_output_stream << "Loi: Thieu gia tri chinh sach sau --missing-font-policy.\n";
+                return 1;
+            }
+            const std::string& policy_value = arguments[++argument_index].utf8_text;
+            if (policy_value == "substitute") {
+                missing_font_policy = CoreLogic::MissingFontPolicy::SubstituteWithWarning;
+            } else if (policy_value == "reserve-blank") {
+                missing_font_policy = CoreLogic::MissingFontPolicy::ReserveBlankSpace;
+            } else {
+                console_output_stream << "Loi: Gia tri --missing-font-policy khong hop le: " << policy_value
+                                      << " (chi ho tro 'substitute' hoac 'reserve-blank').\n";
+                return 1;
+            }
+        } else {
+            console_output_stream << "Loi: Tham so khong hop le: " << current_flag << "\n";
+            print_usage_instructions(console_output_stream);
             return 1;
         }
-
-        return 0;
     }
 
-    // =========================================================================
-    // LUỒNG SỐ 2: CHẠY THỰC TẾ (TỪ FILE WORD SANG FILE PDF)
-    // =========================================================================
-    if (execution_mode == "--real") {
-        if (argument_count < 3) {
-            std::cerr << "Loi: Ban chua cung cap duong dan file DOCX!\n";
+    if (is_demo_mode == is_real_mode) {
+        console_output_stream << "Loi: Can chon dung mot che do la --demo hoac --real <input.docx>.\n";
+        print_usage_instructions(console_output_stream);
+        return 1;
+    }
+
+    if (execution_log_file_path.empty()) {
+        std::error_code temporary_directory_error;
+        const std::filesystem::path system_temporary_directory =
+            std::filesystem::temp_directory_path(temporary_directory_error);
+        execution_log_file_path = (!temporary_directory_error && !system_temporary_directory.empty())
+            ? (system_temporary_directory / "docx_to_pdf_execution.log")
+            : (std::filesystem::current_path() / "docx_to_pdf_execution.log");
+    }
+
+    StreamRedirectorGuard stream_redirector_guard(execution_log_file_path);
+    if (stream_redirector_guard.is_redirected_successfully() == true) {
+        console_output_stream << "[Thong tin] Nhat ky tinh toan chi tiet duoc ghi tai: "
+                              << execution_log_file_path.u8string() << "\n";
+    }
+
+    CoreLogic::LayoutLogger::get_global_logger_instance().initialize_logger(
+        CoreLogic::LogLevel::Info,
+        true,
+        false
+    );
+
+    if (is_demo_mode == true) {
+        console_output_stream << "Dang chay che do kiem thu ban demo...\n";
+        const std::filesystem::path demo_output_pdf_path = custom_output_pdf_path.empty()
+            ? (std::filesystem::current_path() / "demo_output.pdf")
+            : custom_output_pdf_path;
+
+        try {
+            const CoreLogic::DocumentDataInput mock_document_data = generate_mock_document_data();
+            CoreLogic::LayoutEngine document_layout_calculator;
+            const CoreLogic::DocumentDataOutput final_layout_output =
+                document_layout_calculator.calculate_document_layout(mock_document_data, missing_font_policy);
+
+            print_core_diagnostics_summary(console_output_stream, final_layout_output);
+
+            DocumentWriters::PdfWriter pdf_writer;
+            if (pdf_writer.write(final_layout_output, demo_output_pdf_path) == false) {
+                console_output_stream << "Loi: Khong the ghi tap tin PDF demo xuong dia.\n";
+                return 1;
+            }
+            console_output_stream << "Tap tin PDF demo da duoc luu thanh cong tai: "
+                                  << demo_output_pdf_path.u8string() << "\n";
+            return 0;
+        } catch (const std::exception& error_exception) {
+            console_output_stream << "Loi he thong trong che do demo: " << error_exception.what() << "\n";
             return 1;
         }
+    }
 
-        std::filesystem::path docx_file_path = argument_values[2];
-        if (std::filesystem::exists(docx_file_path) == false) {
-            std::cerr << "Loi: Khong tim thay file tai duong dan: " << docx_file_path << "\n";
-            return 1;
-        }
+    std::error_code input_exists_error;
+    if (!std::filesystem::is_regular_file(input_docx_file_path, input_exists_error)) {
+        console_output_stream << "Loi: Khong tim thay tap tin DOCX hop le tai: "
+                              << input_docx_file_path.u8string() << "\n";
+        return 1;
+    }
 
-        std::filesystem::path parent_directory = docx_file_path.parent_path();
-        std::string file_name_without_extension = docx_file_path.stem().string();
-        std::filesystem::path extracted_data_directory = parent_directory / "unzip" / file_name_without_extension;
-        std::filesystem::path output_pdf_path = parent_directory / (file_name_without_extension + ".pdf");
+    std::filesystem::path final_output_pdf_path = custom_output_pdf_path;
+    if (final_output_pdf_path.empty()) {
+        final_output_pdf_path = input_docx_file_path;
+        final_output_pdf_path.replace_extension(".pdf");
+    }
 
-        std::cout << "==================================================\n";
-        std::cout << "GIAI DOAN 1: GIAI NEN FILE DOCX\n";
-        std::cout << "==================================================\n";
-        if (DocumentReaders::DocxUnzipper::extract_docx(docx_file_path, extracted_data_directory) == false) {
-            std::cerr << "Loi Nghiem Trong: Khong the giai nen file DOCX!\n";
-            return 1;
-        }
-
-        std::cout << "==================================================\n";
-        std::cout << "GIAI DOAN 2: DOC FILE XML SANG DU LIEU\n";
-        std::cout << "==================================================\n";
+    try {
+        console_output_stream << "==================================================\n";
+        console_output_stream << "GIAI DOAN 1 & 2: DOC TIEP NHAN TAP TIN DOCX\n";
+        console_output_stream << "==================================================\n";
 
         DocumentReaders::DocxReader docx_reader;
-        CoreLogic::DocumentDataInput input_document_data = docx_reader.Parse(extracted_data_directory);
+        const CoreLogic::DocumentDataInput input_document_data = docx_reader.Parse(input_docx_file_path);
 
-        if (input_document_data.document_blocks.empty()) {
-            std::cerr << "Canh bao: Khong doc duoc khoi noi dung nao tu file XML!\n";
+        const std::string temporary_media_directory_utf8 = get_string_extension_attribute_or(
+            input_document_data.extension_attributes,
+            "temporary_media_directory",
+            ""
+        );
+        const std::filesystem::path temporary_media_directory = temporary_media_directory_utf8.empty()
+            ? std::filesystem::path{}
+            : std::filesystem::u8path(temporary_media_directory_utf8);
+        TemporaryDirectoryCleanupGuard temporary_media_cleanup_guard(temporary_media_directory);
+
+        const bool reader_reported_fatal_error = get_boolean_extension_attribute_or(
+            input_document_data.extension_attributes,
+            "reader_has_fatal_error",
+            false
+        );
+        if (reader_reported_fatal_error == true) {
+            console_output_stream << "Loi Giai Doan 1 & 2: Tap tin DOCX dau vao bi hong hoac khong hop le.\n";
+            return 1;
+        }
+
+        if (input_document_data.document_blocks.empty() == true) {
+            console_output_stream << "Canh bao: Khong doc duoc khoi noi dung nao tu tap tin XML!\n";
         } else {
-            std::cout << "Da doc thanh cong " << input_document_data.document_blocks.size() << " khoi noi dung.\n";
+            console_output_stream << "Da tiep nhan thanh cong "
+                                  << input_document_data.document_blocks.size()
+                                  << " khoi noi dung tu Reader.\n";
         }
 
-        std::cout << "==================================================\n";
-        std::cout << "GIAI DOAN 3: TINH TOAN TOA DO BO CUC\n";
-        std::cout << "==================================================\n";
-        try {
-            CoreLogic::LayoutEngine document_layout_calculator;
-            CoreLogic::DocumentDataOutput final_layout_output = document_layout_calculator.calculate_document_layout(input_document_data);
+        console_output_stream << "==================================================\n";
+        console_output_stream << "GIAI DOAN 3: TINH TOAN TOA DO VA DAN TRANG CORE\n";
+        console_output_stream << "==================================================\n";
 
-            // =========================================================================
-            // DEBUG: IN RA KẾT QUẢ TỪ LAYOUT ENGINE ĐỂ KIỂM TRA
-            // =========================================================================
-            std::cout << "--- [DEBUG] KET QUA TU LAYOUT ENGINE ---\n";
-            std::cout << "Tong so trang: " << final_layout_output.output_pages.size() << "\n";
-            for (size_t i = 0; i < final_layout_output.output_pages.size(); ++i) {
-                const auto& page = final_layout_output.output_pages[i];
-                std::cout << "Trang " << i + 1 << " co " << page.text_blocks.size() << " text blocks.\n";
-                for (const auto& tb : page.text_blocks) {
-                    std::cout << "  -> Text: '" << tb.text_content << "' | X: " << tb.coordinate_x 
-                            << " | Y: " << tb.coordinate_y << " | Size: " << tb.font_size << "\n";
-                }
-            }
-            std::cout << "--------------------------------------\n";
-            // =========================================================================
+        CoreLogic::LayoutEngine document_layout_calculator;
+        const CoreLogic::DocumentDataOutput final_layout_output =
+            document_layout_calculator.calculate_document_layout(input_document_data, missing_font_policy);
 
-            std::cout << "Tien hanh ghi file PDF thuc te...\n";
-            DocumentWriters::PdfWriter pdf_writer;
-            if (pdf_writer.write(final_layout_output, output_pdf_path.string()) == false) {
-                std::cerr << "Loi Giai Doan 4: Khong the tao file PDF.\n";
-                return 1;
-            }
-            std::cout << "File PDF da duoc luu tai: " << output_pdf_path << "\n";
-        }
-        catch (const std::exception& error_message) {
-            std::cerr << "Loi he thong: " << error_message.what() << "\n";
-        }
+        print_core_diagnostics_summary(console_output_stream, final_layout_output);
 
-        try {
-            if (std::filesystem::exists(extracted_data_directory)) {
-                std::filesystem::remove_all(extracted_data_directory);
+        bool core_reported_critical_error = final_layout_output.output_pages.empty();
+        for (const CoreLogic::LayoutDiagnosticRecord& diagnostic_record : final_layout_output.diagnostic_records) {
+            if (diagnostic_record.severity_level == CoreLogic::DiagnosticSeverityLevel::Critical) {
+                core_reported_critical_error = true;
+                break;
             }
         }
-        catch (const std::filesystem::filesystem_error& file_system_error) {
-            std::cerr << "Canh bao xoa thu muc tam: " << file_system_error.what() << "\n";
+        if (core_reported_critical_error == true) {
+            console_output_stream << "Loi Giai Doan 3: Qua trinh dan trang gap loi nghiem trong, huy xuat PDF.\n";
+            return 1;
         }
+
+        console_output_stream << "==================================================\n";
+        console_output_stream << "GIAI DOAN 4: KET XUAT TAP TIN PDF (PODOFO)\n";
+        console_output_stream << "==================================================\n";
+
+        DocumentWriters::PdfWriter pdf_writer;
+        if (pdf_writer.write(final_layout_output, final_output_pdf_path) == false) {
+            console_output_stream << "Loi Giai Doan 4: Khong the tao tap tin PDF qua backend PoDoFo.\n";
+            return 1;
+        }
+
+        console_output_stream << "Tap tin PDF da duoc luu thanh cong tai: "
+                              << final_output_pdf_path.u8string() << "\n";
         return 0;
+    } catch (const std::exception& error_exception) {
+        console_output_stream << "Loi he thong: " << error_exception.what() << "\n";
+        return 1;
     }
-
-    std::cerr << "Loi: Che do '" << execution_mode << "' khong ton tai!\n";
-    return 1;
 }

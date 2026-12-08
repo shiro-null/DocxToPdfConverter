@@ -1,6 +1,7 @@
 #pragma once
 
 #include "IDocumentWriter.h"
+#include <filesystem>
 
 namespace DocumentWriters {
 
@@ -12,6 +13,8 @@ public:
 
     bool write(const CoreLogic::DocumentDataOutput& document_data_output,
                const std::string& output_file_path) override;
+    bool write(const CoreLogic::DocumentDataOutput& document_data_output,
+               const std::filesystem::path& output_file_path);
 
 private:
     WriterDiagnostics& diagnostics;

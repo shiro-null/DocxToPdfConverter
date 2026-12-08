@@ -1,0 +1,1870 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>05 - Đa Section &amp; Header/Footer động — CoreVisualHarness</title>
+<style>
+@font-face {
+  font-family: 'VisualHarnessFont_0';
+  src: url('file:///mnt/Data/Documents/vsc/c_c%2B%2B/tool_pdf/build-linux/assets/fonts/NotoSans-Bold.ttf');
+  font-weight: bold;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'VisualHarnessFont_1';
+  src: url('file:///mnt/Data/Documents/vsc/c_c%2B%2B/tool_pdf/build-linux/assets/fonts/NotoSans-Regular.ttf');
+  font-weight: normal;
+  font-style: normal;
+}
+
+body {
+  margin: 0;
+  padding: 24px;
+  background: #e2e8f0;
+  color: #0f172a;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 14px 20px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.25);
+}
+.toolbar h1 {
+  margin: 0 0 4px 0;
+  font-size: 18px;
+}
+.toolbar p {
+  margin: 0;
+  font-size: 13px;
+  color: #cbd5e1;
+}
+.toolbar-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.toolbar a {
+  color: #38bdf8;
+  text-decoration: none;
+  font-weight: 600;
+}
+.toggle-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #1e293b;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.badge-pass { background: #16a34a; color: #ffffff; }
+.badge-fail { background: #dc2626; color: #ffffff; }
+.pages-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+.page-wrapper {
+  background: #cbd5e1;
+  padding: 8px;
+  border-radius: 6px;
+}
+.page-caption {
+  font-size: 12px;
+  font-weight: 600;
+  color: #334155;
+  margin-bottom: 6px;
+}
+svg.pdf-page-svg {
+  display: block;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.2);
+  background: #ffffff;
+}
+body.debug-overlay-hidden .debug-overlay-layer {
+  display: none;
+}
+.panel {
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 18px 20px;
+  margin-top: 24px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+}
+.panel h2 {
+  margin-top: 0;
+  font-size: 16px;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 8px;
+}
+table.diag-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+table.diag-table th, table.diag-table td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid #e2e8f0;
+  vertical-align: top;
+}
+table.diag-table th {
+  background: #f8fafc;
+  color: #334155;
+}
+.sev-info { color: #0284c7; font-weight: 600; }
+.sev-warn { color: #d97706; font-weight: 600; }
+.sev-error { color: #dc2626; font-weight: 700; }
+.sev-critical { color: #991b1b; font-weight: 800; background: #fee2e2; }
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 12px;
+  margin-bottom: 16px;
+  background: #ffffff;
+  padding: 10px 14px;
+  border-radius: 8px;
+}
+.legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.swatch { width: 14px; height: 14px; display: inline-block; border: 1px solid #475569; }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <div>
+    <h1>05 - Đa Section &amp; Header/Footer động</h1>
+    <p>Section 1 khổ dọc (&gt;= 3 trang) dùng đủ 3 khe First/Even/Default cho Header &amp; Footer; Section 2 chuyển khổ ngang (&gt;= 2 trang) qua InputSectionBreak; kiểm chứng PAGE, NUMPAGES, SECTIONPAGES.</p>
+  </div>
+  <div class="toolbar-controls">
+    <a href="index.html">&larr; Danh sách kịch bản</a>
+    <label class="toggle-label">
+      <input type="checkbox" id="toggle-debug-overlay" checked />
+      <span>Hiện Debug Overlay</span>
+    </label>
+    <span class="badge badge-pass">GEOMETRY PASS (7 trang)</span>
+  </div>
+</div>
+<div class="legend">
+  <span class="legend-item"><span class="swatch" style="border: 1.5px dashed #2563eb; background: transparent;"></span> Lề nội dung (PageSetup)</span>
+  <span class="legend-item"><span class="swatch" style="border: 1px solid #0f766e; background: transparent;"></span> Body</span>
+  <span class="legend-item"><span class="swatch" style="border: 1px solid #7c3aed; background: transparent;"></span> HeaderBand</span>
+  <span class="legend-item"><span class="swatch" style="border: 1px solid #d97706; background: transparent;"></span> FooterBand</span>
+  <span class="legend-item"><span class="swatch" style="border: 1.5px dashed #dc2626; background: rgba(220,38,38,0.08);"></span> Khối lỗi Fail-Visible (is_layout_valid=false)</span>
+</div>
+<div class="pages-container">
+<div class="page-wrapper">
+  <div class="page-caption">Trang 1 / 7 (595.28 &times; 841.89 pt)</div>
+  <svg class="pdf-page-svg" xmlns="http://www.w3.org/2000/svg" width="595.28pt" height="841.89pt" viewBox="0 0 595.28 841.89">
+    <rect x="0" y="0" width="595.28" height="841.89" fill="#ffffff" />
+    <text xml:space="preserve" x="60.00" y="85.00" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="11.50" font-weight="bold" font-style="normal" fill="#000000">Trường động trong thân bài: Tổng số trang toàn tài liệu =</text>
+    <text xml:space="preserve" x="390.38" y="85.00" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="11.50" font-weight="bold" font-style="normal" fill="#000000">7</text>
+    <text xml:space="preserve" x="399.94" y="85.00" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="11.50" font-weight="bold" font-style="normal" fill="#000000">trang.</text>
+    <text xml:space="preserve" x="60.00" y="110.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 1: kiểm tra chuyển đổi Header/Footer giữa</text>
+    <text xml:space="preserve" x="60.00" y="128.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">trang 1 (First), trang 2 (Even) và trang 3 (Default).</text>
+    <text xml:space="preserve" x="60.00" y="156.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 2: kiểm tra chuyển đổi Header/Footer giữa</text>
+    <text xml:space="preserve" x="60.00" y="174.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">trang 1 (First), trang 2 (Even) và trang 3 (Default).</text>
+    <text xml:space="preserve" x="60.00" y="202.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 3: kiểm tra chuyển đổi Header/Footer giữa</text>
+    <text xml:space="preserve" x="60.00" y="220.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">trang 1 (First), trang 2 (Even) và trang 3 (Default).</text>
+    <text xml:space="preserve" x="60.00" y="248.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 4: kiểm tra chuyển đổi Header/Footer giữa</text>
+    <text xml:space="preserve" x="60.00" y="266.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">trang 1 (First), trang 2 (Even) và trang 3 (Default).</text>
+    <text xml:space="preserve" x="60.00" y="294.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 5: kiểm tra chuyển đổi Header/Footer giữa</text>
+    <text xml:space="preserve" x="60.00" y="312.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">trang 1 (First), trang 2 (Even) và trang 3 (Default).</text>
+    <text xml:space="preserve" x="60.00" y="340.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 6: kiểm tra chuyển đổi Header/Footer giữa</text>
+    <text xml:space="preserve" x="60.00" y="358.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">trang 1 (First), trang 2 (Even) và trang 3 (Default).</text>
+    <text xml:space="preserve" x="60.00" y="386.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 7: kiểm tra chuyển đổi Header/Footer giữa</text>
+    <text xml:space="preserve" x="60.00" y="404.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">trang 1 (First), trang 2 (Even) và trang 3 (Default).</text>
+    <text xml:space="preserve" x="60.00" y="432.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 8: kiểm tra chuyển đổi Header/Footer giữa</text>
+    <text xml:space="preserve" x="60.00" y="450.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">trang 1 (First), trang 2 (Even) và trang 3 (Default).</text>
+    <text xml:space="preserve" x="60.00" y="478.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 9: kiểm tra chuyển đổi Header/Footer giữa</text>
+    <text xml:space="preserve" x="60.00" y="496.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">trang 1 (First), trang 2 (Even) và trang 3 (Default).</text>
+    <text xml:space="preserve" x="60.00" y="524.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 10: kiểm tra chuyển đổi Header/Footer</text>
+    <text xml:space="preserve" x="60.00" y="542.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">giữa trang 1 (First), trang 2 (Even) và trang 3 (Default).</text>
+    <text xml:space="preserve" x="60.00" y="570.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 11: kiểm tra chuyển đổi Header/Footer</text>
+    <text xml:space="preserve" x="60.00" y="588.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">giữa trang 1 (First), trang 2 (Even) và trang 3 (Default).</text>
+    <text xml:space="preserve" x="60.00" y="616.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 12: kiểm tra chuyển đổi Header/Footer</text>
+    <text xml:space="preserve" x="60.00" y="634.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">giữa trang 1 (First), trang 2 (Even) và trang 3 (Default).</text>
+    <text xml:space="preserve" x="60.00" y="662.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 13: kiểm tra chuyển đổi Header/Footer</text>
+    <text xml:space="preserve" x="60.00" y="680.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">giữa trang 1 (First), trang 2 (Even) và trang 3 (Default).</text>
+    <text xml:space="preserve" x="60.00" y="708.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 14: kiểm tra chuyển đổi Header/Footer</text>
+    <text xml:space="preserve" x="60.00" y="726.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">giữa trang 1 (First), trang 2 (Even) và trang 3 (Default).</text>
+    <text xml:space="preserve" x="60.00" y="754.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 15: kiểm tra chuyển đổi Header/Footer</text>
+    <text xml:space="preserve" x="60.00" y="41.00" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.50" font-weight="bold" font-style="normal" fill="#000000">HEADER TRANG ĐẦU (FIRST) - SECTION 1 DỌC</text>
+    <text xml:space="preserve" x="355.84" y="57.60" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">Header First — Trang</text>
+    <text xml:space="preserve" x="447.84" y="57.60" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.00" font-weight="bold" font-style="normal" fill="#000000">1</text>
+    <text xml:space="preserve" x="452.98" y="57.60" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">/</text>
+    <text xml:space="preserve" x="456.33" y="57.60" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.00" font-weight="bold" font-style="normal" fill="#000000">7</text>
+    <text xml:space="preserve" x="463.81" y="57.60" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">(Section:</text>
+    <text xml:space="preserve" x="502.17" y="57.60" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.00" font-weight="bold" font-style="normal" fill="#000000">4</text>
+    <text xml:space="preserve" x="509.66" y="57.60" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">trang)</text>
+    <text xml:space="preserve" x="60.00" y="793.29" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.50" font-weight="bold" font-style="normal" fill="#000000">FOOTER TRANG ĐẦU (FIRST) - SECTION 1 DỌC</text>
+    <text xml:space="preserve" x="359.37" y="809.89" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">Footer First — Trang</text>
+    <text xml:space="preserve" x="447.84" y="809.89" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.00" font-weight="bold" font-style="normal" fill="#000000">1</text>
+    <text xml:space="preserve" x="452.98" y="809.89" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">/</text>
+    <text xml:space="preserve" x="456.33" y="809.89" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.00" font-weight="bold" font-style="normal" fill="#000000">7</text>
+    <text xml:space="preserve" x="463.81" y="809.89" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">(Section:</text>
+    <text xml:space="preserve" x="502.17" y="809.89" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.00" font-weight="bold" font-style="normal" fill="#000000">4</text>
+    <text xml:space="preserve" x="509.66" y="809.89" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">trang)</text>
+    <g class="debug-overlay-layer">
+      <rect x="60.00" y="72.00" width="475.28" height="697.89" fill="none" stroke="#2563eb" stroke-width="0.9" stroke-dasharray="6,4" />
+      <g>
+        <rect x="60.00" y="74.65" width="327.39" height="17.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="85.00" x2="387.39" y2="85.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Trường động trong thân bài: Tổng số trang toàn tài liệu = | Font: Noto Sans (11.50pt)</title>
+      </g>
+      <g>
+        <rect x="390.38" y="74.65" width="6.58" height="17.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="390.38" y1="85.00" x2="396.95" y2="85.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] 7 | Font: Noto Sans (11.50pt)</title>
+      </g>
+      <g>
+        <rect x="399.94" y="74.65" width="35.05" height="17.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="399.94" y1="85.00" x2="434.98" y2="85.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] trang. | Font: Noto Sans (11.50pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="100.10" width="470.28" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="110.00" x2="530.28" y2="110.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 1: kiểm tra chuyển đổi Header/Footer giữa | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="118.10" width="251.00" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="128.00" x2="311.00" y2="128.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] trang 1 (First), trang 2 (Even) và trang 3 (Default). | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="146.10" width="470.28" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="156.00" x2="530.28" y2="156.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 2: kiểm tra chuyển đổi Header/Footer giữa | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="164.10" width="251.00" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="174.00" x2="311.00" y2="174.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] trang 1 (First), trang 2 (Even) và trang 3 (Default). | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="192.10" width="470.28" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="202.00" x2="530.28" y2="202.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 3: kiểm tra chuyển đổi Header/Footer giữa | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="210.10" width="251.00" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="220.00" x2="311.00" y2="220.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] trang 1 (First), trang 2 (Even) và trang 3 (Default). | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="238.10" width="470.28" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="248.00" x2="530.28" y2="248.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 4: kiểm tra chuyển đổi Header/Footer giữa | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="256.10" width="251.00" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="266.00" x2="311.00" y2="266.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] trang 1 (First), trang 2 (Even) và trang 3 (Default). | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="284.10" width="470.28" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="294.00" x2="530.28" y2="294.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 5: kiểm tra chuyển đổi Header/Footer giữa | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="302.10" width="251.00" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="312.00" x2="311.00" y2="312.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] trang 1 (First), trang 2 (Even) và trang 3 (Default). | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="330.10" width="470.28" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="340.00" x2="530.28" y2="340.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 6: kiểm tra chuyển đổi Header/Footer giữa | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="348.10" width="251.00" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="358.00" x2="311.00" y2="358.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] trang 1 (First), trang 2 (Even) và trang 3 (Default). | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="376.10" width="470.28" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="386.00" x2="530.28" y2="386.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 7: kiểm tra chuyển đổi Header/Footer giữa | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="394.10" width="251.00" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="404.00" x2="311.00" y2="404.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] trang 1 (First), trang 2 (Even) và trang 3 (Default). | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="422.10" width="470.28" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="432.00" x2="530.28" y2="432.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 8: kiểm tra chuyển đổi Header/Footer giữa | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="440.10" width="251.00" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="450.00" x2="311.00" y2="450.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] trang 1 (First), trang 2 (Even) và trang 3 (Default). | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="468.10" width="470.28" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="478.00" x2="530.28" y2="478.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 9: kiểm tra chuyển đổi Header/Footer giữa | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="486.10" width="251.00" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="496.00" x2="311.00" y2="496.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] trang 1 (First), trang 2 (Even) và trang 3 (Default). | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="514.10" width="450.53" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="524.00" x2="510.53" y2="524.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 10: kiểm tra chuyển đổi Header/Footer | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="532.10" width="277.05" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="542.00" x2="337.05" y2="542.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] giữa trang 1 (First), trang 2 (Even) và trang 3 (Default). | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="560.10" width="450.53" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="570.00" x2="510.53" y2="570.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 11: kiểm tra chuyển đổi Header/Footer | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="578.10" width="277.05" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="588.00" x2="337.05" y2="588.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] giữa trang 1 (First), trang 2 (Even) và trang 3 (Default). | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="606.10" width="450.53" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="616.00" x2="510.53" y2="616.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 12: kiểm tra chuyển đổi Header/Footer | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="624.10" width="277.05" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="634.00" x2="337.05" y2="634.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] giữa trang 1 (First), trang 2 (Even) và trang 3 (Default). | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="652.10" width="450.53" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="662.00" x2="510.53" y2="662.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 13: kiểm tra chuyển đổi Header/Footer | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="670.10" width="277.05" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="680.00" x2="337.05" y2="680.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] giữa trang 1 (First), trang 2 (Even) và trang 3 (Default). | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="698.10" width="450.53" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="708.00" x2="510.53" y2="708.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 14: kiểm tra chuyển đổi Header/Footer | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="716.10" width="277.05" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="726.00" x2="337.05" y2="726.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] giữa trang 1 (First), trang 2 (Even) và trang 3 (Default). | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="744.10" width="450.53" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="754.00" x2="510.53" y2="754.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 15: kiểm tra chuyển đổi Header/Footer | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="32.45" width="211.12" height="14.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="41.00" x2="271.12" y2="41.00" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] HEADER TRANG ĐẦU (FIRST) - SECTION 1 DỌC | Font: Noto Sans (9.50pt)</title>
+      </g>
+      <rect x="4" y="32.45" width="46" height="12" rx="2" fill="#7c3aed" />
+      <text x="7" y="41.45" font-size="8" fill="#ffffff" font-weight="bold">HEADER</text>
+      <g>
+        <rect x="355.84" y="49.50" width="89.66" height="13.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="355.84" y1="57.60" x2="445.50" y2="57.60" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] Header First — Trang | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="447.84" y="49.50" width="5.14" height="13.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="447.84" y1="57.60" x2="452.98" y2="57.60" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] 1 | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="452.98" y="49.50" width="3.34" height="13.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="452.98" y1="57.60" x2="456.33" y2="57.60" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] / | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="456.33" y="49.50" width="5.14" height="13.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="456.33" y1="57.60" x2="461.47" y2="57.60" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] 7 | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="463.81" y="49.50" width="36.02" height="13.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="463.81" y1="57.60" x2="499.83" y2="57.60" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] (Section: | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="502.17" y="49.50" width="5.14" height="13.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="502.17" y1="57.60" x2="507.31" y2="57.60" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] 4 | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="509.66" y="49.50" width="25.62" height="13.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="509.66" y1="57.60" x2="535.28" y2="57.60" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] trang) | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="784.74" width="210.52" height="14.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="793.29" x2="270.52" y2="793.29" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] FOOTER TRANG ĐẦU (FIRST) - SECTION 1 DỌC | Font: Noto Sans (9.50pt)</title>
+      </g>
+      <rect x="4" y="784.74" width="46" height="12" rx="2" fill="#d97706" />
+      <text x="7" y="793.74" font-size="8" fill="#ffffff" font-weight="bold">FOOTER</text>
+      <g>
+        <rect x="359.37" y="801.79" width="86.12" height="13.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="359.37" y1="809.89" x2="445.50" y2="809.89" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] Footer First — Trang | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="447.84" y="801.79" width="5.14" height="13.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="447.84" y1="809.89" x2="452.98" y2="809.89" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] 1 | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="452.98" y="801.79" width="3.34" height="13.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="452.98" y1="809.89" x2="456.33" y2="809.89" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] / | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="456.33" y="801.79" width="5.14" height="13.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="456.33" y1="809.89" x2="461.47" y2="809.89" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] 7 | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="463.81" y="801.79" width="36.02" height="13.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="463.81" y1="809.89" x2="499.83" y2="809.89" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] (Section: | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="502.17" y="801.79" width="5.14" height="13.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="502.17" y1="809.89" x2="507.31" y2="809.89" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] 4 | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="509.66" y="801.79" width="25.62" height="13.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="509.66" y1="809.89" x2="535.28" y2="809.89" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] trang) | Font: Noto Sans (9.00pt)</title>
+      </g>
+    </g>
+  </svg>
+</div>
+<div class="page-wrapper">
+  <div class="page-caption">Trang 2 / 7 (595.28 &times; 841.89 pt)</div>
+  <svg class="pdf-page-svg" xmlns="http://www.w3.org/2000/svg" width="595.28pt" height="841.89pt" viewBox="0 0 595.28 841.89">
+    <rect x="0" y="0" width="595.28" height="841.89" fill="#ffffff" />
+    <text xml:space="preserve" x="60.00" y="84.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">giữa trang 1 (First), trang 2 (Even) và trang 3 (Default).</text>
+    <text xml:space="preserve" x="60.00" y="112.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 16: kiểm tra chuyển đổi Header/Footer</text>
+    <text xml:space="preserve" x="60.00" y="130.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">giữa trang 1 (First), trang 2 (Even) và trang 3 (Default).</text>
+    <text xml:space="preserve" x="60.00" y="158.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 17: kiểm tra chuyển đổi Header/Footer</text>
+    <text xml:space="preserve" x="60.00" y="176.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">giữa trang 1 (First), trang 2 (Even) và trang 3 (Default).</text>
+    <text xml:space="preserve" x="60.00" y="204.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 18: kiểm tra chuyển đổi Header/Footer</text>
+    <text xml:space="preserve" x="60.00" y="222.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">giữa trang 1 (First), trang 2 (Even) và trang 3 (Default).</text>
+    <text xml:space="preserve" x="60.00" y="250.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 19: kiểm tra chuyển đổi Header/Footer</text>
+    <text xml:space="preserve" x="60.00" y="268.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">giữa trang 1 (First), trang 2 (Even) và trang 3 (Default).</text>
+    <text xml:space="preserve" x="60.00" y="296.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 20: kiểm tra chuyển đổi Header/Footer</text>
+    <text xml:space="preserve" x="60.00" y="314.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">giữa trang 1 (First), trang 2 (Even) và trang 3 (Default).</text>
+    <text xml:space="preserve" x="60.00" y="342.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 21: kiểm tra chuyển đổi Header/Footer</text>
+    <text xml:space="preserve" x="60.00" y="360.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">giữa trang 1 (First), trang 2 (Even) và trang 3 (Default).</text>
+    <text xml:space="preserve" x="60.00" y="388.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 22: kiểm tra chuyển đổi Header/Footer</text>
+    <text xml:space="preserve" x="60.00" y="406.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">giữa trang 1 (First), trang 2 (Even) và trang 3 (Default).</text>
+    <text xml:space="preserve" x="60.00" y="434.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 23: kiểm tra chuyển đổi Header/Footer</text>
+    <text xml:space="preserve" x="60.00" y="452.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">giữa trang 1 (First), trang 2 (Even) và trang 3 (Default).</text>
+    <text xml:space="preserve" x="60.00" y="480.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 24: kiểm tra chuyển đổi Header/Footer</text>
+    <text xml:space="preserve" x="60.00" y="498.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">giữa trang 1 (First), trang 2 (Even) và trang 3 (Default).</text>
+    <text xml:space="preserve" x="60.00" y="526.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 25: kiểm tra chuyển đổi Header/Footer</text>
+    <text xml:space="preserve" x="60.00" y="544.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">giữa trang 1 (First), trang 2 (Even) và trang 3 (Default).</text>
+    <text xml:space="preserve" x="60.00" y="572.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 26: kiểm tra chuyển đổi Header/Footer</text>
+    <text xml:space="preserve" x="60.00" y="590.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">giữa trang 1 (First), trang 2 (Even) và trang 3 (Default).</text>
+    <text xml:space="preserve" x="60.00" y="618.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 27: kiểm tra chuyển đổi Header/Footer</text>
+    <text xml:space="preserve" x="60.00" y="636.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">giữa trang 1 (First), trang 2 (Even) và trang 3 (Default).</text>
+    <text xml:space="preserve" x="60.00" y="664.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 28: kiểm tra chuyển đổi Header/Footer</text>
+    <text xml:space="preserve" x="60.00" y="682.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">giữa trang 1 (First), trang 2 (Even) và trang 3 (Default).</text>
+    <text xml:space="preserve" x="60.00" y="710.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 29: kiểm tra chuyển đổi Header/Footer</text>
+    <text xml:space="preserve" x="60.00" y="728.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">giữa trang 1 (First), trang 2 (Even) và trang 3 (Default).</text>
+    <text xml:space="preserve" x="60.00" y="756.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 30: kiểm tra chuyển đổi Header/Footer</text>
+    <text xml:space="preserve" x="60.00" y="41.00" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.50" font-weight="bold" font-style="normal" fill="#000000">HEADER TRANG CHẴN (EVEN) - SECTION 1 DỌC</text>
+    <text xml:space="preserve" x="353.91" y="57.60" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">Header Even — Trang</text>
+    <text xml:space="preserve" x="447.84" y="57.60" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.00" font-weight="bold" font-style="normal" fill="#000000">2</text>
+    <text xml:space="preserve" x="452.98" y="57.60" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">/</text>
+    <text xml:space="preserve" x="456.33" y="57.60" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.00" font-weight="bold" font-style="normal" fill="#000000">7</text>
+    <text xml:space="preserve" x="463.81" y="57.60" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">(Section:</text>
+    <text xml:space="preserve" x="502.17" y="57.60" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.00" font-weight="bold" font-style="normal" fill="#000000">4</text>
+    <text xml:space="preserve" x="509.66" y="57.60" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">trang)</text>
+    <text xml:space="preserve" x="60.00" y="793.29" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.50" font-weight="bold" font-style="normal" fill="#000000">FOOTER TRANG CHẴN (EVEN) - SECTION 1 DỌC</text>
+    <text xml:space="preserve" x="357.44" y="809.89" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">Footer Even — Trang</text>
+    <text xml:space="preserve" x="447.84" y="809.89" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.00" font-weight="bold" font-style="normal" fill="#000000">2</text>
+    <text xml:space="preserve" x="452.98" y="809.89" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">/</text>
+    <text xml:space="preserve" x="456.33" y="809.89" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.00" font-weight="bold" font-style="normal" fill="#000000">7</text>
+    <text xml:space="preserve" x="463.81" y="809.89" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">(Section:</text>
+    <text xml:space="preserve" x="502.17" y="809.89" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.00" font-weight="bold" font-style="normal" fill="#000000">4</text>
+    <text xml:space="preserve" x="509.66" y="809.89" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">trang)</text>
+    <g class="debug-overlay-layer">
+      <rect x="60.00" y="72.00" width="475.28" height="697.89" fill="none" stroke="#2563eb" stroke-width="0.9" stroke-dasharray="6,4" />
+      <g>
+        <rect x="60.00" y="74.10" width="277.05" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="84.00" x2="337.05" y2="84.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] giữa trang 1 (First), trang 2 (Even) và trang 3 (Default). | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="102.10" width="450.53" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="112.00" x2="510.53" y2="112.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 16: kiểm tra chuyển đổi Header/Footer | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="120.10" width="277.05" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="130.00" x2="337.05" y2="130.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] giữa trang 1 (First), trang 2 (Even) và trang 3 (Default). | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="148.10" width="450.53" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="158.00" x2="510.53" y2="158.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 17: kiểm tra chuyển đổi Header/Footer | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="166.10" width="277.05" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="176.00" x2="337.05" y2="176.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] giữa trang 1 (First), trang 2 (Even) và trang 3 (Default). | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="194.10" width="450.53" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="204.00" x2="510.53" y2="204.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 18: kiểm tra chuyển đổi Header/Footer | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="212.10" width="277.05" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="222.00" x2="337.05" y2="222.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] giữa trang 1 (First), trang 2 (Even) và trang 3 (Default). | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="240.10" width="450.53" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="250.00" x2="510.53" y2="250.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 19: kiểm tra chuyển đổi Header/Footer | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="258.10" width="277.05" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="268.00" x2="337.05" y2="268.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] giữa trang 1 (First), trang 2 (Even) và trang 3 (Default). | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="286.10" width="450.53" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="296.00" x2="510.53" y2="296.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 20: kiểm tra chuyển đổi Header/Footer | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="304.10" width="277.05" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="314.00" x2="337.05" y2="314.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] giữa trang 1 (First), trang 2 (Even) và trang 3 (Default). | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="332.10" width="450.53" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="342.00" x2="510.53" y2="342.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 21: kiểm tra chuyển đổi Header/Footer | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="350.10" width="277.05" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="360.00" x2="337.05" y2="360.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] giữa trang 1 (First), trang 2 (Even) và trang 3 (Default). | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="378.10" width="450.53" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="388.00" x2="510.53" y2="388.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 22: kiểm tra chuyển đổi Header/Footer | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="396.10" width="277.05" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="406.00" x2="337.05" y2="406.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] giữa trang 1 (First), trang 2 (Even) và trang 3 (Default). | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="424.10" width="450.53" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="434.00" x2="510.53" y2="434.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 23: kiểm tra chuyển đổi Header/Footer | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="442.10" width="277.05" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="452.00" x2="337.05" y2="452.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] giữa trang 1 (First), trang 2 (Even) và trang 3 (Default). | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="470.10" width="450.53" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="480.00" x2="510.53" y2="480.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 24: kiểm tra chuyển đổi Header/Footer | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="488.10" width="277.05" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="498.00" x2="337.05" y2="498.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] giữa trang 1 (First), trang 2 (Even) và trang 3 (Default). | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="516.10" width="450.53" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="526.00" x2="510.53" y2="526.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 25: kiểm tra chuyển đổi Header/Footer | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="534.10" width="277.05" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="544.00" x2="337.05" y2="544.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] giữa trang 1 (First), trang 2 (Even) và trang 3 (Default). | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="562.10" width="450.53" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="572.00" x2="510.53" y2="572.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 26: kiểm tra chuyển đổi Header/Footer | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="580.10" width="277.05" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="590.00" x2="337.05" y2="590.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] giữa trang 1 (First), trang 2 (Even) và trang 3 (Default). | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="608.10" width="450.53" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="618.00" x2="510.53" y2="618.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 27: kiểm tra chuyển đổi Header/Footer | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="626.10" width="277.05" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="636.00" x2="337.05" y2="636.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] giữa trang 1 (First), trang 2 (Even) và trang 3 (Default). | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="654.10" width="450.53" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="664.00" x2="510.53" y2="664.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 28: kiểm tra chuyển đổi Header/Footer | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="672.10" width="277.05" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="682.00" x2="337.05" y2="682.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] giữa trang 1 (First), trang 2 (Even) và trang 3 (Default). | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="700.10" width="450.53" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="710.00" x2="510.53" y2="710.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 29: kiểm tra chuyển đổi Header/Footer | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="718.10" width="277.05" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="728.00" x2="337.05" y2="728.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] giữa trang 1 (First), trang 2 (Even) và trang 3 (Default). | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="746.10" width="450.53" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="756.00" x2="510.53" y2="756.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 30: kiểm tra chuyển đổi Header/Footer | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="32.45" width="216.72" height="14.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="41.00" x2="276.72" y2="41.00" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] HEADER TRANG CHẴN (EVEN) - SECTION 1 DỌC | Font: Noto Sans (9.50pt)</title>
+      </g>
+      <rect x="4" y="32.45" width="46" height="12" rx="2" fill="#7c3aed" />
+      <text x="7" y="41.45" font-size="8" fill="#ffffff" font-weight="bold">HEADER</text>
+      <g>
+        <rect x="353.91" y="49.50" width="91.59" height="13.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="353.91" y1="57.60" x2="445.50" y2="57.60" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] Header Even — Trang | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="447.84" y="49.50" width="5.14" height="13.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="447.84" y1="57.60" x2="452.98" y2="57.60" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] 2 | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="452.98" y="49.50" width="3.34" height="13.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="452.98" y1="57.60" x2="456.33" y2="57.60" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] / | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="456.33" y="49.50" width="5.14" height="13.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="456.33" y1="57.60" x2="461.47" y2="57.60" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] 7 | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="463.81" y="49.50" width="36.02" height="13.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="463.81" y1="57.60" x2="499.83" y2="57.60" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] (Section: | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="502.17" y="49.50" width="5.14" height="13.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="502.17" y1="57.60" x2="507.31" y2="57.60" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] 4 | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="509.66" y="49.50" width="25.62" height="13.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="509.66" y1="57.60" x2="535.28" y2="57.60" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] trang) | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="784.74" width="216.11" height="14.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="793.29" x2="276.11" y2="793.29" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] FOOTER TRANG CHẴN (EVEN) - SECTION 1 DỌC | Font: Noto Sans (9.50pt)</title>
+      </g>
+      <rect x="4" y="784.74" width="46" height="12" rx="2" fill="#d97706" />
+      <text x="7" y="793.74" font-size="8" fill="#ffffff" font-weight="bold">FOOTER</text>
+      <g>
+        <rect x="357.44" y="801.79" width="88.06" height="13.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="357.44" y1="809.89" x2="445.50" y2="809.89" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] Footer Even — Trang | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="447.84" y="801.79" width="5.14" height="13.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="447.84" y1="809.89" x2="452.98" y2="809.89" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] 2 | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="452.98" y="801.79" width="3.34" height="13.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="452.98" y1="809.89" x2="456.33" y2="809.89" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] / | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="456.33" y="801.79" width="5.14" height="13.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="456.33" y1="809.89" x2="461.47" y2="809.89" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] 7 | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="463.81" y="801.79" width="36.02" height="13.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="463.81" y1="809.89" x2="499.83" y2="809.89" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] (Section: | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="502.17" y="801.79" width="5.14" height="13.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="502.17" y1="809.89" x2="507.31" y2="809.89" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] 4 | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="509.66" y="801.79" width="25.62" height="13.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="509.66" y1="809.89" x2="535.28" y2="809.89" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] trang) | Font: Noto Sans (9.00pt)</title>
+      </g>
+    </g>
+  </svg>
+</div>
+<div class="page-wrapper">
+  <div class="page-caption">Trang 3 / 7 (595.28 &times; 841.89 pt)</div>
+  <svg class="pdf-page-svg" xmlns="http://www.w3.org/2000/svg" width="595.28pt" height="841.89pt" viewBox="0 0 595.28 841.89">
+    <rect x="0" y="0" width="595.28" height="841.89" fill="#ffffff" />
+    <text xml:space="preserve" x="60.00" y="84.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">giữa trang 1 (First), trang 2 (Even) và trang 3 (Default).</text>
+    <text xml:space="preserve" x="60.00" y="112.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 31: kiểm tra chuyển đổi Header/Footer</text>
+    <text xml:space="preserve" x="60.00" y="130.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">giữa trang 1 (First), trang 2 (Even) và trang 3 (Default).</text>
+    <text xml:space="preserve" x="60.00" y="158.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 32: kiểm tra chuyển đổi Header/Footer</text>
+    <text xml:space="preserve" x="60.00" y="176.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">giữa trang 1 (First), trang 2 (Even) và trang 3 (Default).</text>
+    <text xml:space="preserve" x="60.00" y="204.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 33: kiểm tra chuyển đổi Header/Footer</text>
+    <text xml:space="preserve" x="60.00" y="222.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">giữa trang 1 (First), trang 2 (Even) và trang 3 (Default).</text>
+    <text xml:space="preserve" x="60.00" y="250.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 34: kiểm tra chuyển đổi Header/Footer</text>
+    <text xml:space="preserve" x="60.00" y="268.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">giữa trang 1 (First), trang 2 (Even) và trang 3 (Default).</text>
+    <text xml:space="preserve" x="60.00" y="296.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 35: kiểm tra chuyển đổi Header/Footer</text>
+    <text xml:space="preserve" x="60.00" y="314.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">giữa trang 1 (First), trang 2 (Even) và trang 3 (Default).</text>
+    <text xml:space="preserve" x="60.00" y="342.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 36: kiểm tra chuyển đổi Header/Footer</text>
+    <text xml:space="preserve" x="60.00" y="360.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">giữa trang 1 (First), trang 2 (Even) và trang 3 (Default).</text>
+    <text xml:space="preserve" x="60.00" y="388.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 37: kiểm tra chuyển đổi Header/Footer</text>
+    <text xml:space="preserve" x="60.00" y="406.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">giữa trang 1 (First), trang 2 (Even) và trang 3 (Default).</text>
+    <text xml:space="preserve" x="60.00" y="434.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 38: kiểm tra chuyển đổi Header/Footer</text>
+    <text xml:space="preserve" x="60.00" y="452.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">giữa trang 1 (First), trang 2 (Even) và trang 3 (Default).</text>
+    <text xml:space="preserve" x="60.00" y="480.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 39: kiểm tra chuyển đổi Header/Footer</text>
+    <text xml:space="preserve" x="60.00" y="498.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">giữa trang 1 (First), trang 2 (Even) và trang 3 (Default).</text>
+    <text xml:space="preserve" x="60.00" y="526.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 40: kiểm tra chuyển đổi Header/Footer</text>
+    <text xml:space="preserve" x="60.00" y="544.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">giữa trang 1 (First), trang 2 (Even) và trang 3 (Default).</text>
+    <text xml:space="preserve" x="60.00" y="572.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 41: kiểm tra chuyển đổi Header/Footer</text>
+    <text xml:space="preserve" x="60.00" y="590.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">giữa trang 1 (First), trang 2 (Even) và trang 3 (Default).</text>
+    <text xml:space="preserve" x="60.00" y="618.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 42: kiểm tra chuyển đổi Header/Footer</text>
+    <text xml:space="preserve" x="60.00" y="636.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">giữa trang 1 (First), trang 2 (Even) và trang 3 (Default).</text>
+    <text xml:space="preserve" x="60.00" y="664.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 43: kiểm tra chuyển đổi Header/Footer</text>
+    <text xml:space="preserve" x="60.00" y="682.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">giữa trang 1 (First), trang 2 (Even) và trang 3 (Default).</text>
+    <text xml:space="preserve" x="60.00" y="710.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 44: kiểm tra chuyển đổi Header/Footer</text>
+    <text xml:space="preserve" x="60.00" y="728.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">giữa trang 1 (First), trang 2 (Even) và trang 3 (Default).</text>
+    <text xml:space="preserve" x="60.00" y="756.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 45: kiểm tra chuyển đổi Header/Footer</text>
+    <text xml:space="preserve" x="60.00" y="41.00" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.50" font-weight="bold" font-style="normal" fill="#000000">HEADER MẶC ĐỊNH (DEFAULT) - SECTION 1 DỌC</text>
+    <text xml:space="preserve" x="343.20" y="57.60" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">Header Default — Trang</text>
+    <text xml:space="preserve" x="447.84" y="57.60" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.00" font-weight="bold" font-style="normal" fill="#000000">3</text>
+    <text xml:space="preserve" x="452.98" y="57.60" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">/</text>
+    <text xml:space="preserve" x="456.33" y="57.60" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.00" font-weight="bold" font-style="normal" fill="#000000">7</text>
+    <text xml:space="preserve" x="463.81" y="57.60" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">(Section:</text>
+    <text xml:space="preserve" x="502.17" y="57.60" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.00" font-weight="bold" font-style="normal" fill="#000000">4</text>
+    <text xml:space="preserve" x="509.66" y="57.60" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">trang)</text>
+    <text xml:space="preserve" x="60.00" y="793.29" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.50" font-weight="bold" font-style="normal" fill="#000000">FOOTER MẶC ĐỊNH (DEFAULT) - SECTION 1 DỌC</text>
+    <text xml:space="preserve" x="346.73" y="809.89" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">Footer Default — Trang</text>
+    <text xml:space="preserve" x="447.84" y="809.89" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.00" font-weight="bold" font-style="normal" fill="#000000">3</text>
+    <text xml:space="preserve" x="452.98" y="809.89" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">/</text>
+    <text xml:space="preserve" x="456.33" y="809.89" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.00" font-weight="bold" font-style="normal" fill="#000000">7</text>
+    <text xml:space="preserve" x="463.81" y="809.89" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">(Section:</text>
+    <text xml:space="preserve" x="502.17" y="809.89" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.00" font-weight="bold" font-style="normal" fill="#000000">4</text>
+    <text xml:space="preserve" x="509.66" y="809.89" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">trang)</text>
+    <g class="debug-overlay-layer">
+      <rect x="60.00" y="72.00" width="475.28" height="697.89" fill="none" stroke="#2563eb" stroke-width="0.9" stroke-dasharray="6,4" />
+      <g>
+        <rect x="60.00" y="74.10" width="277.05" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="84.00" x2="337.05" y2="84.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] giữa trang 1 (First), trang 2 (Even) và trang 3 (Default). | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="102.10" width="450.53" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="112.00" x2="510.53" y2="112.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 31: kiểm tra chuyển đổi Header/Footer | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="120.10" width="277.05" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="130.00" x2="337.05" y2="130.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] giữa trang 1 (First), trang 2 (Even) và trang 3 (Default). | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="148.10" width="450.53" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="158.00" x2="510.53" y2="158.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 32: kiểm tra chuyển đổi Header/Footer | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="166.10" width="277.05" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="176.00" x2="337.05" y2="176.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] giữa trang 1 (First), trang 2 (Even) và trang 3 (Default). | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="194.10" width="450.53" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="204.00" x2="510.53" y2="204.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 33: kiểm tra chuyển đổi Header/Footer | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="212.10" width="277.05" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="222.00" x2="337.05" y2="222.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] giữa trang 1 (First), trang 2 (Even) và trang 3 (Default). | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="240.10" width="450.53" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="250.00" x2="510.53" y2="250.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 34: kiểm tra chuyển đổi Header/Footer | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="258.10" width="277.05" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="268.00" x2="337.05" y2="268.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] giữa trang 1 (First), trang 2 (Even) và trang 3 (Default). | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="286.10" width="450.53" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="296.00" x2="510.53" y2="296.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 35: kiểm tra chuyển đổi Header/Footer | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="304.10" width="277.05" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="314.00" x2="337.05" y2="314.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] giữa trang 1 (First), trang 2 (Even) và trang 3 (Default). | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="332.10" width="450.53" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="342.00" x2="510.53" y2="342.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 36: kiểm tra chuyển đổi Header/Footer | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="350.10" width="277.05" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="360.00" x2="337.05" y2="360.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] giữa trang 1 (First), trang 2 (Even) và trang 3 (Default). | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="378.10" width="450.53" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="388.00" x2="510.53" y2="388.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 37: kiểm tra chuyển đổi Header/Footer | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="396.10" width="277.05" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="406.00" x2="337.05" y2="406.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] giữa trang 1 (First), trang 2 (Even) và trang 3 (Default). | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="424.10" width="450.53" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="434.00" x2="510.53" y2="434.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 38: kiểm tra chuyển đổi Header/Footer | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="442.10" width="277.05" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="452.00" x2="337.05" y2="452.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] giữa trang 1 (First), trang 2 (Even) và trang 3 (Default). | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="470.10" width="450.53" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="480.00" x2="510.53" y2="480.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 39: kiểm tra chuyển đổi Header/Footer | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="488.10" width="277.05" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="498.00" x2="337.05" y2="498.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] giữa trang 1 (First), trang 2 (Even) và trang 3 (Default). | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="516.10" width="450.53" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="526.00" x2="510.53" y2="526.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 40: kiểm tra chuyển đổi Header/Footer | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="534.10" width="277.05" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="544.00" x2="337.05" y2="544.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] giữa trang 1 (First), trang 2 (Even) và trang 3 (Default). | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="562.10" width="450.53" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="572.00" x2="510.53" y2="572.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 41: kiểm tra chuyển đổi Header/Footer | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="580.10" width="277.05" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="590.00" x2="337.05" y2="590.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] giữa trang 1 (First), trang 2 (Even) và trang 3 (Default). | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="608.10" width="450.53" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="618.00" x2="510.53" y2="618.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 42: kiểm tra chuyển đổi Header/Footer | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="626.10" width="277.05" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="636.00" x2="337.05" y2="636.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] giữa trang 1 (First), trang 2 (Even) và trang 3 (Default). | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="654.10" width="450.53" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="664.00" x2="510.53" y2="664.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 43: kiểm tra chuyển đổi Header/Footer | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="672.10" width="277.05" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="682.00" x2="337.05" y2="682.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] giữa trang 1 (First), trang 2 (Even) và trang 3 (Default). | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="700.10" width="450.53" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="710.00" x2="510.53" y2="710.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 44: kiểm tra chuyển đổi Header/Footer | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="718.10" width="277.05" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="728.00" x2="337.05" y2="728.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] giữa trang 1 (First), trang 2 (Even) và trang 3 (Default). | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="746.10" width="450.53" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="756.00" x2="510.53" y2="756.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 45: kiểm tra chuyển đổi Header/Footer | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="32.45" width="220.59" height="14.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="41.00" x2="280.59" y2="41.00" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] HEADER MẶC ĐỊNH (DEFAULT) - SECTION 1 DỌC | Font: Noto Sans (9.50pt)</title>
+      </g>
+      <rect x="4" y="32.45" width="46" height="12" rx="2" fill="#7c3aed" />
+      <text x="7" y="41.45" font-size="8" fill="#ffffff" font-weight="bold">HEADER</text>
+      <g>
+        <rect x="343.20" y="49.50" width="102.30" height="13.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="343.20" y1="57.60" x2="445.50" y2="57.60" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] Header Default — Trang | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="447.84" y="49.50" width="5.14" height="13.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="447.84" y1="57.60" x2="452.98" y2="57.60" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] 3 | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="452.98" y="49.50" width="3.34" height="13.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="452.98" y1="57.60" x2="456.33" y2="57.60" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] / | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="456.33" y="49.50" width="5.14" height="13.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="456.33" y1="57.60" x2="461.47" y2="57.60" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] 7 | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="463.81" y="49.50" width="36.02" height="13.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="463.81" y1="57.60" x2="499.83" y2="57.60" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] (Section: | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="502.17" y="49.50" width="5.14" height="13.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="502.17" y1="57.60" x2="507.31" y2="57.60" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] 4 | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="509.66" y="49.50" width="25.62" height="13.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="509.66" y1="57.60" x2="535.28" y2="57.60" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] trang) | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="784.74" width="219.98" height="14.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="793.29" x2="279.98" y2="793.29" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] FOOTER MẶC ĐỊNH (DEFAULT) - SECTION 1 DỌC | Font: Noto Sans (9.50pt)</title>
+      </g>
+      <rect x="4" y="784.74" width="46" height="12" rx="2" fill="#d97706" />
+      <text x="7" y="793.74" font-size="8" fill="#ffffff" font-weight="bold">FOOTER</text>
+      <g>
+        <rect x="346.73" y="801.79" width="98.77" height="13.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="346.73" y1="809.89" x2="445.50" y2="809.89" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] Footer Default — Trang | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="447.84" y="801.79" width="5.14" height="13.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="447.84" y1="809.89" x2="452.98" y2="809.89" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] 3 | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="452.98" y="801.79" width="3.34" height="13.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="452.98" y1="809.89" x2="456.33" y2="809.89" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] / | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="456.33" y="801.79" width="5.14" height="13.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="456.33" y1="809.89" x2="461.47" y2="809.89" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] 7 | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="463.81" y="801.79" width="36.02" height="13.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="463.81" y1="809.89" x2="499.83" y2="809.89" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] (Section: | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="502.17" y="801.79" width="5.14" height="13.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="502.17" y1="809.89" x2="507.31" y2="809.89" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] 4 | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="509.66" y="801.79" width="25.62" height="13.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="509.66" y1="809.89" x2="535.28" y2="809.89" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] trang) | Font: Noto Sans (9.00pt)</title>
+      </g>
+    </g>
+  </svg>
+</div>
+<div class="page-wrapper">
+  <div class="page-caption">Trang 4 / 7 (595.28 &times; 841.89 pt)</div>
+  <svg class="pdf-page-svg" xmlns="http://www.w3.org/2000/svg" width="595.28pt" height="841.89pt" viewBox="0 0 595.28 841.89">
+    <rect x="0" y="0" width="595.28" height="841.89" fill="#ffffff" />
+    <text xml:space="preserve" x="60.00" y="84.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">giữa trang 1 (First), trang 2 (Even) và trang 3 (Default).</text>
+    <text xml:space="preserve" x="60.00" y="112.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 46: kiểm tra chuyển đổi Header/Footer</text>
+    <text xml:space="preserve" x="60.00" y="130.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">giữa trang 1 (First), trang 2 (Even) và trang 3 (Default).</text>
+    <text xml:space="preserve" x="60.00" y="158.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 47: kiểm tra chuyển đổi Header/Footer</text>
+    <text xml:space="preserve" x="60.00" y="176.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">giữa trang 1 (First), trang 2 (Even) và trang 3 (Default).</text>
+    <text xml:space="preserve" x="60.00" y="204.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 48: kiểm tra chuyển đổi Header/Footer</text>
+    <text xml:space="preserve" x="60.00" y="222.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">giữa trang 1 (First), trang 2 (Even) và trang 3 (Default).</text>
+    <text xml:space="preserve" x="60.00" y="41.00" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.50" font-weight="bold" font-style="normal" fill="#000000">HEADER TRANG CHẴN (EVEN) - SECTION 1 DỌC</text>
+    <text xml:space="preserve" x="353.91" y="57.60" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">Header Even — Trang</text>
+    <text xml:space="preserve" x="447.84" y="57.60" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.00" font-weight="bold" font-style="normal" fill="#000000">4</text>
+    <text xml:space="preserve" x="452.98" y="57.60" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">/</text>
+    <text xml:space="preserve" x="456.33" y="57.60" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.00" font-weight="bold" font-style="normal" fill="#000000">7</text>
+    <text xml:space="preserve" x="463.81" y="57.60" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">(Section:</text>
+    <text xml:space="preserve" x="502.17" y="57.60" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.00" font-weight="bold" font-style="normal" fill="#000000">4</text>
+    <text xml:space="preserve" x="509.66" y="57.60" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">trang)</text>
+    <text xml:space="preserve" x="60.00" y="793.29" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.50" font-weight="bold" font-style="normal" fill="#000000">FOOTER TRANG CHẴN (EVEN) - SECTION 1 DỌC</text>
+    <text xml:space="preserve" x="357.44" y="809.89" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">Footer Even — Trang</text>
+    <text xml:space="preserve" x="447.84" y="809.89" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.00" font-weight="bold" font-style="normal" fill="#000000">4</text>
+    <text xml:space="preserve" x="452.98" y="809.89" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">/</text>
+    <text xml:space="preserve" x="456.33" y="809.89" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.00" font-weight="bold" font-style="normal" fill="#000000">7</text>
+    <text xml:space="preserve" x="463.81" y="809.89" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">(Section:</text>
+    <text xml:space="preserve" x="502.17" y="809.89" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.00" font-weight="bold" font-style="normal" fill="#000000">4</text>
+    <text xml:space="preserve" x="509.66" y="809.89" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">trang)</text>
+    <g class="debug-overlay-layer">
+      <rect x="60.00" y="72.00" width="475.28" height="697.89" fill="none" stroke="#2563eb" stroke-width="0.9" stroke-dasharray="6,4" />
+      <g>
+        <rect x="60.00" y="74.10" width="277.05" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="84.00" x2="337.05" y2="84.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] giữa trang 1 (First), trang 2 (Even) và trang 3 (Default). | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="102.10" width="450.53" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="112.00" x2="510.53" y2="112.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 46: kiểm tra chuyển đổi Header/Footer | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="120.10" width="277.05" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="130.00" x2="337.05" y2="130.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] giữa trang 1 (First), trang 2 (Even) và trang 3 (Default). | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="148.10" width="450.53" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="158.00" x2="510.53" y2="158.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 47: kiểm tra chuyển đổi Header/Footer | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="166.10" width="277.05" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="176.00" x2="337.05" y2="176.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] giữa trang 1 (First), trang 2 (Even) và trang 3 (Default). | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="194.10" width="450.53" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="204.00" x2="510.53" y2="204.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 1 (Khổ dọc Portrait) — Đoạn nội dung số 48: kiểm tra chuyển đổi Header/Footer | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="212.10" width="277.05" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="222.00" x2="337.05" y2="222.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] giữa trang 1 (First), trang 2 (Even) và trang 3 (Default). | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="32.45" width="216.72" height="14.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="41.00" x2="276.72" y2="41.00" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] HEADER TRANG CHẴN (EVEN) - SECTION 1 DỌC | Font: Noto Sans (9.50pt)</title>
+      </g>
+      <rect x="4" y="32.45" width="46" height="12" rx="2" fill="#7c3aed" />
+      <text x="7" y="41.45" font-size="8" fill="#ffffff" font-weight="bold">HEADER</text>
+      <g>
+        <rect x="353.91" y="49.50" width="91.59" height="13.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="353.91" y1="57.60" x2="445.50" y2="57.60" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] Header Even — Trang | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="447.84" y="49.50" width="5.14" height="13.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="447.84" y1="57.60" x2="452.98" y2="57.60" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] 4 | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="452.98" y="49.50" width="3.34" height="13.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="452.98" y1="57.60" x2="456.33" y2="57.60" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] / | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="456.33" y="49.50" width="5.14" height="13.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="456.33" y1="57.60" x2="461.47" y2="57.60" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] 7 | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="463.81" y="49.50" width="36.02" height="13.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="463.81" y1="57.60" x2="499.83" y2="57.60" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] (Section: | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="502.17" y="49.50" width="5.14" height="13.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="502.17" y1="57.60" x2="507.31" y2="57.60" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] 4 | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="509.66" y="49.50" width="25.62" height="13.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="509.66" y1="57.60" x2="535.28" y2="57.60" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] trang) | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="60.00" y="784.74" width="216.11" height="14.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="60.00" y1="793.29" x2="276.11" y2="793.29" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] FOOTER TRANG CHẴN (EVEN) - SECTION 1 DỌC | Font: Noto Sans (9.50pt)</title>
+      </g>
+      <rect x="4" y="784.74" width="46" height="12" rx="2" fill="#d97706" />
+      <text x="7" y="793.74" font-size="8" fill="#ffffff" font-weight="bold">FOOTER</text>
+      <g>
+        <rect x="357.44" y="801.79" width="88.06" height="13.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="357.44" y1="809.89" x2="445.50" y2="809.89" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] Footer Even — Trang | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="447.84" y="801.79" width="5.14" height="13.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="447.84" y1="809.89" x2="452.98" y2="809.89" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] 4 | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="452.98" y="801.79" width="3.34" height="13.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="452.98" y1="809.89" x2="456.33" y2="809.89" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] / | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="456.33" y="801.79" width="5.14" height="13.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="456.33" y1="809.89" x2="461.47" y2="809.89" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] 7 | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="463.81" y="801.79" width="36.02" height="13.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="463.81" y1="809.89" x2="499.83" y2="809.89" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] (Section: | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="502.17" y="801.79" width="5.14" height="13.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="502.17" y1="809.89" x2="507.31" y2="809.89" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] 4 | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="509.66" y="801.79" width="25.62" height="13.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="509.66" y1="809.89" x2="535.28" y2="809.89" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] trang) | Font: Noto Sans (9.00pt)</title>
+      </g>
+    </g>
+  </svg>
+</div>
+<div class="page-wrapper">
+  <div class="page-caption">Trang 5 / 7 (841.89 &times; 595.28 pt)</div>
+  <svg class="pdf-page-svg" xmlns="http://www.w3.org/2000/svg" width="841.89pt" height="595.28pt" viewBox="0 0 841.89 595.28">
+    <rect x="0" y="0" width="841.89" height="595.28" fill="#ffffff" />
+    <text xml:space="preserve" x="64.00" y="84.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 1: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số</text>
+    <text xml:space="preserve" x="64.00" y="102.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">trang/sectionpages chính xác.</text>
+    <text xml:space="preserve" x="64.00" y="130.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 2: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số</text>
+    <text xml:space="preserve" x="64.00" y="148.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">trang/sectionpages chính xác.</text>
+    <text xml:space="preserve" x="64.00" y="176.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 3: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số</text>
+    <text xml:space="preserve" x="64.00" y="194.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">trang/sectionpages chính xác.</text>
+    <text xml:space="preserve" x="64.00" y="222.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 4: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số</text>
+    <text xml:space="preserve" x="64.00" y="240.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">trang/sectionpages chính xác.</text>
+    <text xml:space="preserve" x="64.00" y="268.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 5: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số</text>
+    <text xml:space="preserve" x="64.00" y="286.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">trang/sectionpages chính xác.</text>
+    <text xml:space="preserve" x="64.00" y="314.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 6: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số</text>
+    <text xml:space="preserve" x="64.00" y="332.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">trang/sectionpages chính xác.</text>
+    <text xml:space="preserve" x="64.00" y="360.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 7: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số</text>
+    <text xml:space="preserve" x="64.00" y="378.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">trang/sectionpages chính xác.</text>
+    <text xml:space="preserve" x="64.00" y="406.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 8: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số</text>
+    <text xml:space="preserve" x="64.00" y="424.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">trang/sectionpages chính xác.</text>
+    <text xml:space="preserve" x="64.00" y="452.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 9: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số</text>
+    <text xml:space="preserve" x="64.00" y="470.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">trang/sectionpages chính xác.</text>
+    <text xml:space="preserve" x="64.00" y="498.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 10: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số</text>
+    <text xml:space="preserve" x="64.00" y="516.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">trang/sectionpages chính xác.</text>
+    <text xml:space="preserve" x="64.00" y="41.00" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.50" font-weight="bold" font-style="normal" fill="#000000">HEADER KHỔ NGANG (LANDSCAPE) - SECTION 2</text>
+    <text xml:space="preserve" x="606.66" y="57.60" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">Header S2 — Trang</text>
+    <text xml:space="preserve" x="690.45" y="57.60" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.00" font-weight="bold" font-style="normal" fill="#000000">5</text>
+    <text xml:space="preserve" x="695.59" y="57.60" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">/</text>
+    <text xml:space="preserve" x="698.94" y="57.60" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.00" font-weight="bold" font-style="normal" fill="#000000">7</text>
+    <text xml:space="preserve" x="706.42" y="57.60" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">(Section:</text>
+    <text xml:space="preserve" x="744.78" y="57.60" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.00" font-weight="bold" font-style="normal" fill="#000000">3</text>
+    <text xml:space="preserve" x="752.27" y="57.60" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">trang)</text>
+    <text xml:space="preserve" x="64.00" y="546.68" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.50" font-weight="bold" font-style="normal" fill="#000000">FOOTER KHỔ NGANG (LANDSCAPE) - SECTION 2</text>
+    <text xml:space="preserve" x="610.19" y="563.28" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">Footer S2 — Trang</text>
+    <text xml:space="preserve" x="690.45" y="563.28" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.00" font-weight="bold" font-style="normal" fill="#000000">5</text>
+    <text xml:space="preserve" x="695.59" y="563.28" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">/</text>
+    <text xml:space="preserve" x="698.94" y="563.28" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.00" font-weight="bold" font-style="normal" fill="#000000">7</text>
+    <text xml:space="preserve" x="706.42" y="563.28" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">(Section:</text>
+    <text xml:space="preserve" x="744.78" y="563.28" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.00" font-weight="bold" font-style="normal" fill="#000000">3</text>
+    <text xml:space="preserve" x="752.27" y="563.28" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">trang)</text>
+    <g class="debug-overlay-layer">
+      <rect x="64.00" y="72.00" width="713.89" height="451.28" fill="none" stroke="#2563eb" stroke-width="0.9" stroke-dasharray="6,4" />
+      <g>
+        <rect x="64.00" y="74.10" width="647.17" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="84.00" x2="711.17" y2="84.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 1: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="92.10" width="154.77" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="102.00" x2="218.77" y2="102.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] trang/sectionpages chính xác. | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="120.10" width="647.17" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="130.00" x2="711.17" y2="130.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 2: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="138.10" width="154.77" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="148.00" x2="218.77" y2="148.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] trang/sectionpages chính xác. | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="166.10" width="647.17" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="176.00" x2="711.17" y2="176.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 3: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="184.10" width="154.77" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="194.00" x2="218.77" y2="194.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] trang/sectionpages chính xác. | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="212.10" width="647.17" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="222.00" x2="711.17" y2="222.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 4: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="230.10" width="154.77" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="240.00" x2="218.77" y2="240.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] trang/sectionpages chính xác. | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="258.10" width="647.17" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="268.00" x2="711.17" y2="268.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 5: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="276.10" width="154.77" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="286.00" x2="218.77" y2="286.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] trang/sectionpages chính xác. | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="304.10" width="647.17" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="314.00" x2="711.17" y2="314.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 6: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="322.10" width="154.77" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="332.00" x2="218.77" y2="332.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] trang/sectionpages chính xác. | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="350.10" width="647.17" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="360.00" x2="711.17" y2="360.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 7: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="368.10" width="154.77" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="378.00" x2="218.77" y2="378.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] trang/sectionpages chính xác. | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="396.10" width="647.17" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="406.00" x2="711.17" y2="406.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 8: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="414.10" width="154.77" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="424.00" x2="218.77" y2="424.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] trang/sectionpages chính xác. | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="442.10" width="647.17" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="452.00" x2="711.17" y2="452.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 9: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="460.10" width="154.77" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="470.00" x2="218.77" y2="470.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] trang/sectionpages chính xác. | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="488.10" width="653.47" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="498.00" x2="717.47" y2="498.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 10: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="506.10" width="154.77" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="516.00" x2="218.77" y2="516.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] trang/sectionpages chính xác. | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="32.45" width="221.28" height="14.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="41.00" x2="285.28" y2="41.00" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] HEADER KHỔ NGANG (LANDSCAPE) - SECTION 2 | Font: Noto Sans (9.50pt)</title>
+      </g>
+      <rect x="4" y="32.45" width="46" height="12" rx="2" fill="#7c3aed" />
+      <text x="7" y="41.45" font-size="8" fill="#ffffff" font-weight="bold">HEADER</text>
+      <g>
+        <rect x="606.66" y="49.50" width="81.45" height="13.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="606.66" y1="57.60" x2="688.11" y2="57.60" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] Header S2 — Trang | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="690.45" y="49.50" width="5.14" height="13.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="690.45" y1="57.60" x2="695.59" y2="57.60" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] 5 | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="695.59" y="49.50" width="3.34" height="13.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="695.59" y1="57.60" x2="698.94" y2="57.60" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] / | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="698.94" y="49.50" width="5.14" height="13.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="698.94" y1="57.60" x2="704.08" y2="57.60" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] 7 | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="706.42" y="49.50" width="36.02" height="13.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="706.42" y1="57.60" x2="742.44" y2="57.60" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] (Section: | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="744.78" y="49.50" width="5.14" height="13.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="744.78" y1="57.60" x2="749.92" y2="57.60" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] 3 | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="752.27" y="49.50" width="25.62" height="13.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="752.27" y1="57.60" x2="777.89" y2="57.60" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] trang) | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="538.13" width="220.67" height="14.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="546.68" x2="284.67" y2="546.68" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] FOOTER KHỔ NGANG (LANDSCAPE) - SECTION 2 | Font: Noto Sans (9.50pt)</title>
+      </g>
+      <rect x="4" y="538.13" width="46" height="12" rx="2" fill="#d97706" />
+      <text x="7" y="547.13" font-size="8" fill="#ffffff" font-weight="bold">FOOTER</text>
+      <g>
+        <rect x="610.19" y="555.18" width="77.92" height="13.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="610.19" y1="563.28" x2="688.11" y2="563.28" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] Footer S2 — Trang | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="690.45" y="555.18" width="5.14" height="13.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="690.45" y1="563.28" x2="695.59" y2="563.28" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] 5 | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="695.59" y="555.18" width="3.34" height="13.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="695.59" y1="563.28" x2="698.94" y2="563.28" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] / | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="698.94" y="555.18" width="5.14" height="13.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="698.94" y1="563.28" x2="704.08" y2="563.28" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] 7 | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="706.42" y="555.18" width="36.02" height="13.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="706.42" y1="563.28" x2="742.44" y2="563.28" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] (Section: | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="744.78" y="555.18" width="5.14" height="13.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="744.78" y1="563.28" x2="749.92" y2="563.28" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] 3 | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="752.27" y="555.18" width="25.62" height="13.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="752.27" y1="563.28" x2="777.89" y2="563.28" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] trang) | Font: Noto Sans (9.00pt)</title>
+      </g>
+    </g>
+  </svg>
+</div>
+<div class="page-wrapper">
+  <div class="page-caption">Trang 6 / 7 (841.89 &times; 595.28 pt)</div>
+  <svg class="pdf-page-svg" xmlns="http://www.w3.org/2000/svg" width="841.89pt" height="595.28pt" viewBox="0 0 841.89 595.28">
+    <rect x="0" y="0" width="841.89" height="595.28" fill="#ffffff" />
+    <text xml:space="preserve" x="64.00" y="84.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 11: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số</text>
+    <text xml:space="preserve" x="64.00" y="102.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">trang/sectionpages chính xác.</text>
+    <text xml:space="preserve" x="64.00" y="130.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 12: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số</text>
+    <text xml:space="preserve" x="64.00" y="148.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">trang/sectionpages chính xác.</text>
+    <text xml:space="preserve" x="64.00" y="176.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 13: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số</text>
+    <text xml:space="preserve" x="64.00" y="194.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">trang/sectionpages chính xác.</text>
+    <text xml:space="preserve" x="64.00" y="222.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 14: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số</text>
+    <text xml:space="preserve" x="64.00" y="240.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">trang/sectionpages chính xác.</text>
+    <text xml:space="preserve" x="64.00" y="268.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 15: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số</text>
+    <text xml:space="preserve" x="64.00" y="286.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">trang/sectionpages chính xác.</text>
+    <text xml:space="preserve" x="64.00" y="314.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 16: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số</text>
+    <text xml:space="preserve" x="64.00" y="332.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">trang/sectionpages chính xác.</text>
+    <text xml:space="preserve" x="64.00" y="360.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 17: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số</text>
+    <text xml:space="preserve" x="64.00" y="378.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">trang/sectionpages chính xác.</text>
+    <text xml:space="preserve" x="64.00" y="406.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 18: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số</text>
+    <text xml:space="preserve" x="64.00" y="424.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">trang/sectionpages chính xác.</text>
+    <text xml:space="preserve" x="64.00" y="452.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 19: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số</text>
+    <text xml:space="preserve" x="64.00" y="470.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">trang/sectionpages chính xác.</text>
+    <text xml:space="preserve" x="64.00" y="498.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 20: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số</text>
+    <text xml:space="preserve" x="64.00" y="516.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">trang/sectionpages chính xác.</text>
+    <text xml:space="preserve" x="64.00" y="41.00" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.50" font-weight="bold" font-style="normal" fill="#000000">HEADER KHỔ NGANG (LANDSCAPE) - SECTION 2</text>
+    <text xml:space="preserve" x="606.66" y="57.60" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">Header S2 — Trang</text>
+    <text xml:space="preserve" x="690.45" y="57.60" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.00" font-weight="bold" font-style="normal" fill="#000000">6</text>
+    <text xml:space="preserve" x="695.59" y="57.60" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">/</text>
+    <text xml:space="preserve" x="698.94" y="57.60" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.00" font-weight="bold" font-style="normal" fill="#000000">7</text>
+    <text xml:space="preserve" x="706.42" y="57.60" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">(Section:</text>
+    <text xml:space="preserve" x="744.78" y="57.60" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.00" font-weight="bold" font-style="normal" fill="#000000">3</text>
+    <text xml:space="preserve" x="752.27" y="57.60" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">trang)</text>
+    <text xml:space="preserve" x="64.00" y="546.68" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.50" font-weight="bold" font-style="normal" fill="#000000">FOOTER KHỔ NGANG (LANDSCAPE) - SECTION 2</text>
+    <text xml:space="preserve" x="610.19" y="563.28" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">Footer S2 — Trang</text>
+    <text xml:space="preserve" x="690.45" y="563.28" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.00" font-weight="bold" font-style="normal" fill="#000000">6</text>
+    <text xml:space="preserve" x="695.59" y="563.28" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">/</text>
+    <text xml:space="preserve" x="698.94" y="563.28" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.00" font-weight="bold" font-style="normal" fill="#000000">7</text>
+    <text xml:space="preserve" x="706.42" y="563.28" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">(Section:</text>
+    <text xml:space="preserve" x="744.78" y="563.28" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.00" font-weight="bold" font-style="normal" fill="#000000">3</text>
+    <text xml:space="preserve" x="752.27" y="563.28" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">trang)</text>
+    <g class="debug-overlay-layer">
+      <rect x="64.00" y="72.00" width="713.89" height="451.28" fill="none" stroke="#2563eb" stroke-width="0.9" stroke-dasharray="6,4" />
+      <g>
+        <rect x="64.00" y="74.10" width="653.47" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="84.00" x2="717.47" y2="84.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 11: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="92.10" width="154.77" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="102.00" x2="218.77" y2="102.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] trang/sectionpages chính xác. | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="120.10" width="653.47" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="130.00" x2="717.47" y2="130.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 12: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="138.10" width="154.77" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="148.00" x2="218.77" y2="148.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] trang/sectionpages chính xác. | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="166.10" width="653.47" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="176.00" x2="717.47" y2="176.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 13: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="184.10" width="154.77" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="194.00" x2="218.77" y2="194.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] trang/sectionpages chính xác. | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="212.10" width="653.47" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="222.00" x2="717.47" y2="222.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 14: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="230.10" width="154.77" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="240.00" x2="218.77" y2="240.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] trang/sectionpages chính xác. | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="258.10" width="653.47" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="268.00" x2="717.47" y2="268.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 15: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="276.10" width="154.77" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="286.00" x2="218.77" y2="286.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] trang/sectionpages chính xác. | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="304.10" width="653.47" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="314.00" x2="717.47" y2="314.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 16: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="322.10" width="154.77" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="332.00" x2="218.77" y2="332.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] trang/sectionpages chính xác. | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="350.10" width="653.47" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="360.00" x2="717.47" y2="360.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 17: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="368.10" width="154.77" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="378.00" x2="218.77" y2="378.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] trang/sectionpages chính xác. | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="396.10" width="653.47" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="406.00" x2="717.47" y2="406.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 18: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="414.10" width="154.77" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="424.00" x2="218.77" y2="424.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] trang/sectionpages chính xác. | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="442.10" width="653.47" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="452.00" x2="717.47" y2="452.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 19: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="460.10" width="154.77" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="470.00" x2="218.77" y2="470.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] trang/sectionpages chính xác. | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="488.10" width="653.47" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="498.00" x2="717.47" y2="498.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 20: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="506.10" width="154.77" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="516.00" x2="218.77" y2="516.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] trang/sectionpages chính xác. | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="32.45" width="221.28" height="14.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="41.00" x2="285.28" y2="41.00" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] HEADER KHỔ NGANG (LANDSCAPE) - SECTION 2 | Font: Noto Sans (9.50pt)</title>
+      </g>
+      <rect x="4" y="32.45" width="46" height="12" rx="2" fill="#7c3aed" />
+      <text x="7" y="41.45" font-size="8" fill="#ffffff" font-weight="bold">HEADER</text>
+      <g>
+        <rect x="606.66" y="49.50" width="81.45" height="13.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="606.66" y1="57.60" x2="688.11" y2="57.60" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] Header S2 — Trang | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="690.45" y="49.50" width="5.14" height="13.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="690.45" y1="57.60" x2="695.59" y2="57.60" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] 6 | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="695.59" y="49.50" width="3.34" height="13.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="695.59" y1="57.60" x2="698.94" y2="57.60" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] / | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="698.94" y="49.50" width="5.14" height="13.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="698.94" y1="57.60" x2="704.08" y2="57.60" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] 7 | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="706.42" y="49.50" width="36.02" height="13.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="706.42" y1="57.60" x2="742.44" y2="57.60" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] (Section: | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="744.78" y="49.50" width="5.14" height="13.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="744.78" y1="57.60" x2="749.92" y2="57.60" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] 3 | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="752.27" y="49.50" width="25.62" height="13.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="752.27" y1="57.60" x2="777.89" y2="57.60" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] trang) | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="538.13" width="220.67" height="14.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="546.68" x2="284.67" y2="546.68" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] FOOTER KHỔ NGANG (LANDSCAPE) - SECTION 2 | Font: Noto Sans (9.50pt)</title>
+      </g>
+      <rect x="4" y="538.13" width="46" height="12" rx="2" fill="#d97706" />
+      <text x="7" y="547.13" font-size="8" fill="#ffffff" font-weight="bold">FOOTER</text>
+      <g>
+        <rect x="610.19" y="555.18" width="77.92" height="13.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="610.19" y1="563.28" x2="688.11" y2="563.28" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] Footer S2 — Trang | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="690.45" y="555.18" width="5.14" height="13.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="690.45" y1="563.28" x2="695.59" y2="563.28" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] 6 | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="695.59" y="555.18" width="3.34" height="13.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="695.59" y1="563.28" x2="698.94" y2="563.28" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] / | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="698.94" y="555.18" width="5.14" height="13.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="698.94" y1="563.28" x2="704.08" y2="563.28" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] 7 | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="706.42" y="555.18" width="36.02" height="13.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="706.42" y1="563.28" x2="742.44" y2="563.28" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] (Section: | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="744.78" y="555.18" width="5.14" height="13.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="744.78" y1="563.28" x2="749.92" y2="563.28" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] 3 | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="752.27" y="555.18" width="25.62" height="13.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="752.27" y1="563.28" x2="777.89" y2="563.28" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] trang) | Font: Noto Sans (9.00pt)</title>
+      </g>
+    </g>
+  </svg>
+</div>
+<div class="page-wrapper">
+  <div class="page-caption">Trang 7 / 7 (841.89 &times; 595.28 pt)</div>
+  <svg class="pdf-page-svg" xmlns="http://www.w3.org/2000/svg" width="841.89pt" height="595.28pt" viewBox="0 0 841.89 595.28">
+    <rect x="0" y="0" width="841.89" height="595.28" fill="#ffffff" />
+    <text xml:space="preserve" x="64.00" y="84.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 21: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số</text>
+    <text xml:space="preserve" x="64.00" y="102.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">trang/sectionpages chính xác.</text>
+    <text xml:space="preserve" x="64.00" y="130.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 22: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số</text>
+    <text xml:space="preserve" x="64.00" y="148.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">trang/sectionpages chính xác.</text>
+    <text xml:space="preserve" x="64.00" y="176.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 23: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số</text>
+    <text xml:space="preserve" x="64.00" y="194.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">trang/sectionpages chính xác.</text>
+    <text xml:space="preserve" x="64.00" y="222.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 24: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số</text>
+    <text xml:space="preserve" x="64.00" y="240.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">trang/sectionpages chính xác.</text>
+    <text xml:space="preserve" x="64.00" y="268.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 25: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số</text>
+    <text xml:space="preserve" x="64.00" y="286.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">trang/sectionpages chính xác.</text>
+    <text xml:space="preserve" x="64.00" y="314.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 26: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số</text>
+    <text xml:space="preserve" x="64.00" y="332.00" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="11.00" font-weight="normal" font-style="normal" fill="#000000">trang/sectionpages chính xác.</text>
+    <text xml:space="preserve" x="64.00" y="41.00" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.50" font-weight="bold" font-style="normal" fill="#000000">HEADER KHỔ NGANG (LANDSCAPE) - SECTION 2</text>
+    <text xml:space="preserve" x="606.66" y="57.60" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">Header S2 — Trang</text>
+    <text xml:space="preserve" x="690.45" y="57.60" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.00" font-weight="bold" font-style="normal" fill="#000000">7</text>
+    <text xml:space="preserve" x="695.59" y="57.60" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">/</text>
+    <text xml:space="preserve" x="698.94" y="57.60" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.00" font-weight="bold" font-style="normal" fill="#000000">7</text>
+    <text xml:space="preserve" x="706.42" y="57.60" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">(Section:</text>
+    <text xml:space="preserve" x="744.78" y="57.60" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.00" font-weight="bold" font-style="normal" fill="#000000">3</text>
+    <text xml:space="preserve" x="752.27" y="57.60" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">trang)</text>
+    <text xml:space="preserve" x="64.00" y="546.68" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.50" font-weight="bold" font-style="normal" fill="#000000">FOOTER KHỔ NGANG (LANDSCAPE) - SECTION 2</text>
+    <text xml:space="preserve" x="610.19" y="563.28" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">Footer S2 — Trang</text>
+    <text xml:space="preserve" x="690.45" y="563.28" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.00" font-weight="bold" font-style="normal" fill="#000000">7</text>
+    <text xml:space="preserve" x="695.59" y="563.28" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">/</text>
+    <text xml:space="preserve" x="698.94" y="563.28" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.00" font-weight="bold" font-style="normal" fill="#000000">7</text>
+    <text xml:space="preserve" x="706.42" y="563.28" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">(Section:</text>
+    <text xml:space="preserve" x="744.78" y="563.28" font-family="'VisualHarnessFont_0', 'Noto Sans', sans-serif" font-size="9.00" font-weight="bold" font-style="normal" fill="#000000">3</text>
+    <text xml:space="preserve" x="752.27" y="563.28" font-family="'VisualHarnessFont_1', 'Noto Sans', sans-serif" font-size="9.00" font-weight="normal" font-style="normal" fill="#000000">trang)</text>
+    <g class="debug-overlay-layer">
+      <rect x="64.00" y="72.00" width="713.89" height="451.28" fill="none" stroke="#2563eb" stroke-width="0.9" stroke-dasharray="6,4" />
+      <g>
+        <rect x="64.00" y="74.10" width="653.47" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="84.00" x2="717.47" y2="84.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 21: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="92.10" width="154.77" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="102.00" x2="218.77" y2="102.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] trang/sectionpages chính xác. | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="120.10" width="653.47" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="130.00" x2="717.47" y2="130.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 22: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="138.10" width="154.77" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="148.00" x2="218.77" y2="148.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] trang/sectionpages chính xác. | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="166.10" width="653.47" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="176.00" x2="717.47" y2="176.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 23: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="184.10" width="154.77" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="194.00" x2="218.77" y2="194.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] trang/sectionpages chính xác. | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="212.10" width="653.47" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="222.00" x2="717.47" y2="222.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 24: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="230.10" width="154.77" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="240.00" x2="218.77" y2="240.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] trang/sectionpages chính xác. | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="258.10" width="653.47" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="268.00" x2="717.47" y2="268.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 25: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="276.10" width="154.77" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="286.00" x2="218.77" y2="286.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] trang/sectionpages chính xác. | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="304.10" width="653.47" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="314.00" x2="717.47" y2="314.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] Section 2 (Khổ ngang Landscape) — Đoạn nội dung số 26: xác nhận kích thước trang xoay ngang 841.89 x 595.28 pt và đánh số | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="322.10" width="154.77" height="16.00" fill="none" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="332.00" x2="218.77" y2="332.00" stroke="#0f766e" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Body] trang/sectionpages chính xác. | Font: Noto Sans (11.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="32.45" width="221.28" height="14.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="41.00" x2="285.28" y2="41.00" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] HEADER KHỔ NGANG (LANDSCAPE) - SECTION 2 | Font: Noto Sans (9.50pt)</title>
+      </g>
+      <rect x="4" y="32.45" width="46" height="12" rx="2" fill="#7c3aed" />
+      <text x="7" y="41.45" font-size="8" fill="#ffffff" font-weight="bold">HEADER</text>
+      <g>
+        <rect x="606.66" y="49.50" width="81.45" height="13.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="606.66" y1="57.60" x2="688.11" y2="57.60" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] Header S2 — Trang | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="690.45" y="49.50" width="5.14" height="13.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="690.45" y1="57.60" x2="695.59" y2="57.60" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] 7 | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="695.59" y="49.50" width="3.34" height="13.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="695.59" y1="57.60" x2="698.94" y2="57.60" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] / | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="698.94" y="49.50" width="5.14" height="13.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="698.94" y1="57.60" x2="704.08" y2="57.60" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] 7 | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="706.42" y="49.50" width="36.02" height="13.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="706.42" y1="57.60" x2="742.44" y2="57.60" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] (Section: | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="744.78" y="49.50" width="5.14" height="13.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="744.78" y1="57.60" x2="749.92" y2="57.60" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] 3 | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="752.27" y="49.50" width="25.62" height="13.00" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="752.27" y1="57.60" x2="777.89" y2="57.60" stroke="#7c3aed" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Header] trang) | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="64.00" y="538.13" width="220.67" height="14.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="64.00" y1="546.68" x2="284.67" y2="546.68" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] FOOTER KHỔ NGANG (LANDSCAPE) - SECTION 2 | Font: Noto Sans (9.50pt)</title>
+      </g>
+      <rect x="4" y="538.13" width="46" height="12" rx="2" fill="#d97706" />
+      <text x="7" y="547.13" font-size="8" fill="#ffffff" font-weight="bold">FOOTER</text>
+      <g>
+        <rect x="610.19" y="555.18" width="77.92" height="13.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="610.19" y1="563.28" x2="688.11" y2="563.28" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] Footer S2 — Trang | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="690.45" y="555.18" width="5.14" height="13.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="690.45" y1="563.28" x2="695.59" y2="563.28" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] 7 | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="695.59" y="555.18" width="3.34" height="13.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="695.59" y1="563.28" x2="698.94" y2="563.28" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] / | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="698.94" y="555.18" width="5.14" height="13.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="698.94" y1="563.28" x2="704.08" y2="563.28" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] 7 | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="706.42" y="555.18" width="36.02" height="13.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="706.42" y1="563.28" x2="742.44" y2="563.28" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] (Section: | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="744.78" y="555.18" width="5.14" height="13.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="744.78" y1="563.28" x2="749.92" y2="563.28" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] 3 | Font: Noto Sans (9.00pt)</title>
+      </g>
+      <g>
+        <rect x="752.27" y="555.18" width="25.62" height="13.00" fill="none" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.65" />
+        <line x1="752.27" y1="563.28" x2="777.89" y2="563.28" stroke="#d97706" stroke-width="0.4" stroke-opacity="0.75" />
+        <title>[Footer] trang) | Font: Noto Sans (9.00pt)</title>
+      </g>
+    </g>
+  </svg>
+</div>
+</div>
+<div class="panel">
+  <h2>Kết quả Kiểm định Bất biến Hình học (ĐẠT)</h2>
+  <p>Không phát hiện vi phạm hình học nào (0 NaN/Inf, kích thước trang và phần tử hợp lệ).</p>
+</div>
+<div class="panel">
+  <h2>Bảng Chẩn đoán từ Core (Diagnostic Records: 0)</h2>
+  <p>Không có cảnh báo hoặc lỗi nào.</p>
+</div>
+
+<script>
+(function() {
+  var checkbox = document.getElementById('toggle-debug-overlay');
+  if (checkbox) {
+    checkbox.addEventListener('change', function() {
+      if (checkbox.checked) {
+        document.body.classList.remove('debug-overlay-hidden');
+      } else {
+        document.body.classList.add('debug-overlay-hidden');
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>

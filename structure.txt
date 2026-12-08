@@ -1,1528 +1,1696 @@
 Folder PATH listing for volume New Volume
-Volume serial number is 90B5-1190
+Volume serial number is 804E-2504
 D:.
-â”‚   .gitignore
-â”‚   CMakeLists.txt
-â”‚   CMakePresets.json
-â”‚   main.cpp
-â”‚   readme.md
-â”‚   repomix-output.xml
-â”‚   structure.txt
-â”‚   vcpkg.json
-â”‚   
-â”œâ”€â”€â”€.vscode
-â”‚       settings.json
-â”‚       
-â”œâ”€â”€â”€build
-â”‚   â”‚   ALL_BUILD.vcxproj
-â”‚   â”‚   ALL_BUILD.vcxproj.filters
-â”‚   â”‚   CMakeCache.txt
-â”‚   â”‚   cmake_install.cmake
-â”‚   â”‚   DocxToPdfConverter.sln
-â”‚   â”‚   DocxToPdfConverter.vcxproj
-â”‚   â”‚   DocxToPdfConverter.vcxproj.filters
-â”‚   â”‚   DocxUnzipper.vcxproj
-â”‚   â”‚   DocxUnzipper.vcxproj.filters
-â”‚   â”‚   linkerrors.txt
-â”‚   â”‚   TextExtractor.vcxproj
-â”‚   â”‚   TextExtractor.vcxproj.filters
-â”‚   â”‚   vcpkg-manifest-install.log
-â”‚   â”‚   XmlTreeDumper.vcxproj
-â”‚   â”‚   XmlTreeDumper.vcxproj.filters
-â”‚   â”‚   ZERO_CHECK.vcxproj
-â”‚   â”‚   ZERO_CHECK.vcxproj.filters
-â”‚   â”‚   
-â”‚   â”œâ”€â”€â”€.cmake
-â”‚   â”‚   â””â”€â”€â”€api
-â”‚   â”‚       â””â”€â”€â”€v1
-â”‚   â”‚           â”œâ”€â”€â”€query
-â”‚   â”‚           â”‚   â””â”€â”€â”€client-vscode
-â”‚   â”‚           â”‚           query.json
-â”‚   â”‚           â”‚           
-â”‚   â”‚           â””â”€â”€â”€reply
-â”‚   â”‚                   cache-v2-b9ee0d3989b2c8913e67.json
-â”‚   â”‚                   cmakeFiles-v1-8433b9351e533085d1fb.json
-â”‚   â”‚                   codemodel-v2-8c5289d7f7ffa9e975a8.json
-â”‚   â”‚                   directory-.-Debug-d0094a50bb2071803777.json
-â”‚   â”‚                   directory-.-MinSizeRel-d0094a50bb2071803777.json
-â”‚   â”‚                   directory-.-Release-d0094a50bb2071803777.json
-â”‚   â”‚                   directory-.-RelWithDebInfo-d0094a50bb2071803777.json
-â”‚   â”‚                   index-2026-07-29T15-41-33-0405.json
-â”‚   â”‚                   target-ALL_BUILD-Debug-b7ae9777879ece42ea3d.json
-â”‚   â”‚                   target-ALL_BUILD-MinSizeRel-b7ae9777879ece42ea3d.json
-â”‚   â”‚                   target-ALL_BUILD-Release-b7ae9777879ece42ea3d.json
-â”‚   â”‚                   target-ALL_BUILD-RelWithDebInfo-b7ae9777879ece42ea3d.json
-â”‚   â”‚                   target-DocxToPdfConverter-Debug-022a7c08dacd4ec3064a.json
-â”‚   â”‚                   target-DocxToPdfConverter-MinSizeRel-af5f4f8429b2cd7a16d2.json
-â”‚   â”‚                   target-DocxToPdfConverter-Release-ea51f2d666678dddc3e7.json
-â”‚   â”‚                   target-DocxToPdfConverter-RelWithDebInfo-1e248202f29402b06b0f.json
-â”‚   â”‚                   target-ZERO_CHECK-Debug-005d4a50113f19f11109.json
-â”‚   â”‚                   target-ZERO_CHECK-MinSizeRel-005d4a50113f19f11109.json
-â”‚   â”‚                   target-ZERO_CHECK-Release-005d4a50113f19f11109.json
-â”‚   â”‚                   target-ZERO_CHECK-RelWithDebInfo-005d4a50113f19f11109.json
-â”‚   â”‚                   toolchains-v1-a763c19e6ae5a4878159.json
-â”‚   â”‚                   
-â”‚   â”œâ”€â”€â”€CMakeFiles
-â”‚   â”‚   â”‚   cmake.check_cache
-â”‚   â”‚   â”‚   CMakeConfigureLog.yaml
-â”‚   â”‚   â”‚   generate.stamp
-â”‚   â”‚   â”‚   generate.stamp.depend
-â”‚   â”‚   â”‚   generate.stamp.list
-â”‚   â”‚   â”‚   TargetDirectories.txt
-â”‚   â”‚   â”‚   
-â”‚   â”‚   â”œâ”€â”€â”€1a4c2ec021866e991dfa68a29da6b2e2
-â”‚   â”‚   â”‚       generate.stamp.rule
-â”‚   â”‚   â”‚       
-â”‚   â”‚   â”œâ”€â”€â”€3.31.6-msvc6
-â”‚   â”‚   â”‚   â”‚   CMakeCCompiler.cmake
-â”‚   â”‚   â”‚   â”‚   CMakeCXXCompiler.cmake
-â”‚   â”‚   â”‚   â”‚   CMakeDetermineCompilerABI_C.bin
-â”‚   â”‚   â”‚   â”‚   CMakeDetermineCompilerABI_CXX.bin
-â”‚   â”‚   â”‚   â”‚   CMakeRCCompiler.cmake
-â”‚   â”‚   â”‚   â”‚   CMakeSystem.cmake
-â”‚   â”‚   â”‚   â”‚   VCTargetsPath.txt
-â”‚   â”‚   â”‚   â”‚   VCTargetsPath.vcxproj
-â”‚   â”‚   â”‚   â”‚   
-â”‚   â”‚   â”‚   â”œâ”€â”€â”€CompilerIdC
-â”‚   â”‚   â”‚   â”‚   â”‚   CMakeCCompilerId.c
-â”‚   â”‚   â”‚   â”‚   â”‚   CompilerIdC.exe
-â”‚   â”‚   â”‚   â”‚   â”‚   CompilerIdC.vcxproj
-â”‚   â”‚   â”‚   â”‚   â”‚   
-â”‚   â”‚   â”‚   â”‚   â”œâ”€â”€â”€Debug
-â”‚   â”‚   â”‚   â”‚   â”‚   â”‚   CMakeCCompilerId.obj
-â”‚   â”‚   â”‚   â”‚   â”‚   â”‚   CompilerIdC.exe.recipe
-â”‚   â”‚   â”‚   â”‚   â”‚   â”‚   vcpkg.applocal.log
-â”‚   â”‚   â”‚   â”‚   â”‚   â”‚   
-â”‚   â”‚   â”‚   â”‚   â”‚   â””â”€â”€â”€CompilerIdC.tlog
-â”‚   â”‚   â”‚   â”‚   â”‚           CL.command.1.tlog
-â”‚   â”‚   â”‚   â”‚   â”‚           Cl.items.tlog
-â”‚   â”‚   â”‚   â”‚   â”‚           CL.read.1.tlog
-â”‚   â”‚   â”‚   â”‚   â”‚           CL.write.1.tlog
-â”‚   â”‚   â”‚   â”‚   â”‚           CompilerIdC.lastbuildstate
-â”‚   â”‚   â”‚   â”‚   â”‚           link.command.1.tlog
-â”‚   â”‚   â”‚   â”‚   â”‚           link.read.1.tlog
-â”‚   â”‚   â”‚   â”‚   â”‚           link.secondary.1.tlog
-â”‚   â”‚   â”‚   â”‚   â”‚           link.write.1.tlog
-â”‚   â”‚   â”‚   â”‚   â”‚           
-â”‚   â”‚   â”‚   â”‚   â””â”€â”€â”€tmp
-â”‚   â”‚   â”‚   â”œâ”€â”€â”€CompilerIdCXX
-â”‚   â”‚   â”‚   â”‚   â”‚   CMakeCXXCompilerId.cpp
-â”‚   â”‚   â”‚   â”‚   â”‚   CompilerIdCXX.exe
-â”‚   â”‚   â”‚   â”‚   â”‚   CompilerIdCXX.vcxproj
-â”‚   â”‚   â”‚   â”‚   â”‚   
-â”‚   â”‚   â”‚   â”‚   â”œâ”€â”€â”€Debug
-â”‚   â”‚   â”‚   â”‚   â”‚   â”‚   CMakeCXXCompilerId.obj
-â”‚   â”‚   â”‚   â”‚   â”‚   â”‚   CompilerIdCXX.exe.recipe
-â”‚   â”‚   â”‚   â”‚   â”‚   â”‚   vcpkg.applocal.log
-â”‚   â”‚   â”‚   â”‚   â”‚   â”‚   
-â”‚   â”‚   â”‚   â”‚   â”‚   â””â”€â”€â”€CompilerIdCXX.tlog
-â”‚   â”‚   â”‚   â”‚   â”‚           CL.command.1.tlog
-â”‚   â”‚   â”‚   â”‚   â”‚           Cl.items.tlog
-â”‚   â”‚   â”‚   â”‚   â”‚           CL.read.1.tlog
-â”‚   â”‚   â”‚   â”‚   â”‚           CL.write.1.tlog
-â”‚   â”‚   â”‚   â”‚   â”‚           CompilerIdCXX.lastbuildstate
-â”‚   â”‚   â”‚   â”‚   â”‚           link.command.1.tlog
-â”‚   â”‚   â”‚   â”‚   â”‚           link.read.1.tlog
-â”‚   â”‚   â”‚   â”‚   â”‚           link.secondary.1.tlog
-â”‚   â”‚   â”‚   â”‚   â”‚           link.write.1.tlog
-â”‚   â”‚   â”‚   â”‚   â”‚           
-â”‚   â”‚   â”‚   â”‚   â””â”€â”€â”€tmp
-â”‚   â”‚   â”‚   â”œâ”€â”€â”€VCTargetsPath
-â”‚   â”‚   â”‚   â”‚   â””â”€â”€â”€x64
-â”‚   â”‚   â”‚   â”‚       â””â”€â”€â”€Debug
-â”‚   â”‚   â”‚   â”‚           â”‚   VCTargetsPath.recipe
-â”‚   â”‚   â”‚   â”‚           â”‚   
-â”‚   â”‚   â”‚   â”‚           â””â”€â”€â”€VCTargetsPath.tlog
-â”‚   â”‚   â”‚   â”‚                   VCTargetsPath.lastbuildstate
-â”‚   â”‚   â”‚   â”‚                   
-â”‚   â”‚   â”‚   â””â”€â”€â”€x64
-â”‚   â”‚   â”‚       â””â”€â”€â”€Debug
-â”‚   â”‚   â””â”€â”€â”€pkgRedirects
-â”‚   â”œâ”€â”€â”€Debug
-â”‚   â”‚       brotlicommon.dll
-â”‚   â”‚       brotlidec.dll
-â”‚   â”‚       bz2d.dll
-â”‚   â”‚       DocxToPdfConverter.exe
-â”‚   â”‚       DocxToPdfConverter.pdb
-â”‚   â”‚       DocxUnzipper.pdb
-â”‚   â”‚       freetyped.dll
-â”‚   â”‚       iconv-2.dll
-â”‚   â”‚       jpeg62.dll
-â”‚   â”‚       libcrypto-3-x64.dll
-â”‚   â”‚       liblzma.dll
-â”‚   â”‚       libpng16d.dll
-â”‚   â”‚       libxml2.dll
-â”‚   â”‚       miniz.dll
-â”‚   â”‚       podofo.dll
-â”‚   â”‚       pugixml.dll
-â”‚   â”‚       TextExtractor.exe
-â”‚   â”‚       TextExtractor.pdb
-â”‚   â”‚       tiffd.dll
-â”‚   â”‚       utf8proc.dll
-â”‚   â”‚       XmlTreeDumper.exe
-â”‚   â”‚       XmlTreeDumper.pdb
-â”‚   â”‚       zlibd1.dll
-â”‚   â”‚       
-â”‚   â”œâ”€â”€â”€DocxToPdfConverter.dir
-â”‚   â”‚   â””â”€â”€â”€Debug
-â”‚   â”‚       â”‚   DocxToPdfConverter.exe.recipe
-â”‚   â”‚       â”‚   DocxToPdfConverter.ilk
-â”‚   â”‚       â”‚   docx_reader.obj
-â”‚   â”‚       â”‚   docx_unzip.obj
-â”‚   â”‚       â”‚   docx_writers.obj
-â”‚   â”‚       â”‚   font_manager.obj
-â”‚   â”‚       â”‚   image_layout_calculator.obj
-â”‚   â”‚       â”‚   layout_engine.obj
-â”‚   â”‚       â”‚   main.obj
-â”‚   â”‚       â”‚   page_manager.obj
-â”‚   â”‚       â”‚   table_layout_calculator.obj
-â”‚   â”‚       â”‚   text_layout_calculator.obj
-â”‚   â”‚       â”‚   vc143.pdb
-â”‚   â”‚       â”‚   
-â”‚   â”‚       â””â”€â”€â”€DocxToPd.A8A7AA36.tlog
-â”‚   â”‚               CL.command.1.tlog
-â”‚   â”‚               Cl.items.tlog
-â”‚   â”‚               CL.read.1.tlog
-â”‚   â”‚               CL.write.1.tlog
-â”‚   â”‚               CustomBuild.command.1.tlog
-â”‚   â”‚               CustomBuild.read.1.tlog
-â”‚   â”‚               CustomBuild.write.1.tlog
-â”‚   â”‚               DocxToPdfConverter.lastbuildstate
-â”‚   â”‚               link.command.1.tlog
-â”‚   â”‚               link.read.1.tlog
-â”‚   â”‚               link.secondary.1.tlog
-â”‚   â”‚               link.write.1.tlog
-â”‚   â”‚               
-â”‚   â”œâ”€â”€â”€DocxUnzipper.dir
-â”‚   â”‚   â””â”€â”€â”€Debug
-â”‚   â”‚       â”‚   DocxUnzipper.exe.recipe
-â”‚   â”‚       â”‚   docx_unzip.obj
-â”‚   â”‚       â”‚   vc143.pdb
-â”‚   â”‚       â”‚   
-â”‚   â”‚       â””â”€â”€â”€DocxUnzipper.tlog
-â”‚   â”‚               CL.command.1.tlog
-â”‚   â”‚               Cl.items.tlog
-â”‚   â”‚               CL.read.1.tlog
-â”‚   â”‚               CL.write.1.tlog
-â”‚   â”‚               CustomBuild.command.1.tlog
-â”‚   â”‚               CustomBuild.read.1.tlog
-â”‚   â”‚               CustomBuild.write.1.tlog
-â”‚   â”‚               DocxUnzipper.lastbuildstate
-â”‚   â”‚               link.10444-cvtres.read.1.tlog
-â”‚   â”‚               link.10444-cvtres.write.1.tlog
-â”‚   â”‚               link.10444-rc.read.1.tlog
-â”‚   â”‚               link.10444-rc.write.1.tlog
-â”‚   â”‚               link.10444.read.1.tlog
-â”‚   â”‚               link.10444.read.2.tlog
-â”‚   â”‚               link.10444.write.1.tlog
-â”‚   â”‚               link.command.1.tlog
-â”‚   â”‚               link.read.1.tlog
-â”‚   â”‚               link.secondary.1.tlog
-â”‚   â”‚               link.write.1.tlog
-â”‚   â”‚               unsuccessfulbuild
-â”‚   â”‚               
-â”‚   â”œâ”€â”€â”€TextExtractor.dir
-â”‚   â”‚   â””â”€â”€â”€Debug
-â”‚   â”‚       â”‚   TextExtractor.exe.recipe
-â”‚   â”‚       â”‚   TextExtractor.ilk
-â”‚   â”‚       â”‚   text_extractor.obj
-â”‚   â”‚       â”‚   vc143.pdb
-â”‚   â”‚       â”‚   
-â”‚   â”‚       â””â”€â”€â”€TextExtractor.tlog
-â”‚   â”‚               CL.command.1.tlog
-â”‚   â”‚               Cl.items.tlog
-â”‚   â”‚               CL.read.1.tlog
-â”‚   â”‚               CL.write.1.tlog
-â”‚   â”‚               CustomBuild.command.1.tlog
-â”‚   â”‚               CustomBuild.read.1.tlog
-â”‚   â”‚               CustomBuild.write.1.tlog
-â”‚   â”‚               link.command.1.tlog
-â”‚   â”‚               link.read.1.tlog
-â”‚   â”‚               link.secondary.1.tlog
-â”‚   â”‚               link.write.1.tlog
-â”‚   â”‚               TextExtractor.lastbuildstate
-â”‚   â”‚               
-â”‚   â”œâ”€â”€â”€vcpkg_installed
-â”‚   â”‚   â”œâ”€â”€â”€vcpkg
-â”‚   â”‚   â”‚   â”‚   compiler-file-hash-cache.json
-â”‚   â”‚   â”‚   â”‚   manifest-info.json
-â”‚   â”‚   â”‚   â”‚   status
-â”‚   â”‚   â”‚   â”‚   vcpkg-running.lock
-â”‚   â”‚   â”‚   â”‚   
-â”‚   â”‚   â”‚   â”œâ”€â”€â”€info
-â”‚   â”‚   â”‚   â”‚       brotli_1.2.0_x64-windows.list
-â”‚   â”‚   â”‚   â”‚       bzip2_1.0.8_x64-windows.list
-â”‚   â”‚   â”‚   â”‚       date_3.0.4_x64-windows.list
-â”‚   â”‚   â”‚   â”‚       fast-float_8.2.5_x64-windows.list
-â”‚   â”‚   â”‚   â”‚       fmt_12.1.0_x64-windows.list
-â”‚   â”‚   â”‚   â”‚       freetype_2.14.3_x64-windows.list
-â”‚   â”‚   â”‚   â”‚       harfbuzz_13.0.1_x64-windows.list
-â”‚   â”‚   â”‚   â”‚       libiconv_1.18_x64-windows.list
-â”‚   â”‚   â”‚   â”‚       libjpeg-turbo_3.1.4.1_x64-windows.list
-â”‚   â”‚   â”‚   â”‚       liblzma_5.8.3_x64-windows.list
-â”‚   â”‚   â”‚   â”‚       libpng_1.6.58_x64-windows.list
-â”‚   â”‚   â”‚   â”‚       libxml2_2.15.2_x64-windows.list
-â”‚   â”‚   â”‚   â”‚       miniz_3.1.1_x64-windows.list
-â”‚   â”‚   â”‚   â”‚       openssl_3.6.2_x64-windows.list
-â”‚   â”‚   â”‚   â”‚       podofo_1.0.3_x64-windows.list
-â”‚   â”‚   â”‚   â”‚       pugixml_1.15_x64-windows.list
-â”‚   â”‚   â”‚   â”‚       tiff_4.7.1_x64-windows.list
-â”‚   â”‚   â”‚   â”‚       utf8proc_2.11.3_x64-windows.list
-â”‚   â”‚   â”‚   â”‚       utfcpp_4.0.9_x64-windows.list
-â”‚   â”‚   â”‚   â”‚       vcpkg-cmake-config_2024-05-23_x64-windows.list
-â”‚   â”‚   â”‚   â”‚       vcpkg-cmake-get-vars_2025-05-29_x64-windows.list
-â”‚   â”‚   â”‚   â”‚       vcpkg-cmake_2024-04-23_x64-windows.list
-â”‚   â”‚   â”‚   â”‚       vcpkg-tool-meson_1.9.0_x64-windows.list
-â”‚   â”‚   â”‚   â”‚       zlib_1.3.1_x64-windows.list
-â”‚   â”‚   â”‚   â”‚       
-â”‚   â”‚   â”‚   â””â”€â”€â”€updates
-â”‚   â”‚   â””â”€â”€â”€x64-windows
-â”‚   â”‚       â”œâ”€â”€â”€bin
-â”‚   â”‚       â”‚       brotlicommon.dll
-â”‚   â”‚       â”‚       brotlicommon.pdb
-â”‚   â”‚       â”‚       brotlidec.dll
-â”‚   â”‚       â”‚       brotlidec.pdb
-â”‚   â”‚       â”‚       brotlienc.dll
-â”‚   â”‚       â”‚       brotlienc.pdb
-â”‚   â”‚       â”‚       bz2.dll
-â”‚   â”‚       â”‚       bz2.pdb
-â”‚   â”‚       â”‚       charset-1.dll
-â”‚   â”‚       â”‚       charset-1.pdb
-â”‚   â”‚       â”‚       date-tz.dll
-â”‚   â”‚       â”‚       date-tz.pdb
-â”‚   â”‚       â”‚       fmt.dll
-â”‚   â”‚       â”‚       fmt.pdb
-â”‚   â”‚       â”‚       freetype.dll
-â”‚   â”‚       â”‚       freetype.pdb
-â”‚   â”‚       â”‚       harfbuzz-raster.dll
-â”‚   â”‚       â”‚       harfbuzz-raster.pdb
-â”‚   â”‚       â”‚       harfbuzz-subset.dll
-â”‚   â”‚       â”‚       harfbuzz-subset.pdb
-â”‚   â”‚       â”‚       harfbuzz-vector.dll
-â”‚   â”‚       â”‚       harfbuzz-vector.pdb
-â”‚   â”‚       â”‚       harfbuzz.dll
-â”‚   â”‚       â”‚       harfbuzz.pdb
-â”‚   â”‚       â”‚       iconv-2.dll
-â”‚   â”‚       â”‚       iconv-2.pdb
-â”‚   â”‚       â”‚       jpeg62.dll
-â”‚   â”‚       â”‚       jpeg62.pdb
-â”‚   â”‚       â”‚       legacy.dll
-â”‚   â”‚       â”‚       legacy.pdb
-â”‚   â”‚       â”‚       libcrypto-3-x64.dll
-â”‚   â”‚       â”‚       libcrypto-3-x64.pdb
-â”‚   â”‚       â”‚       liblzma.dll
-â”‚   â”‚       â”‚       liblzma.pdb
-â”‚   â”‚       â”‚       libpng16.dll
-â”‚   â”‚       â”‚       libpng16.pdb
-â”‚   â”‚       â”‚       libssl-3-x64.dll
-â”‚   â”‚       â”‚       libssl-3-x64.pdb
-â”‚   â”‚       â”‚       libxml2.dll
-â”‚   â”‚       â”‚       libxml2.pdb
-â”‚   â”‚       â”‚       miniz.dll
-â”‚   â”‚       â”‚       miniz.pdb
-â”‚   â”‚       â”‚       podofo.dll
-â”‚   â”‚       â”‚       podofo.pdb
-â”‚   â”‚       â”‚       pugixml.dll
-â”‚   â”‚       â”‚       pugixml.pdb
-â”‚   â”‚       â”‚       tiff.dll
-â”‚   â”‚       â”‚       tiff.pdb
-â”‚   â”‚       â”‚       turbojpeg.dll
-â”‚   â”‚       â”‚       turbojpeg.pdb
-â”‚   â”‚       â”‚       utf8proc.dll
-â”‚   â”‚       â”‚       utf8proc.pdb
-â”‚   â”‚       â”‚       zlib.pdb
-â”‚   â”‚       â”‚       zlib1.dll
-â”‚   â”‚       â”‚       
-â”‚   â”‚       â”œâ”€â”€â”€debug
-â”‚   â”‚       â”‚   â”œâ”€â”€â”€bin
-â”‚   â”‚       â”‚   â”‚       brotlicommon.dll
-â”‚   â”‚       â”‚   â”‚       brotlicommon.pdb
-â”‚   â”‚       â”‚   â”‚       brotlidec.dll
-â”‚   â”‚       â”‚   â”‚       brotlidec.pdb
-â”‚   â”‚       â”‚   â”‚       brotlienc.dll
-â”‚   â”‚       â”‚   â”‚       brotlienc.pdb
-â”‚   â”‚       â”‚   â”‚       bz2d.dll
-â”‚   â”‚       â”‚   â”‚       bz2d.pdb
-â”‚   â”‚       â”‚   â”‚       charset-1.dll
-â”‚   â”‚       â”‚   â”‚       charset-1.pdb
-â”‚   â”‚       â”‚   â”‚       date-tz.dll
-â”‚   â”‚       â”‚   â”‚       date-tz.pdb
-â”‚   â”‚       â”‚   â”‚       fmtd.dll
-â”‚   â”‚       â”‚   â”‚       fmtd.pdb
-â”‚   â”‚       â”‚   â”‚       freetyped.dll
-â”‚   â”‚       â”‚   â”‚       freetyped.pdb
-â”‚   â”‚       â”‚   â”‚       harfbuzz-raster.dll
-â”‚   â”‚       â”‚   â”‚       harfbuzz-raster.pdb
-â”‚   â”‚       â”‚   â”‚       harfbuzz-subset.dll
-â”‚   â”‚       â”‚   â”‚       harfbuzz-subset.pdb
-â”‚   â”‚       â”‚   â”‚       harfbuzz-vector.dll
-â”‚   â”‚       â”‚   â”‚       harfbuzz-vector.pdb
-â”‚   â”‚       â”‚   â”‚       harfbuzz.dll
-â”‚   â”‚       â”‚   â”‚       harfbuzz.pdb
-â”‚   â”‚       â”‚   â”‚       iconv-2.dll
-â”‚   â”‚       â”‚   â”‚       iconv-2.pdb
-â”‚   â”‚       â”‚   â”‚       jpeg62.dll
-â”‚   â”‚       â”‚   â”‚       jpeg62.pdb
-â”‚   â”‚       â”‚   â”‚       legacy.dll
-â”‚   â”‚       â”‚   â”‚       legacy.pdb
-â”‚   â”‚       â”‚   â”‚       libcrypto-3-x64.dll
-â”‚   â”‚       â”‚   â”‚       libcrypto-3-x64.pdb
-â”‚   â”‚       â”‚   â”‚       liblzma.dll
-â”‚   â”‚       â”‚   â”‚       liblzma.pdb
-â”‚   â”‚       â”‚   â”‚       libpng16d.dll
-â”‚   â”‚       â”‚   â”‚       libpng16d.pdb
-â”‚   â”‚       â”‚   â”‚       libssl-3-x64.dll
-â”‚   â”‚       â”‚   â”‚       libssl-3-x64.pdb
-â”‚   â”‚       â”‚   â”‚       libxml2.dll
-â”‚   â”‚       â”‚   â”‚       libxml2.pdb
-â”‚   â”‚       â”‚   â”‚       miniz.dll
-â”‚   â”‚       â”‚   â”‚       podofo.dll
-â”‚   â”‚       â”‚   â”‚       podofo.pdb
-â”‚   â”‚       â”‚   â”‚       pugixml.dll
-â”‚   â”‚       â”‚   â”‚       pugixml.pdb
-â”‚   â”‚       â”‚   â”‚       tiffd.dll
-â”‚   â”‚       â”‚   â”‚       tiffd.pdb
-â”‚   â”‚       â”‚   â”‚       turbojpeg.dll
-â”‚   â”‚       â”‚   â”‚       turbojpeg.pdb
-â”‚   â”‚       â”‚   â”‚       utf8proc.dll
-â”‚   â”‚       â”‚   â”‚       utf8proc.pdb
-â”‚   â”‚       â”‚   â”‚       zlibd.pdb
-â”‚   â”‚       â”‚   â”‚       zlibd1.dll
-â”‚   â”‚       â”‚   â”‚       
-â”‚   â”‚       â”‚   â””â”€â”€â”€lib
-â”‚   â”‚       â”‚       â”‚   brotlicommon.lib
-â”‚   â”‚       â”‚       â”‚   brotlidec.lib
-â”‚   â”‚       â”‚       â”‚   brotlienc.lib
-â”‚   â”‚       â”‚       â”‚   bz2d.lib
-â”‚   â”‚       â”‚       â”‚   charset.lib
-â”‚   â”‚       â”‚       â”‚   date-tz.lib
-â”‚   â”‚       â”‚       â”‚   fmtd.lib
-â”‚   â”‚       â”‚       â”‚   freetyped.lib
-â”‚   â”‚       â”‚       â”‚   harfbuzz-raster.lib
-â”‚   â”‚       â”‚       â”‚   harfbuzz-subset.lib
-â”‚   â”‚       â”‚       â”‚   harfbuzz-vector.lib
-â”‚   â”‚       â”‚       â”‚   harfbuzz.lib
-â”‚   â”‚       â”‚       â”‚   iconv.lib
-â”‚   â”‚       â”‚       â”‚   jpeg.lib
-â”‚   â”‚       â”‚       â”‚   libcrypto.lib
-â”‚   â”‚       â”‚       â”‚   libpng16d.lib
-â”‚   â”‚       â”‚       â”‚   libssl.lib
-â”‚   â”‚       â”‚       â”‚   libxml2.lib
-â”‚   â”‚       â”‚       â”‚   lzma.lib
-â”‚   â”‚       â”‚       â”‚   miniz.lib
-â”‚   â”‚       â”‚       â”‚   podofo.lib
-â”‚   â”‚       â”‚       â”‚   pugixml.lib
-â”‚   â”‚       â”‚       â”‚   tiffd.lib
-â”‚   â”‚       â”‚       â”‚   turbojpeg.lib
-â”‚   â”‚       â”‚       â”‚   utf8proc.lib
-â”‚   â”‚       â”‚       â”‚   zlibd.lib
-â”‚   â”‚       â”‚       â”‚   
-â”‚   â”‚       â”‚       â””â”€â”€â”€pkgconfig
-â”‚   â”‚       â”‚               bzip2.pc
-â”‚   â”‚       â”‚               fmt.pc
-â”‚   â”‚       â”‚               freetype2.pc
-â”‚   â”‚       â”‚               harfbuzz-raster.pc
-â”‚   â”‚       â”‚               harfbuzz-subset.pc
-â”‚   â”‚       â”‚               harfbuzz-vector.pc
-â”‚   â”‚       â”‚               harfbuzz.pc
-â”‚   â”‚       â”‚               libbrotlicommon.pc
-â”‚   â”‚       â”‚               libbrotlidec.pc
-â”‚   â”‚       â”‚               libbrotlienc.pc
-â”‚   â”‚       â”‚               libcrypto.pc
-â”‚   â”‚       â”‚               libjpeg.pc
-â”‚   â”‚       â”‚               liblzma.pc
-â”‚   â”‚       â”‚               libpng.pc
-â”‚   â”‚       â”‚               libpng16.pc
-â”‚   â”‚       â”‚               libpodofo.pc
-â”‚   â”‚       â”‚               libssl.pc
-â”‚   â”‚       â”‚               libtiff-4.pc
-â”‚   â”‚       â”‚               libturbojpeg.pc
-â”‚   â”‚       â”‚               libutf8proc.pc
-â”‚   â”‚       â”‚               libxml-2.0.pc
-â”‚   â”‚       â”‚               miniz.pc
-â”‚   â”‚       â”‚               openssl.pc
-â”‚   â”‚       â”‚               pugixml.pc
-â”‚   â”‚       â”‚               zlib.pc
-â”‚   â”‚       â”‚               
-â”‚   â”‚       â”œâ”€â”€â”€include
-â”‚   â”‚       â”‚   â”‚   bzlib.h
-â”‚   â”‚       â”‚   â”‚   ft2build.h
-â”‚   â”‚       â”‚   â”‚   iconv.h
-â”‚   â”‚       â”‚   â”‚   jconfig.h
-â”‚   â”‚       â”‚   â”‚   jerror.h
-â”‚   â”‚       â”‚   â”‚   jmorecfg.h
-â”‚   â”‚       â”‚   â”‚   jpeglib.h
-â”‚   â”‚       â”‚   â”‚   libcharset.h
-â”‚   â”‚       â”‚   â”‚   localcharset.h
-â”‚   â”‚       â”‚   â”‚   lzma.h
-â”‚   â”‚       â”‚   â”‚   png.h
-â”‚   â”‚       â”‚   â”‚   pngconf.h
-â”‚   â”‚       â”‚   â”‚   pnglibconf.h
-â”‚   â”‚       â”‚   â”‚   pugiconfig.hpp
-â”‚   â”‚       â”‚   â”‚   pugixml.hpp
-â”‚   â”‚       â”‚   â”‚   tiff.h
-â”‚   â”‚       â”‚   â”‚   tiffconf.h
-â”‚   â”‚       â”‚   â”‚   tiffio.h
-â”‚   â”‚       â”‚   â”‚   tiffvers.h
-â”‚   â”‚       â”‚   â”‚   turbojpeg.h
-â”‚   â”‚       â”‚   â”‚   utf8proc.h
-â”‚   â”‚       â”‚   â”‚   zconf.h
-â”‚   â”‚       â”‚   â”‚   zlib.h
-â”‚   â”‚       â”‚   â”‚   
-â”‚   â”‚       â”‚   â”œâ”€â”€â”€brotli
-â”‚   â”‚       â”‚   â”‚       decode.h
-â”‚   â”‚       â”‚   â”‚       encode.h
-â”‚   â”‚       â”‚   â”‚       port.h
-â”‚   â”‚       â”‚   â”‚       shared_dictionary.h
-â”‚   â”‚       â”‚   â”‚       types.h
-â”‚   â”‚       â”‚   â”‚       
-â”‚   â”‚       â”‚   â”œâ”€â”€â”€date
-â”‚   â”‚       â”‚   â”‚       date.h
-â”‚   â”‚       â”‚   â”‚       islamic.h
-â”‚   â”‚       â”‚   â”‚       iso_week.h
-â”‚   â”‚       â”‚   â”‚       julian.h
-â”‚   â”‚       â”‚   â”‚       solar_hijri.h
-â”‚   â”‚       â”‚   â”‚       tz.h
-â”‚   â”‚       â”‚   â”‚       
-â”‚   â”‚       â”‚   â”œâ”€â”€â”€fast_float
-â”‚   â”‚       â”‚   â”‚       ascii_number.h
-â”‚   â”‚       â”‚   â”‚       bigint.h
-â”‚   â”‚       â”‚   â”‚       constexpr_feature_detect.h
-â”‚   â”‚       â”‚   â”‚       decimal_to_binary.h
-â”‚   â”‚       â”‚   â”‚       digit_comparison.h
-â”‚   â”‚       â”‚   â”‚       fast_float.h
-â”‚   â”‚       â”‚   â”‚       fast_table.h
-â”‚   â”‚       â”‚   â”‚       float_common.h
-â”‚   â”‚       â”‚   â”‚       parse_number.h
-â”‚   â”‚       â”‚   â”‚       
-â”‚   â”‚       â”‚   â”œâ”€â”€â”€fmt
-â”‚   â”‚       â”‚   â”‚       args.h
-â”‚   â”‚       â”‚   â”‚       base.h
-â”‚   â”‚       â”‚   â”‚       chrono.h
-â”‚   â”‚       â”‚   â”‚       color.h
-â”‚   â”‚       â”‚   â”‚       compile.h
-â”‚   â”‚       â”‚   â”‚       core.h
-â”‚   â”‚       â”‚   â”‚       format-inl.h
-â”‚   â”‚       â”‚   â”‚       format.h
-â”‚   â”‚       â”‚   â”‚       os.h
-â”‚   â”‚       â”‚   â”‚       ostream.h
-â”‚   â”‚       â”‚   â”‚       printf.h
-â”‚   â”‚       â”‚   â”‚       ranges.h
-â”‚   â”‚       â”‚   â”‚       std.h
-â”‚   â”‚       â”‚   â”‚       xchar.h
-â”‚   â”‚       â”‚   â”‚       
-â”‚   â”‚       â”‚   â”œâ”€â”€â”€freetype
-â”‚   â”‚       â”‚   â”‚   â”‚   freetype.h
-â”‚   â”‚       â”‚   â”‚   â”‚   ftadvanc.h
-â”‚   â”‚       â”‚   â”‚   â”‚   ftbbox.h
-â”‚   â”‚       â”‚   â”‚   â”‚   ftbdf.h
-â”‚   â”‚       â”‚   â”‚   â”‚   ftbitmap.h
-â”‚   â”‚       â”‚   â”‚   â”‚   ftbzip2.h
-â”‚   â”‚       â”‚   â”‚   â”‚   ftcache.h
-â”‚   â”‚       â”‚   â”‚   â”‚   ftchapters.h
-â”‚   â”‚       â”‚   â”‚   â”‚   ftcid.h
-â”‚   â”‚       â”‚   â”‚   â”‚   ftcolor.h
-â”‚   â”‚       â”‚   â”‚   â”‚   ftdriver.h
-â”‚   â”‚       â”‚   â”‚   â”‚   fterrdef.h
-â”‚   â”‚       â”‚   â”‚   â”‚   fterrors.h
-â”‚   â”‚       â”‚   â”‚   â”‚   ftfntfmt.h
-â”‚   â”‚       â”‚   â”‚   â”‚   ftgasp.h
-â”‚   â”‚       â”‚   â”‚   â”‚   ftglyph.h
-â”‚   â”‚       â”‚   â”‚   â”‚   ftgxval.h
-â”‚   â”‚       â”‚   â”‚   â”‚   ftgzip.h
-â”‚   â”‚       â”‚   â”‚   â”‚   ftimage.h
-â”‚   â”‚       â”‚   â”‚   â”‚   ftincrem.h
-â”‚   â”‚       â”‚   â”‚   â”‚   ftlcdfil.h
-â”‚   â”‚       â”‚   â”‚   â”‚   ftlist.h
-â”‚   â”‚       â”‚   â”‚   â”‚   ftlogging.h
-â”‚   â”‚       â”‚   â”‚   â”‚   ftlzw.h
-â”‚   â”‚       â”‚   â”‚   â”‚   ftmac.h
-â”‚   â”‚       â”‚   â”‚   â”‚   ftmm.h
-â”‚   â”‚       â”‚   â”‚   â”‚   ftmodapi.h
-â”‚   â”‚       â”‚   â”‚   â”‚   ftmoderr.h
-â”‚   â”‚       â”‚   â”‚   â”‚   ftotval.h
-â”‚   â”‚       â”‚   â”‚   â”‚   ftoutln.h
-â”‚   â”‚       â”‚   â”‚   â”‚   ftparams.h
-â”‚   â”‚       â”‚   â”‚   â”‚   ftpfr.h
-â”‚   â”‚       â”‚   â”‚   â”‚   ftrender.h
-â”‚   â”‚       â”‚   â”‚   â”‚   ftsizes.h
-â”‚   â”‚       â”‚   â”‚   â”‚   ftsnames.h
-â”‚   â”‚       â”‚   â”‚   â”‚   ftstroke.h
-â”‚   â”‚       â”‚   â”‚   â”‚   ftsynth.h
-â”‚   â”‚       â”‚   â”‚   â”‚   ftsystem.h
-â”‚   â”‚       â”‚   â”‚   â”‚   fttrigon.h
-â”‚   â”‚       â”‚   â”‚   â”‚   fttypes.h
-â”‚   â”‚       â”‚   â”‚   â”‚   ftwinfnt.h
-â”‚   â”‚       â”‚   â”‚   â”‚   otsvg.h
-â”‚   â”‚       â”‚   â”‚   â”‚   t1tables.h
-â”‚   â”‚       â”‚   â”‚   â”‚   ttnameid.h
-â”‚   â”‚       â”‚   â”‚   â”‚   tttables.h
-â”‚   â”‚       â”‚   â”‚   â”‚   tttags.h
-â”‚   â”‚       â”‚   â”‚   â”‚   
-â”‚   â”‚       â”‚   â”‚   â””â”€â”€â”€config
-â”‚   â”‚       â”‚   â”‚           ftconfig.h
-â”‚   â”‚       â”‚   â”‚           ftheader.h
-â”‚   â”‚       â”‚   â”‚           ftmodule.h
-â”‚   â”‚       â”‚   â”‚           ftoption.h
-â”‚   â”‚       â”‚   â”‚           ftstdlib.h
-â”‚   â”‚       â”‚   â”‚           integer-types.h
-â”‚   â”‚       â”‚   â”‚           mac-support.h
-â”‚   â”‚       â”‚   â”‚           public-macros.h
-â”‚   â”‚       â”‚   â”‚           
-â”‚   â”‚       â”‚   â”œâ”€â”€â”€harfbuzz
-â”‚   â”‚       â”‚   â”‚       hb-aat-layout.h
-â”‚   â”‚       â”‚   â”‚       hb-aat.h
-â”‚   â”‚       â”‚   â”‚       hb-blob.h
-â”‚   â”‚       â”‚   â”‚       hb-buffer.h
-â”‚   â”‚       â”‚   â”‚       hb-common.h
-â”‚   â”‚       â”‚   â”‚       hb-cplusplus.hh
-â”‚   â”‚       â”‚   â”‚       hb-deprecated.h
-â”‚   â”‚       â”‚   â”‚       hb-draw.h
-â”‚   â”‚       â”‚   â”‚       hb-face.h
-â”‚   â”‚       â”‚   â”‚       hb-features.h
-â”‚   â”‚       â”‚   â”‚       hb-font.h
-â”‚   â”‚       â”‚   â”‚       hb-ft.h
-â”‚   â”‚       â”‚   â”‚       hb-map.h
-â”‚   â”‚       â”‚   â”‚       hb-ot-color.h
-â”‚   â”‚       â”‚   â”‚       hb-ot-deprecated.h
-â”‚   â”‚       â”‚   â”‚       hb-ot-font.h
-â”‚   â”‚       â”‚   â”‚       hb-ot-layout.h
-â”‚   â”‚       â”‚   â”‚       hb-ot-math.h
-â”‚   â”‚       â”‚   â”‚       hb-ot-meta.h
-â”‚   â”‚       â”‚   â”‚       hb-ot-metrics.h
-â”‚   â”‚       â”‚   â”‚       hb-ot-name.h
-â”‚   â”‚       â”‚   â”‚       hb-ot-shape.h
-â”‚   â”‚       â”‚   â”‚       hb-ot-var.h
-â”‚   â”‚       â”‚   â”‚       hb-ot.h
-â”‚   â”‚       â”‚   â”‚       hb-paint.h
-â”‚   â”‚       â”‚   â”‚       hb-raster.h
-â”‚   â”‚       â”‚   â”‚       hb-script-list.h
-â”‚   â”‚       â”‚   â”‚       hb-set.h
-â”‚   â”‚       â”‚   â”‚       hb-shape-plan.h
-â”‚   â”‚       â”‚   â”‚       hb-shape.h
-â”‚   â”‚       â”‚   â”‚       hb-style.h
-â”‚   â”‚       â”‚   â”‚       hb-subset-serialize.h
-â”‚   â”‚       â”‚   â”‚       hb-subset.h
-â”‚   â”‚       â”‚   â”‚       hb-unicode.h
-â”‚   â”‚       â”‚   â”‚       hb-vector.h
-â”‚   â”‚       â”‚   â”‚       hb-version.h
-â”‚   â”‚       â”‚   â”‚       hb.h
-â”‚   â”‚       â”‚   â”‚       
-â”‚   â”‚       â”‚   â”œâ”€â”€â”€libpng16
-â”‚   â”‚       â”‚   â”‚       png.h
-â”‚   â”‚       â”‚   â”‚       pngconf.h
-â”‚   â”‚       â”‚   â”‚       pnglibconf.h
-â”‚   â”‚       â”‚   â”‚       
-â”‚   â”‚       â”‚   â”œâ”€â”€â”€libxml2
-â”‚   â”‚       â”‚   â”‚   â””â”€â”€â”€libxml
-â”‚   â”‚       â”‚   â”‚           c14n.h
-â”‚   â”‚       â”‚   â”‚           catalog.h
-â”‚   â”‚       â”‚   â”‚           chvalid.h
-â”‚   â”‚       â”‚   â”‚           debugXML.h
-â”‚   â”‚       â”‚   â”‚           dict.h
-â”‚   â”‚       â”‚   â”‚           encoding.h
-â”‚   â”‚       â”‚   â”‚           entities.h
-â”‚   â”‚       â”‚   â”‚           globals.h
-â”‚   â”‚       â”‚   â”‚           hash.h
-â”‚   â”‚       â”‚   â”‚           HTMLparser.h
-â”‚   â”‚       â”‚   â”‚           HTMLtree.h
-â”‚   â”‚       â”‚   â”‚           list.h
-â”‚   â”‚       â”‚   â”‚           nanoftp.h
-â”‚   â”‚       â”‚   â”‚           nanohttp.h
-â”‚   â”‚       â”‚   â”‚           parser.h
-â”‚   â”‚       â”‚   â”‚           parserInternals.h
-â”‚   â”‚       â”‚   â”‚           pattern.h
-â”‚   â”‚       â”‚   â”‚           relaxng.h
-â”‚   â”‚       â”‚   â”‚           SAX.h
-â”‚   â”‚       â”‚   â”‚           SAX2.h
-â”‚   â”‚       â”‚   â”‚           schemasInternals.h
-â”‚   â”‚       â”‚   â”‚           schematron.h
-â”‚   â”‚       â”‚   â”‚           threads.h
-â”‚   â”‚       â”‚   â”‚           tree.h
-â”‚   â”‚       â”‚   â”‚           uri.h
-â”‚   â”‚       â”‚   â”‚           valid.h
-â”‚   â”‚       â”‚   â”‚           xinclude.h
-â”‚   â”‚       â”‚   â”‚           xlink.h
-â”‚   â”‚       â”‚   â”‚           xmlautomata.h
-â”‚   â”‚       â”‚   â”‚           xmlerror.h
-â”‚   â”‚       â”‚   â”‚           xmlexports.h
-â”‚   â”‚       â”‚   â”‚           xmlIO.h
-â”‚   â”‚       â”‚   â”‚           xmlmemory.h
-â”‚   â”‚       â”‚   â”‚           xmlmodule.h
-â”‚   â”‚       â”‚   â”‚           xmlreader.h
-â”‚   â”‚       â”‚   â”‚           xmlregexp.h
-â”‚   â”‚       â”‚   â”‚           xmlsave.h
-â”‚   â”‚       â”‚   â”‚           xmlschemas.h
-â”‚   â”‚       â”‚   â”‚           xmlschemastypes.h
-â”‚   â”‚       â”‚   â”‚           xmlstring.h
-â”‚   â”‚       â”‚   â”‚           xmlunicode.h
-â”‚   â”‚       â”‚   â”‚           xmlversion.h
-â”‚   â”‚       â”‚   â”‚           xmlwriter.h
-â”‚   â”‚       â”‚   â”‚           xpath.h
-â”‚   â”‚       â”‚   â”‚           xpathInternals.h
-â”‚   â”‚       â”‚   â”‚           xpointer.h
-â”‚   â”‚       â”‚   â”‚           
-â”‚   â”‚       â”‚   â”œâ”€â”€â”€lzma
-â”‚   â”‚       â”‚   â”‚       base.h
-â”‚   â”‚       â”‚   â”‚       bcj.h
-â”‚   â”‚       â”‚   â”‚       block.h
-â”‚   â”‚       â”‚   â”‚       check.h
-â”‚   â”‚       â”‚   â”‚       container.h
-â”‚   â”‚       â”‚   â”‚       delta.h
-â”‚   â”‚       â”‚   â”‚       filter.h
-â”‚   â”‚       â”‚   â”‚       hardware.h
-â”‚   â”‚       â”‚   â”‚       index.h
-â”‚   â”‚       â”‚   â”‚       index_hash.h
-â”‚   â”‚       â”‚   â”‚       lzma12.h
-â”‚   â”‚       â”‚   â”‚       stream_flags.h
-â”‚   â”‚       â”‚   â”‚       version.h
-â”‚   â”‚       â”‚   â”‚       vli.h
-â”‚   â”‚       â”‚   â”‚       
-â”‚   â”‚       â”‚   â”œâ”€â”€â”€miniz
-â”‚   â”‚       â”‚   â”‚       miniz.h
-â”‚   â”‚       â”‚   â”‚       miniz_common.h
-â”‚   â”‚       â”‚   â”‚       miniz_export.h
-â”‚   â”‚       â”‚   â”‚       miniz_tdef.h
-â”‚   â”‚       â”‚   â”‚       miniz_tinfl.h
-â”‚   â”‚       â”‚   â”‚       miniz_zip.h
-â”‚   â”‚       â”‚   â”‚       
-â”‚   â”‚       â”‚   â”œâ”€â”€â”€openssl
-â”‚   â”‚       â”‚   â”‚       aes.h
-â”‚   â”‚       â”‚   â”‚       applink.c
-â”‚   â”‚       â”‚   â”‚       asn1.h
-â”‚   â”‚       â”‚   â”‚       asn1err.h
-â”‚   â”‚       â”‚   â”‚       asn1t.h
-â”‚   â”‚       â”‚   â”‚       async.h
-â”‚   â”‚       â”‚   â”‚       asyncerr.h
-â”‚   â”‚       â”‚   â”‚       bio.h
-â”‚   â”‚       â”‚   â”‚       bioerr.h
-â”‚   â”‚       â”‚   â”‚       blowfish.h
-â”‚   â”‚       â”‚   â”‚       bn.h
-â”‚   â”‚       â”‚   â”‚       bnerr.h
-â”‚   â”‚       â”‚   â”‚       buffer.h
-â”‚   â”‚       â”‚   â”‚       buffererr.h
-â”‚   â”‚       â”‚   â”‚       byteorder.h
-â”‚   â”‚       â”‚   â”‚       camellia.h
-â”‚   â”‚       â”‚   â”‚       cast.h
-â”‚   â”‚       â”‚   â”‚       cmac.h
-â”‚   â”‚       â”‚   â”‚       cmp.h
-â”‚   â”‚       â”‚   â”‚       cmperr.h
-â”‚   â”‚       â”‚   â”‚       cmp_util.h
-â”‚   â”‚       â”‚   â”‚       cms.h
-â”‚   â”‚       â”‚   â”‚       cmserr.h
-â”‚   â”‚       â”‚   â”‚       comp.h
-â”‚   â”‚       â”‚   â”‚       comperr.h
-â”‚   â”‚       â”‚   â”‚       conf.h
-â”‚   â”‚       â”‚   â”‚       conferr.h
-â”‚   â”‚       â”‚   â”‚       configuration.h
-â”‚   â”‚       â”‚   â”‚       conftypes.h
-â”‚   â”‚       â”‚   â”‚       conf_api.h
-â”‚   â”‚       â”‚   â”‚       core.h
-â”‚   â”‚       â”‚   â”‚       core_dispatch.h
-â”‚   â”‚       â”‚   â”‚       core_names.h
-â”‚   â”‚       â”‚   â”‚       core_object.h
-â”‚   â”‚       â”‚   â”‚       crmf.h
-â”‚   â”‚       â”‚   â”‚       crmferr.h
-â”‚   â”‚       â”‚   â”‚       crypto.h
-â”‚   â”‚       â”‚   â”‚       cryptoerr.h
-â”‚   â”‚       â”‚   â”‚       cryptoerr_legacy.h
-â”‚   â”‚       â”‚   â”‚       ct.h
-â”‚   â”‚       â”‚   â”‚       cterr.h
-â”‚   â”‚       â”‚   â”‚       decoder.h
-â”‚   â”‚       â”‚   â”‚       decodererr.h
-â”‚   â”‚       â”‚   â”‚       des.h
-â”‚   â”‚       â”‚   â”‚       dh.h
-â”‚   â”‚       â”‚   â”‚       dherr.h
-â”‚   â”‚       â”‚   â”‚       dsa.h
-â”‚   â”‚       â”‚   â”‚       dsaerr.h
-â”‚   â”‚       â”‚   â”‚       dtls1.h
-â”‚   â”‚       â”‚   â”‚       ebcdic.h
-â”‚   â”‚       â”‚   â”‚       ec.h
-â”‚   â”‚       â”‚   â”‚       ecdh.h
-â”‚   â”‚       â”‚   â”‚       ecdsa.h
-â”‚   â”‚       â”‚   â”‚       ecerr.h
-â”‚   â”‚       â”‚   â”‚       encoder.h
-â”‚   â”‚       â”‚   â”‚       encodererr.h
-â”‚   â”‚       â”‚   â”‚       engine.h
-â”‚   â”‚       â”‚   â”‚       engineerr.h
-â”‚   â”‚       â”‚   â”‚       err.h
-â”‚   â”‚       â”‚   â”‚       ess.h
-â”‚   â”‚       â”‚   â”‚       esserr.h
-â”‚   â”‚       â”‚   â”‚       evp.h
-â”‚   â”‚       â”‚   â”‚       evperr.h
-â”‚   â”‚       â”‚   â”‚       e_os2.h
-â”‚   â”‚       â”‚   â”‚       e_ostime.h
-â”‚   â”‚       â”‚   â”‚       fipskey.h
-â”‚   â”‚       â”‚   â”‚       fips_names.h
-â”‚   â”‚       â”‚   â”‚       hmac.h
-â”‚   â”‚       â”‚   â”‚       hpke.h
-â”‚   â”‚       â”‚   â”‚       http.h
-â”‚   â”‚       â”‚   â”‚       httperr.h
-â”‚   â”‚       â”‚   â”‚       idea.h
-â”‚   â”‚       â”‚   â”‚       indicator.h
-â”‚   â”‚       â”‚   â”‚       kdf.h
-â”‚   â”‚       â”‚   â”‚       kdferr.h
-â”‚   â”‚       â”‚   â”‚       lhash.h
-â”‚   â”‚       â”‚   â”‚       macros.h
-â”‚   â”‚       â”‚   â”‚       md2.h
-â”‚   â”‚       â”‚   â”‚       md4.h
-â”‚   â”‚       â”‚   â”‚       md5.h
-â”‚   â”‚       â”‚   â”‚       mdc2.h
-â”‚   â”‚       â”‚   â”‚       ml_kem.h
-â”‚   â”‚       â”‚   â”‚       modes.h
-â”‚   â”‚       â”‚   â”‚       objects.h
-â”‚   â”‚       â”‚   â”‚       objectserr.h
-â”‚   â”‚       â”‚   â”‚       obj_mac.h
-â”‚   â”‚       â”‚   â”‚       ocsp.h
-â”‚   â”‚       â”‚   â”‚       ocsperr.h
-â”‚   â”‚       â”‚   â”‚       opensslconf.h
-â”‚   â”‚       â”‚   â”‚       opensslv.h
-â”‚   â”‚       â”‚   â”‚       ossl_typ.h
-â”‚   â”‚       â”‚   â”‚       params.h
-â”‚   â”‚       â”‚   â”‚       param_build.h
-â”‚   â”‚       â”‚   â”‚       pem.h
-â”‚   â”‚       â”‚   â”‚       pem2.h
-â”‚   â”‚       â”‚   â”‚       pemerr.h
-â”‚   â”‚       â”‚   â”‚       pkcs12.h
-â”‚   â”‚       â”‚   â”‚       pkcs12err.h
-â”‚   â”‚       â”‚   â”‚       pkcs7.h
-â”‚   â”‚       â”‚   â”‚       pkcs7err.h
-â”‚   â”‚       â”‚   â”‚       proverr.h
-â”‚   â”‚       â”‚   â”‚       provider.h
-â”‚   â”‚       â”‚   â”‚       prov_ssl.h
-â”‚   â”‚       â”‚   â”‚       quic.h
-â”‚   â”‚       â”‚   â”‚       rand.h
-â”‚   â”‚       â”‚   â”‚       randerr.h
-â”‚   â”‚       â”‚   â”‚       rc2.h
-â”‚   â”‚       â”‚   â”‚       rc4.h
-â”‚   â”‚       â”‚   â”‚       rc5.h
-â”‚   â”‚       â”‚   â”‚       ripemd.h
-â”‚   â”‚       â”‚   â”‚       rsa.h
-â”‚   â”‚       â”‚   â”‚       rsaerr.h
-â”‚   â”‚       â”‚   â”‚       safestack.h
-â”‚   â”‚       â”‚   â”‚       seed.h
-â”‚   â”‚       â”‚   â”‚       self_test.h
-â”‚   â”‚       â”‚   â”‚       sha.h
-â”‚   â”‚       â”‚   â”‚       srp.h
-â”‚   â”‚       â”‚   â”‚       srtp.h
-â”‚   â”‚       â”‚   â”‚       ssl.h
-â”‚   â”‚       â”‚   â”‚       ssl2.h
-â”‚   â”‚       â”‚   â”‚       ssl3.h
-â”‚   â”‚       â”‚   â”‚       sslerr.h
-â”‚   â”‚       â”‚   â”‚       sslerr_legacy.h
-â”‚   â”‚       â”‚   â”‚       stack.h
-â”‚   â”‚       â”‚   â”‚       store.h
-â”‚   â”‚       â”‚   â”‚       storeerr.h
-â”‚   â”‚       â”‚   â”‚       symhacks.h
-â”‚   â”‚       â”‚   â”‚       thread.h
-â”‚   â”‚       â”‚   â”‚       tls1.h
-â”‚   â”‚       â”‚   â”‚       trace.h
-â”‚   â”‚       â”‚   â”‚       ts.h
-â”‚   â”‚       â”‚   â”‚       tserr.h
-â”‚   â”‚       â”‚   â”‚       txt_db.h
-â”‚   â”‚       â”‚   â”‚       types.h
-â”‚   â”‚       â”‚   â”‚       ui.h
-â”‚   â”‚       â”‚   â”‚       uierr.h
-â”‚   â”‚       â”‚   â”‚       whrlpool.h
-â”‚   â”‚       â”‚   â”‚       x509.h
-â”‚   â”‚       â”‚   â”‚       x509err.h
-â”‚   â”‚       â”‚   â”‚       x509v3.h
-â”‚   â”‚       â”‚   â”‚       x509v3err.h
-â”‚   â”‚       â”‚   â”‚       x509_acert.h
-â”‚   â”‚       â”‚   â”‚       x509_vfy.h
-â”‚   â”‚       â”‚   â”‚       __DECC_INCLUDE_EPILOGUE.H
-â”‚   â”‚       â”‚   â”‚       __DECC_INCLUDE_PROLOGUE.H
-â”‚   â”‚       â”‚   â”‚       
-â”‚   â”‚       â”‚   â”œâ”€â”€â”€podofo
-â”‚   â”‚       â”‚   â”‚   â”‚   podofo.h
-â”‚   â”‚       â”‚   â”‚   â”‚   
-â”‚   â”‚       â”‚   â”‚   â”œâ”€â”€â”€3rdparty
-â”‚   â”‚       â”‚   â”‚   â”‚       span.hpp
-â”‚   â”‚       â”‚   â”‚   â”‚       
-â”‚   â”‚       â”‚   â”‚   â”œâ”€â”€â”€auxiliary
-â”‚   â”‚       â”‚   â”‚   â”‚       basecompat.h
-â”‚   â”‚       â”‚   â”‚   â”‚       basedefs.h
-â”‚   â”‚       â”‚   â”‚   â”‚       baseincludes.h
-â”‚   â”‚       â”‚   â”‚   â”‚       basetypes.h
-â”‚   â”‚       â”‚   â”‚   â”‚       Corners.h
-â”‚   â”‚       â”‚   â”‚   â”‚       EnumFlags.h
-â”‚   â”‚       â”‚   â”‚   â”‚       InputDevice.h
-â”‚   â”‚       â”‚   â”‚   â”‚       InputStream.h
-â”‚   â”‚       â”‚   â”‚   â”‚       MathBase.h
-â”‚   â”‚       â”‚   â”‚   â”‚       Matrix.h
-â”‚   â”‚       â”‚   â”‚   â”‚       nullable.h
-â”‚   â”‚       â”‚   â”‚   â”‚       OutputDevice.h
-â”‚   â”‚       â”‚   â”‚   â”‚       OutputStream.h
-â”‚   â”‚       â”‚   â”‚   â”‚       podofo_config.h
-â”‚   â”‚       â”‚   â”‚   â”‚       Rect.h
-â”‚   â”‚       â”‚   â”‚   â”‚       span.h
-â”‚   â”‚       â”‚   â”‚   â”‚       StateStack.h
-â”‚   â”‚       â”‚   â”‚   â”‚       StreamDevice.h
-â”‚   â”‚       â”‚   â”‚   â”‚       StreamDeviceBase.h
-â”‚   â”‚       â”‚   â”‚   â”‚       Vector2.h
-â”‚   â”‚       â”‚   â”‚   â”‚       Version.h
-â”‚   â”‚       â”‚   â”‚   â”‚       
-â”‚   â”‚       â”‚   â”‚   â”œâ”€â”€â”€main
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfAcroForm.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfAction.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfAnnotation.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfAnnotationActionBase.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfAnnotationCollection.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfAnnotationWidget.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfAnnotation_Types.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfArray.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfBaseDataTypes.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfButton.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfCanvas.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfCanvasInputDevice.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfCatalog.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfCharCodeMap.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfCheckBox.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfChoiceField.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfCIDToGIDMap.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfCMapEncoding.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfColor.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfColorSpace.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfColorSpaceFilter.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfComboBox.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfCommon.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfContents.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfContentStreamOperators.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfContentStreamReader.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfData.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfDataContainer.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfDate.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfDeclarations.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfDestination.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfDictionary.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfDifferenceEncoding.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfDocument.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfElement.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfEncoding.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfEncodingCommon.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfEncodingFactory.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfEncodingMap.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfEncodingMapFactory.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfEncrypt.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfEncryptSession.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfError.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfExtension.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfExtGState.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfExtGStateDefinition.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfField.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfFieldChildrenCollection.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfFileSpec.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfFont.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfFontCID.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfFontCIDCFF.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfFontCIDTrueType.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfFontManager.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfFontMetrics.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfFontMetricsFreetype.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfFontMetricsObject.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfFontMetricsStandard14.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfFontObject.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfFontSimple.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfFontTrueType.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfFontType1.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfFontType3.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfFunction.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfFunctionDefinition.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfGraphicsState.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfIdentityEncoding.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfImage.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfIndirectObjectList.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfInfo.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfListBox.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfMath.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfMemDocument.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfMemoryObjectStream.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfMetadata.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfMetadataStore.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfName.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfNameTree.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfNameTreeOperations.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfNameTrees.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfObject.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfObjectStream.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfObjectStreamProvider.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfOutlines.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfPage.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfPageCollection.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfPainter.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfPainterPath.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfPainterTextObject.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfPattern.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfPatternDefinition.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfPostScriptTokenizer.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfPredefinedEncoding.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfPredefinedToUnicodeCMap.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfPushButton.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfRadioButton.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfReference.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfResourceOperations.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfResources.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfSignature.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfSigner.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfSignerCms.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfSigningContext.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfStatefulEncrypt.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfStreamedDocument.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfString.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfStringStream.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfTextBox.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfTextState.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfTokenizer.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfTrailer.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfVariant.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfVariantStack.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfXMPPacket.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfXObject.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfXObjectForm.h
-â”‚   â”‚       â”‚   â”‚   â”‚       PdfXObjectPostScript.h
-â”‚   â”‚       â”‚   â”‚   â”‚       
-â”‚   â”‚       â”‚   â”‚   â””â”€â”€â”€optional
-â”‚   â”‚       â”‚   â”‚           PdfConvert.h
-â”‚   â”‚       â”‚   â”‚           PdfNames.h
-â”‚   â”‚       â”‚   â”‚           PdfUtils.h
-â”‚   â”‚       â”‚   â”‚           
-â”‚   â”‚       â”‚   â””â”€â”€â”€utf8cpp
-â”‚   â”‚       â”‚       â”‚   utf8.h
-â”‚   â”‚       â”‚       â”‚   
-â”‚   â”‚       â”‚       â””â”€â”€â”€utf8
-â”‚   â”‚       â”‚               checked.h
-â”‚   â”‚       â”‚               core.h
-â”‚   â”‚       â”‚               cpp11.h
-â”‚   â”‚       â”‚               cpp17.h
-â”‚   â”‚       â”‚               cpp20.h
-â”‚   â”‚       â”‚               unchecked.h
-â”‚   â”‚       â”‚               
-â”‚   â”‚       â”œâ”€â”€â”€lib
-â”‚   â”‚       â”‚   â”‚   brotlicommon.lib
-â”‚   â”‚       â”‚   â”‚   brotlidec.lib
-â”‚   â”‚       â”‚   â”‚   brotlienc.lib
-â”‚   â”‚       â”‚   â”‚   bz2.lib
-â”‚   â”‚       â”‚   â”‚   charset.lib
-â”‚   â”‚       â”‚   â”‚   date-tz.lib
-â”‚   â”‚       â”‚   â”‚   fmt.lib
-â”‚   â”‚       â”‚   â”‚   freetype.lib
-â”‚   â”‚       â”‚   â”‚   harfbuzz-raster.lib
-â”‚   â”‚       â”‚   â”‚   harfbuzz-subset.lib
-â”‚   â”‚       â”‚   â”‚   harfbuzz-vector.lib
-â”‚   â”‚       â”‚   â”‚   harfbuzz.lib
-â”‚   â”‚       â”‚   â”‚   iconv.lib
-â”‚   â”‚       â”‚   â”‚   jpeg.lib
-â”‚   â”‚       â”‚   â”‚   libcrypto.lib
-â”‚   â”‚       â”‚   â”‚   libpng16.lib
-â”‚   â”‚       â”‚   â”‚   libssl.lib
-â”‚   â”‚       â”‚   â”‚   libxml2.lib
-â”‚   â”‚       â”‚   â”‚   lzma.lib
-â”‚   â”‚       â”‚   â”‚   miniz.lib
-â”‚   â”‚       â”‚   â”‚   podofo.lib
-â”‚   â”‚       â”‚   â”‚   pugixml.lib
-â”‚   â”‚       â”‚   â”‚   tiff.lib
-â”‚   â”‚       â”‚   â”‚   turbojpeg.lib
-â”‚   â”‚       â”‚   â”‚   utf8proc.lib
-â”‚   â”‚       â”‚   â”‚   zlib.lib
-â”‚   â”‚       â”‚   â”‚   
-â”‚   â”‚       â”‚   â””â”€â”€â”€pkgconfig
-â”‚   â”‚       â”‚           bzip2.pc
-â”‚   â”‚       â”‚           fmt.pc
-â”‚   â”‚       â”‚           freetype2.pc
-â”‚   â”‚       â”‚           harfbuzz-raster.pc
-â”‚   â”‚       â”‚           harfbuzz-subset.pc
-â”‚   â”‚       â”‚           harfbuzz-vector.pc
-â”‚   â”‚       â”‚           harfbuzz.pc
-â”‚   â”‚       â”‚           libbrotlicommon.pc
-â”‚   â”‚       â”‚           libbrotlidec.pc
-â”‚   â”‚       â”‚           libbrotlienc.pc
-â”‚   â”‚       â”‚           libcrypto.pc
-â”‚   â”‚       â”‚           libjpeg.pc
-â”‚   â”‚       â”‚           liblzma.pc
-â”‚   â”‚       â”‚           libpng.pc
-â”‚   â”‚       â”‚           libpng16.pc
-â”‚   â”‚       â”‚           libpodofo.pc
-â”‚   â”‚       â”‚           libssl.pc
-â”‚   â”‚       â”‚           libtiff-4.pc
-â”‚   â”‚       â”‚           libturbojpeg.pc
-â”‚   â”‚       â”‚           libutf8proc.pc
-â”‚   â”‚       â”‚           libxml-2.0.pc
-â”‚   â”‚       â”‚           miniz.pc
-â”‚   â”‚       â”‚           openssl.pc
-â”‚   â”‚       â”‚           pugixml.pc
-â”‚   â”‚       â”‚           zlib.pc
-â”‚   â”‚       â”‚           
-â”‚   â”‚       â”œâ”€â”€â”€Program Files
-â”‚   â”‚       â”‚   â””â”€â”€â”€Common Files
-â”‚   â”‚       â”‚       â””â”€â”€â”€SSL
-â”‚   â”‚       â”‚               ct_log_list.cnf
-â”‚   â”‚       â”‚               ct_log_list.cnf.dist
-â”‚   â”‚       â”‚               openssl.cnf
-â”‚   â”‚       â”‚               openssl.cnf.dist
-â”‚   â”‚       â”‚               
-â”‚   â”‚       â”œâ”€â”€â”€share
-â”‚   â”‚       â”‚   â”œâ”€â”€â”€brotli
-â”‚   â”‚       â”‚   â”‚       copyright
-â”‚   â”‚       â”‚   â”‚       usage
-â”‚   â”‚       â”‚   â”‚       vcpkg.spdx.json
-â”‚   â”‚       â”‚   â”‚       vcpkg_abi_info.txt
-â”‚   â”‚       â”‚   â”‚       
-â”‚   â”‚       â”‚   â”œâ”€â”€â”€bzip2
-â”‚   â”‚       â”‚   â”‚       copyright
-â”‚   â”‚       â”‚   â”‚       usage
-â”‚   â”‚       â”‚   â”‚       vcpkg.spdx.json
-â”‚   â”‚       â”‚   â”‚       vcpkg_abi_info.txt
-â”‚   â”‚       â”‚   â”‚       
-â”‚   â”‚       â”‚   â”œâ”€â”€â”€date
-â”‚   â”‚       â”‚   â”‚       copyright
-â”‚   â”‚       â”‚   â”‚       dateConfig.cmake
-â”‚   â”‚       â”‚   â”‚       dateConfigVersion.cmake
-â”‚   â”‚       â”‚   â”‚       dateTargets-debug.cmake
-â”‚   â”‚       â”‚   â”‚       dateTargets-release.cmake
-â”‚   â”‚       â”‚   â”‚       dateTargets.cmake
-â”‚   â”‚       â”‚   â”‚       usage
-â”‚   â”‚       â”‚   â”‚       vcpkg.spdx.json
-â”‚   â”‚       â”‚   â”‚       vcpkg_abi_info.txt
-â”‚   â”‚       â”‚   â”‚       
-â”‚   â”‚       â”‚   â”œâ”€â”€â”€doc
-â”‚   â”‚       â”‚   â”‚   â””â”€â”€â”€xz
-â”‚   â”‚       â”‚   â”‚       â”‚   AUTHORS
-â”‚   â”‚       â”‚   â”‚       â”‚   COPYING
-â”‚   â”‚       â”‚   â”‚       â”‚   COPYING.0BSD
-â”‚   â”‚       â”‚   â”‚       â”‚   COPYING.GPLv2
-â”‚   â”‚       â”‚   â”‚       â”‚   faq.txt
-â”‚   â”‚       â”‚   â”‚       â”‚   history.txt
-â”‚   â”‚       â”‚   â”‚       â”‚   lzma-file-format.txt
-â”‚   â”‚       â”‚   â”‚       â”‚   NEWS
-â”‚   â”‚       â”‚   â”‚       â”‚   README
-â”‚   â”‚       â”‚   â”‚       â”‚   THANKS
-â”‚   â”‚       â”‚   â”‚       â”‚   xz-file-format.txt
-â”‚   â”‚       â”‚   â”‚       â”‚   
-â”‚   â”‚       â”‚   â”‚       â””â”€â”€â”€examples
-â”‚   â”‚       â”‚   â”‚               00_README.txt
-â”‚   â”‚       â”‚   â”‚               01_compress_easy.c
-â”‚   â”‚       â”‚   â”‚               02_decompress.c
-â”‚   â”‚       â”‚   â”‚               03_compress_custom.c
-â”‚   â”‚       â”‚   â”‚               04_compress_easy_mt.c
-â”‚   â”‚       â”‚   â”‚               11_file_info.c
-â”‚   â”‚       â”‚   â”‚               Makefile
-â”‚   â”‚       â”‚   â”‚               
-â”‚   â”‚       â”‚   â”œâ”€â”€â”€fast-float
-â”‚   â”‚       â”‚   â”‚       copyright
-â”‚   â”‚       â”‚   â”‚       usage
-â”‚   â”‚       â”‚   â”‚       vcpkg.spdx.json
-â”‚   â”‚       â”‚   â”‚       vcpkg_abi_info.txt
-â”‚   â”‚       â”‚   â”‚       
-â”‚   â”‚       â”‚   â”œâ”€â”€â”€FastFloat
-â”‚   â”‚       â”‚   â”‚       FastFloatConfig.cmake
-â”‚   â”‚       â”‚   â”‚       FastFloatConfigVersion.cmake
-â”‚   â”‚       â”‚   â”‚       fast_float-targets.cmake
-â”‚   â”‚       â”‚   â”‚       
-â”‚   â”‚       â”‚   â”œâ”€â”€â”€fmt
-â”‚   â”‚       â”‚   â”‚       copyright
-â”‚   â”‚       â”‚   â”‚       fmt-config-version.cmake
-â”‚   â”‚       â”‚   â”‚       fmt-config.cmake
-â”‚   â”‚       â”‚   â”‚       fmt-targets-debug.cmake
-â”‚   â”‚       â”‚   â”‚       fmt-targets-release.cmake
-â”‚   â”‚       â”‚   â”‚       fmt-targets.cmake
-â”‚   â”‚       â”‚   â”‚       usage
-â”‚   â”‚       â”‚   â”‚       vcpkg.spdx.json
-â”‚   â”‚       â”‚   â”‚       vcpkg_abi_info.txt
-â”‚   â”‚       â”‚   â”‚       
-â”‚   â”‚       â”‚   â”œâ”€â”€â”€freetype
-â”‚   â”‚       â”‚   â”‚       copyright
-â”‚   â”‚       â”‚   â”‚       freetype-config-version.cmake
-â”‚   â”‚       â”‚   â”‚       freetype-config.cmake
-â”‚   â”‚       â”‚   â”‚       freetype-targets-debug.cmake
-â”‚   â”‚       â”‚   â”‚       freetype-targets-release.cmake
-â”‚   â”‚       â”‚   â”‚       freetype-targets.cmake
-â”‚   â”‚       â”‚   â”‚       usage
-â”‚   â”‚       â”‚   â”‚       vcpkg-cmake-wrapper.cmake
-â”‚   â”‚       â”‚   â”‚       vcpkg.spdx.json
-â”‚   â”‚       â”‚   â”‚       vcpkg_abi_info.txt
-â”‚   â”‚       â”‚   â”‚       
-â”‚   â”‚       â”‚   â”œâ”€â”€â”€harfbuzz
-â”‚   â”‚       â”‚   â”‚       copyright
-â”‚   â”‚       â”‚   â”‚       harfbuzzConfig.cmake
-â”‚   â”‚       â”‚   â”‚       usage
-â”‚   â”‚       â”‚   â”‚       vcpkg.spdx.json
-â”‚   â”‚       â”‚   â”‚       vcpkg_abi_info.txt
-â”‚   â”‚       â”‚   â”‚       
-â”‚   â”‚       â”‚   â”œâ”€â”€â”€iconv
-â”‚   â”‚       â”‚   â”‚       vcpkg-cmake-wrapper.cmake
-â”‚   â”‚       â”‚   â”‚       
-â”‚   â”‚       â”‚   â”œâ”€â”€â”€jpeg
-â”‚   â”‚       â”‚   â”‚       vcpkg-cmake-wrapper.cmake
-â”‚   â”‚       â”‚   â”‚       
-â”‚   â”‚       â”‚   â”œâ”€â”€â”€libiconv
-â”‚   â”‚       â”‚   â”‚       copyright
-â”‚   â”‚       â”‚   â”‚       usage
-â”‚   â”‚       â”‚   â”‚       vcpkg.spdx.json
-â”‚   â”‚       â”‚   â”‚       vcpkg_abi_info.txt
-â”‚   â”‚       â”‚   â”‚       
-â”‚   â”‚       â”‚   â”œâ”€â”€â”€libjpeg-turbo
-â”‚   â”‚       â”‚   â”‚       copyright
-â”‚   â”‚       â”‚   â”‚       libjpeg-turboConfig.cmake
-â”‚   â”‚       â”‚   â”‚       libjpeg-turboConfigVersion.cmake
-â”‚   â”‚       â”‚   â”‚       libjpeg-turboTargets-debug.cmake
-â”‚   â”‚       â”‚   â”‚       libjpeg-turboTargets-release.cmake
-â”‚   â”‚       â”‚   â”‚       libjpeg-turboTargets.cmake
-â”‚   â”‚       â”‚   â”‚       usage
-â”‚   â”‚       â”‚   â”‚       vcpkg.spdx.json
-â”‚   â”‚       â”‚   â”‚       vcpkg_abi_info.txt
-â”‚   â”‚       â”‚   â”‚       
-â”‚   â”‚       â”‚   â”œâ”€â”€â”€liblzma
-â”‚   â”‚       â”‚   â”‚       copyright
-â”‚   â”‚       â”‚   â”‚       liblzma-config-version.cmake
-â”‚   â”‚       â”‚   â”‚       liblzma-config.cmake
-â”‚   â”‚       â”‚   â”‚       liblzma-targets-debug.cmake
-â”‚   â”‚       â”‚   â”‚       liblzma-targets-release.cmake
-â”‚   â”‚       â”‚   â”‚       liblzma-targets.cmake
-â”‚   â”‚       â”‚   â”‚       usage
-â”‚   â”‚       â”‚   â”‚       vcpkg-cmake-wrapper.cmake
-â”‚   â”‚       â”‚   â”‚       vcpkg.spdx.json
-â”‚   â”‚       â”‚   â”‚       vcpkg_abi_info.txt
-â”‚   â”‚       â”‚   â”‚       
-â”‚   â”‚       â”‚   â”œâ”€â”€â”€libpng
-â”‚   â”‚       â”‚   â”‚       copyright
-â”‚   â”‚       â”‚   â”‚       libpng-config.cmake
-â”‚   â”‚       â”‚   â”‚       libpng16-debug.cmake
-â”‚   â”‚       â”‚   â”‚       libpng16-release.cmake
-â”‚   â”‚       â”‚   â”‚       libpng16.cmake
-â”‚   â”‚       â”‚   â”‚       usage
-â”‚   â”‚       â”‚   â”‚       vcpkg.spdx.json
-â”‚   â”‚       â”‚   â”‚       vcpkg_abi_info.txt
-â”‚   â”‚       â”‚   â”‚       
-â”‚   â”‚       â”‚   â”œâ”€â”€â”€libxml2
-â”‚   â”‚       â”‚   â”‚       copyright
-â”‚   â”‚       â”‚   â”‚       libxml2-config-version.cmake
-â”‚   â”‚       â”‚   â”‚       libxml2-config.cmake
-â”‚   â”‚       â”‚   â”‚       libxml2-export-debug.cmake
-â”‚   â”‚       â”‚   â”‚       libxml2-export-release.cmake
-â”‚   â”‚       â”‚   â”‚       libxml2-export.cmake
-â”‚   â”‚       â”‚   â”‚       usage
-â”‚   â”‚       â”‚   â”‚       vcpkg-cmake-wrapper.cmake
-â”‚   â”‚       â”‚   â”‚       vcpkg.spdx.json
-â”‚   â”‚       â”‚   â”‚       vcpkg_abi_info.txt
-â”‚   â”‚       â”‚   â”‚       
-â”‚   â”‚       â”‚   â”œâ”€â”€â”€miniz
-â”‚   â”‚       â”‚   â”‚       copyright
-â”‚   â”‚       â”‚   â”‚       minizConfig.cmake
-â”‚   â”‚       â”‚   â”‚       minizConfigVersion.cmake
-â”‚   â”‚       â”‚   â”‚       minizTargets-debug.cmake
-â”‚   â”‚       â”‚   â”‚       minizTargets-release.cmake
-â”‚   â”‚       â”‚   â”‚       minizTargets.cmake
-â”‚   â”‚       â”‚   â”‚       vcpkg.spdx.json
-â”‚   â”‚       â”‚   â”‚       vcpkg_abi_info.txt
-â”‚   â”‚       â”‚   â”‚       
-â”‚   â”‚       â”‚   â”œâ”€â”€â”€openssl
-â”‚   â”‚       â”‚   â”‚       copyright
-â”‚   â”‚       â”‚   â”‚       OpenSSLConfig.cmake
-â”‚   â”‚       â”‚   â”‚       OpenSSLConfigVersion.cmake
-â”‚   â”‚       â”‚   â”‚       usage
-â”‚   â”‚       â”‚   â”‚       vcpkg-cmake-wrapper.cmake
-â”‚   â”‚       â”‚   â”‚       vcpkg.spdx.json
-â”‚   â”‚       â”‚   â”‚       vcpkg_abi_info.txt
-â”‚   â”‚       â”‚   â”‚       
-â”‚   â”‚       â”‚   â”œâ”€â”€â”€png
-â”‚   â”‚       â”‚   â”‚       PNGConfig.cmake
-â”‚   â”‚       â”‚   â”‚       PNGConfigVersion.cmake
-â”‚   â”‚       â”‚   â”‚       PNGTargets-debug.cmake
-â”‚   â”‚       â”‚   â”‚       PNGTargets-release.cmake
-â”‚   â”‚       â”‚   â”‚       PNGTargets.cmake
-â”‚   â”‚       â”‚   â”‚       vcpkg-cmake-wrapper.cmake
-â”‚   â”‚       â”‚   â”‚       
-â”‚   â”‚       â”‚   â”œâ”€â”€â”€podofo
-â”‚   â”‚       â”‚   â”‚       copyright
-â”‚   â”‚       â”‚   â”‚       podofo-config-version.cmake
-â”‚   â”‚       â”‚   â”‚       podofo-config.cmake
-â”‚   â”‚       â”‚   â”‚       podofo-targets-debug.cmake
-â”‚   â”‚       â”‚   â”‚       podofo-targets-release.cmake
-â”‚   â”‚       â”‚   â”‚       podofo-targets.cmake
-â”‚   â”‚       â”‚   â”‚       usage
-â”‚   â”‚       â”‚   â”‚       vcpkg.spdx.json
-â”‚   â”‚       â”‚   â”‚       vcpkg_abi_info.txt
-â”‚   â”‚       â”‚   â”‚       
-â”‚   â”‚       â”‚   â”œâ”€â”€â”€pugixml
-â”‚   â”‚       â”‚   â”‚       copyright
-â”‚   â”‚       â”‚   â”‚       pugixml-config-version.cmake
-â”‚   â”‚       â”‚   â”‚       pugixml-config.cmake
-â”‚   â”‚       â”‚   â”‚       pugixml-targets-debug.cmake
-â”‚   â”‚       â”‚   â”‚       pugixml-targets-release.cmake
-â”‚   â”‚       â”‚   â”‚       pugixml-targets.cmake
-â”‚   â”‚       â”‚   â”‚       vcpkg.spdx.json
-â”‚   â”‚       â”‚   â”‚       vcpkg_abi_info.txt
-â”‚   â”‚       â”‚   â”‚       
-â”‚   â”‚       â”‚   â”œâ”€â”€â”€tiff
-â”‚   â”‚       â”‚   â”‚       copyright
-â”‚   â”‚       â”‚   â”‚       usage
-â”‚   â”‚       â”‚   â”‚       vcpkg-cmake-wrapper.cmake
-â”‚   â”‚       â”‚   â”‚       vcpkg.spdx.json
-â”‚   â”‚       â”‚   â”‚       vcpkg_abi_info.txt
-â”‚   â”‚       â”‚   â”‚       
-â”‚   â”‚       â”‚   â”œâ”€â”€â”€unofficial-brotli
-â”‚   â”‚       â”‚   â”‚       unofficial-brotli-config-debug.cmake
-â”‚   â”‚       â”‚   â”‚       unofficial-brotli-config-release.cmake
-â”‚   â”‚       â”‚   â”‚       unofficial-brotli-config.cmake
-â”‚   â”‚       â”‚   â”‚       
-â”‚   â”‚       â”‚   â”œâ”€â”€â”€unofficial-utf8proc
-â”‚   â”‚       â”‚   â”‚       unofficial-utf8proc-config.cmake
-â”‚   â”‚       â”‚   â”‚       
-â”‚   â”‚       â”‚   â”œâ”€â”€â”€utf8cpp
-â”‚   â”‚       â”‚   â”‚       utf8cppConfig.cmake
-â”‚   â”‚       â”‚   â”‚       utf8cppConfigVersion.cmake
-â”‚   â”‚       â”‚   â”‚       utf8cppTargets.cmake
-â”‚   â”‚       â”‚   â”‚       
-â”‚   â”‚       â”‚   â”œâ”€â”€â”€utf8proc
-â”‚   â”‚       â”‚   â”‚       copyright
-â”‚   â”‚       â”‚   â”‚       utf8proc-config-version.cmake
-â”‚   â”‚       â”‚   â”‚       utf8proc-config.cmake
-â”‚   â”‚       â”‚   â”‚       utf8proc-targets-debug.cmake
-â”‚   â”‚       â”‚   â”‚       utf8proc-targets-release.cmake
-â”‚   â”‚       â”‚   â”‚       utf8proc-targets.cmake
-â”‚   â”‚       â”‚   â”‚       vcpkg.spdx.json
-â”‚   â”‚       â”‚   â”‚       vcpkg_abi_info.txt
-â”‚   â”‚       â”‚   â”‚       
-â”‚   â”‚       â”‚   â”œâ”€â”€â”€utfcpp
-â”‚   â”‚       â”‚   â”‚       copyright
-â”‚   â”‚       â”‚   â”‚       vcpkg.spdx.json
-â”‚   â”‚       â”‚   â”‚       vcpkg_abi_info.txt
-â”‚   â”‚       â”‚   â”‚       
-â”‚   â”‚       â”‚   â”œâ”€â”€â”€vcpkg-cmake
-â”‚   â”‚       â”‚   â”‚       copyright
-â”‚   â”‚       â”‚   â”‚       vcpkg-port-config.cmake
-â”‚   â”‚       â”‚   â”‚       vcpkg.spdx.json
-â”‚   â”‚       â”‚   â”‚       vcpkg_abi_info.txt
-â”‚   â”‚       â”‚   â”‚       vcpkg_cmake_build.cmake
-â”‚   â”‚       â”‚   â”‚       vcpkg_cmake_configure.cmake
-â”‚   â”‚       â”‚   â”‚       vcpkg_cmake_install.cmake
-â”‚   â”‚       â”‚   â”‚       
-â”‚   â”‚       â”‚   â”œâ”€â”€â”€vcpkg-cmake-config
-â”‚   â”‚       â”‚   â”‚       copyright
-â”‚   â”‚       â”‚   â”‚       vcpkg-port-config.cmake
-â”‚   â”‚       â”‚   â”‚       vcpkg.spdx.json
-â”‚   â”‚       â”‚   â”‚       vcpkg_abi_info.txt
-â”‚   â”‚       â”‚   â”‚       vcpkg_cmake_config_fixup.cmake
-â”‚   â”‚       â”‚   â”‚       
-â”‚   â”‚       â”‚   â”œâ”€â”€â”€vcpkg-cmake-get-vars
-â”‚   â”‚       â”‚   â”‚   â”‚   cmake-get-vars.cmake.in
-â”‚   â”‚       â”‚   â”‚   â”‚   copyright
-â”‚   â”‚       â”‚   â”‚   â”‚   vcpkg-port-config.cmake
-â”‚   â”‚       â”‚   â”‚   â”‚   vcpkg.spdx.json
-â”‚   â”‚       â”‚   â”‚   â”‚   vcpkg_abi_info.txt
-â”‚   â”‚       â”‚   â”‚   â”‚   vcpkg_cmake_get_vars.cmake
-â”‚   â”‚       â”‚   â”‚   â”‚   
-â”‚   â”‚       â”‚   â”‚   â””â”€â”€â”€cmake_get_vars
-â”‚   â”‚       â”‚   â”‚           CMakeLists.txt
-â”‚   â”‚       â”‚   â”‚           
-â”‚   â”‚       â”‚   â”œâ”€â”€â”€vcpkg-tool-meson
-â”‚   â”‚       â”‚   â”‚       adjust-args.patch
-â”‚   â”‚       â”‚   â”‚       adjust-python-dep.patch
-â”‚   â”‚       â”‚   â”‚       copyright
-â”‚   â”‚       â”‚   â”‚       meson-56879d5.diff
-â”‚   â”‚       â”‚   â”‚       meson-intl.patch
-â”‚   â”‚       â”‚   â”‚       meson.template.in
-â”‚   â”‚       â”‚   â”‚       remove-pkgconfig-specialization.patch
-â”‚   â”‚       â”‚   â”‚       vcpkg-port-config.cmake
-â”‚   â”‚       â”‚   â”‚       vcpkg.spdx.json
-â”‚   â”‚       â”‚   â”‚       vcpkg_abi_info.txt
-â”‚   â”‚       â”‚   â”‚       vcpkg_configure_meson.cmake
-â”‚   â”‚       â”‚   â”‚       vcpkg_install_meson.cmake
-â”‚   â”‚       â”‚   â”‚       
-â”‚   â”‚       â”‚   â””â”€â”€â”€zlib
-â”‚   â”‚       â”‚           copyright
-â”‚   â”‚       â”‚           usage
-â”‚   â”‚       â”‚           vcpkg-cmake-wrapper.cmake
-â”‚   â”‚       â”‚           vcpkg.spdx.json
-â”‚   â”‚       â”‚           vcpkg_abi_info.txt
-â”‚   â”‚       â”‚           
-â”‚   â”‚       â””â”€â”€â”€tools
-â”‚   â”‚           â”œâ”€â”€â”€brotli
-â”‚   â”‚           â”‚       brotli.exe
-â”‚   â”‚           â”‚       brotlicommon.dll
-â”‚   â”‚           â”‚       brotlidec.dll
-â”‚   â”‚           â”‚       brotlienc.dll
-â”‚   â”‚           â”‚       
-â”‚   â”‚           â”œâ”€â”€â”€bzip2
-â”‚   â”‚           â”‚       bzip2.exe
-â”‚   â”‚           â”‚       bzip2recover.exe
-â”‚   â”‚           â”‚       
-â”‚   â”‚           â””â”€â”€â”€libiconv
-â”‚   â”‚               â”œâ”€â”€â”€bin
-â”‚   â”‚               â”‚       iconv-2.dll
-â”‚   â”‚               â”‚       iconv.exe
-â”‚   â”‚               â”‚       
-â”‚   â”‚               â””â”€â”€â”€debug
-â”‚   â”‚                   â””â”€â”€â”€bin
-â”‚   â”‚                           iconv-2.dll
-â”‚   â”‚                           iconv.exe
-â”‚   â”‚                           
-â”‚   â”œâ”€â”€â”€x64
-â”‚   â”‚   â””â”€â”€â”€Debug
-â”‚   â”‚       â”œâ”€â”€â”€ALL_BUILD
-â”‚   â”‚       â”‚   â”‚   ALL_BUILD.recipe
-â”‚   â”‚       â”‚   â”‚   
-â”‚   â”‚       â”‚   â””â”€â”€â”€ALL_BUILD.tlog
-â”‚   â”‚       â”‚           ALL_BUILD.lastbuildstate
-â”‚   â”‚       â”‚           CustomBuild.command.1.tlog
-â”‚   â”‚       â”‚           CustomBuild.read.1.tlog
-â”‚   â”‚       â”‚           CustomBuild.write.1.tlog
-â”‚   â”‚       â”‚           
-â”‚   â”‚       â””â”€â”€â”€ZERO_CHECK
-â”‚   â”‚           â”‚   ZERO_CHECK.recipe
-â”‚   â”‚           â”‚   
-â”‚   â”‚           â””â”€â”€â”€ZERO_CHECK.tlog
-â”‚   â”‚                   CustomBuild.command.1.tlog
-â”‚   â”‚                   CustomBuild.read.1.tlog
-â”‚   â”‚                   CustomBuild.write.1.tlog
-â”‚   â”‚                   ZERO_CHECK.lastbuildstate
-â”‚   â”‚                   
-â”‚   â””â”€â”€â”€XmlTreeDumper.dir
-â”‚       â””â”€â”€â”€Debug
-â”‚           â”‚   vc143.pdb
-â”‚           â”‚   XmlTreeDumper.exe.recipe
-â”‚           â”‚   XmlTreeDumper.ilk
-â”‚           â”‚   xml_tree_dumper.obj
-â”‚           â”‚   
-â”‚           â””â”€â”€â”€XmlTreeDumper.tlog
-â”‚                   CL.command.1.tlog
-â”‚                   Cl.items.tlog
-â”‚                   CL.read.1.tlog
-â”‚                   CL.write.1.tlog
-â”‚                   CustomBuild.command.1.tlog
-â”‚                   CustomBuild.read.1.tlog
-â”‚                   CustomBuild.write.1.tlog
-â”‚                   link.command.1.tlog
-â”‚                   link.read.1.tlog
-â”‚                   link.secondary.1.tlog
-â”‚                   link.write.1.tlog
-â”‚                   XmlTreeDumper.lastbuildstate
-â”‚                   
-â”œâ”€â”€â”€include
-â”‚   â”œâ”€â”€â”€core
-â”‚   â”‚   â”œâ”€â”€â”€d2p
-â”‚   â”‚   â”‚       DocumentData.h
-â”‚   â”‚   â”‚       FontManager.h
-â”‚   â”‚   â”‚       ImageLayoutCalculator.h
-â”‚   â”‚   â”‚       LayoutEngine.h
-â”‚   â”‚   â”‚       PageManager.h
-â”‚   â”‚   â”‚       TableLayoutCalculator.h
-â”‚   â”‚   â”‚       TextLayoutCalculator.h
-â”‚   â”‚   â”‚       
-â”‚   â”‚   â””â”€â”€â”€p2d
-â”‚   â”œâ”€â”€â”€readers
-â”‚   â”‚   â”œâ”€â”€â”€d2p
-â”‚   â”‚   â”‚       DocxReader.h
-â”‚   â”‚   â”‚       DocxUnzipper.h
-â”‚   â”‚   â”‚       docx_internal.h
-â”‚   â”‚   â”‚       docx_numbering.h
-â”‚   â”‚   â”‚       docx_paragraphs.h
-â”‚   â”‚   â”‚       docx_sections.h
-â”‚   â”‚   â”‚       docx_styles.h
-â”‚   â”‚   â”‚       docx_tables.h
-â”‚   â”‚   â”‚       IDocumentReader.h
-â”‚   â”‚   â”‚       
-â”‚   â”‚   â””â”€â”€â”€p2d
-â”‚   â””â”€â”€â”€writers
-â”‚       â”œâ”€â”€â”€d2p
-â”‚       â”‚       IDocumentWriter.h
-â”‚       â”‚       PdfWriter.h
-â”‚       â”‚       
-â”‚       â””â”€â”€â”€p2d
-â”œâ”€â”€â”€script-project
-â”‚       archive.txt
-â”‚       build guide.txt
-â”‚       challenge.txt
-â”‚       corelogic.md
-â”‚       core_logic.md
-â”‚       core_optimized.md
-â”‚       Ecma Office Open XML Part 1 - Fundamentals And Markup Language Reference.pdf
-â”‚       Ecma Office Open XML Part 2 - Open Packaging Conventions.pdf
-â”‚       pdf_to_docx_roadmap.md
-â”‚       roadmap_feature_paper.md
-â”‚       roadmap_xml.md
-â”‚       script.txt
-â”‚       step.txt
-â”‚       structur.txt
-â”‚       
-â”œâ”€â”€â”€src
-â”‚   â”œâ”€â”€â”€core
-â”‚   â”‚   â”œâ”€â”€â”€d2p
-â”‚   â”‚   â”‚       font_manager.cpp
-â”‚   â”‚   â”‚       image_layout_calculator.cpp
-â”‚   â”‚   â”‚       layout_engine.cpp
-â”‚   â”‚   â”‚       page_manager.cpp
-â”‚   â”‚   â”‚       table_layout_calculator.cpp
-â”‚   â”‚   â”‚       text_layout_calculator.cpp
-â”‚   â”‚   â”‚       
-â”‚   â”‚   â””â”€â”€â”€p2d
-â”‚   â”œâ”€â”€â”€readers
-â”‚   â”‚   â”œâ”€â”€â”€d2p
-â”‚   â”‚   â”‚       docx_internal.cpp
-â”‚   â”‚   â”‚       docx_numbering.cpp
-â”‚   â”‚   â”‚       docx_paragraphs.cpp
-â”‚   â”‚   â”‚       docx_reader.cpp
-â”‚   â”‚   â”‚       docx_sections.cpp
-â”‚   â”‚   â”‚       docx_styles.cpp
-â”‚   â”‚   â”‚       docx_tables.cpp
-â”‚   â”‚   â”‚       docx_unzip.cpp
-â”‚   â”‚   â”‚       
-â”‚   â”‚   â””â”€â”€â”€p2d
-â”‚   â””â”€â”€â”€writers
-â”‚       â”œâ”€â”€â”€d2p
-â”‚       â”‚       docx_writers.cpp
-â”‚       â”‚       
-â”‚       â””â”€â”€â”€p2d
-â””â”€â”€â”€test_data
-    â”‚   BM.01-QT.XN.202-Carcinoma nguyÃªn phÃ¡t á»Ÿ CTC trÃªn máº«u khoÃ©t chÃ³p CTC.docx
-    â”‚   BM.01-QT.XN.203-Carcinoma nguyÃªn phÃ¡t á»Ÿ CTC trÃªn bá»‡nh pháº©m cáº¯t tá»­ cung.docx
-    â”‚   BM.01-QT.XN.204-Bá»‡nh pháº©m pháº«u thuáº­t sarcoma á»Ÿ tá»­ cung (1).docx
-    â”‚   BM.01-QT.XN.205-Bá»‡nh pháº©m pháº«u thuáº­t u Ã¡c tÃ­nh cá»§a nguyÃªn bÃ o nuÃ´i thai kÃ¬.docx
-    â”‚   BM.01-QT.XN.206-Bá»‡nh pháº©m pháº«u thuáº­t cá»§a carcinoma vÃ  carcinosarcoma á»Ÿ NMTC.docx
-    â”‚   BM.01-QT.XN.208-Bá»‡nh pháº©m pháº«u thuáº­t bá»‡nh lÃ­ Ã¡c tÃ­nh nguyÃªn phÃ¡t á»Ÿ ODT, BT, PM.docx
-    â”‚   
-    â””â”€â”€â”€unzip
-        â””â”€â”€â”€BM.01-QT.XN.203-Carcinoma nguyÃªn phÃ¡t á»Ÿ CTC trÃªn bá»‡nh pháº©m cáº¯t tá»­ cung
-            â”‚   [Content_Types].xml
-            â”‚   
-            â”œâ”€â”€â”€customXml
-            â”‚   â”‚   item1.xml
-            â”‚   â”‚   itemProps1.xml
-            â”‚   â”‚   
-            â”‚   â””â”€â”€â”€_rels
-            â”‚           item1.xml.rels
-            â”‚           
-            â”œâ”€â”€â”€docProps
-            â”‚       app.xml
-            â”‚       core.xml
-            â”‚       
-            â”œâ”€â”€â”€word
-            â”‚   â”‚   document.xml
-            â”‚   â”‚   endnotes.xml
-            â”‚   â”‚   fontTable.xml
-            â”‚   â”‚   footer1.xml
-            â”‚   â”‚   footnotes.xml
-            â”‚   â”‚   numbering.xml
-            â”‚   â”‚   settings.xml
-            â”‚   â”‚   styles.xml
-            â”‚   â”‚   webSettings.xml
-            â”‚   â”‚   
-            â”‚   â”œâ”€â”€â”€glossary
-            â”‚   â”‚   â”‚   document.xml
-            â”‚   â”‚   â”‚   fontTable.xml
-            â”‚   â”‚   â”‚   settings.xml
-            â”‚   â”‚   â”‚   styles.xml
-            â”‚   â”‚   â”‚   webSettings.xml
-            â”‚   â”‚   â”‚   
-            â”‚   â”‚   â””â”€â”€â”€_rels
-            â”‚   â”‚           document.xml.rels
-            â”‚   â”‚           
-            â”‚   â”œâ”€â”€â”€theme
-            â”‚   â”‚       theme1.xml
-            â”‚   â”‚       
-            â”‚   â””â”€â”€â”€_rels
-            â”‚           document.xml.rels
-            â”‚           
-            â””â”€â”€â”€_rels
+¦   .gitignore
+¦   CMakeLists.txt
+¦   CMakePresets.json
+¦   demo_output.txt
+¦   main.cpp
+¦   readme.md
+¦   repomix-output.xml
+¦   run.bat
+¦   structure.txt
+¦   vcpkg.json
+¦   
++---.vscode
+¦       settings.json
+¦       
++---assets
+¦   +---fonts
+¦           font_catalog_cache.txt
+¦           NotoSans-Bold.ttf
+¦           NotoSans-BoldItalic.ttf
+¦           NotoSans-Italic.ttf
+¦           NotoSans-Regular.ttf
+¦           OFL.txt
+¦           
++---build
+¦   +---vs2022-debug
+¦       ¦   ALL_BUILD.vcxproj
+¦       ¦   ALL_BUILD.vcxproj.filters
+¦       ¦   CMakeCache.txt
+¦       ¦   cmake_install.cmake
+¦       ¦   Continuous.vcxproj
+¦       ¦   Continuous.vcxproj.filters
+¦       ¦   CTestTestfile.cmake
+¦       ¦   DartConfiguration.tcl
+¦       ¦   DocxToPdfConverter.sln
+¦       ¦   DocxToPdfConverter.vcxproj
+¦       ¦   DocxToPdfConverter.vcxproj.filters
+¦       ¦   Experimental.vcxproj
+¦       ¦   Experimental.vcxproj.filters
+¦       ¦   Nightly.vcxproj
+¦       ¦   Nightly.vcxproj.filters
+¦       ¦   NightlyMemoryCheck.vcxproj
+¦       ¦   NightlyMemoryCheck.vcxproj.filters
+¦       ¦   RUN_TESTS.vcxproj
+¦       ¦   RUN_TESTS.vcxproj.filters
+¦       ¦   vcpkg-manifest-install.log
+¦       ¦   WriterTests.vcxproj
+¦       ¦   WriterTests.vcxproj.filters
+¦       ¦   ZERO_CHECK.vcxproj
+¦       ¦   ZERO_CHECK.vcxproj.filters
+¦       ¦   
+¦       +---.cmake
+¦       ¦   +---api
+¦       ¦       +---v1
+¦       ¦           +---query
+¦       ¦           ¦   +---client-vscode
+¦       ¦           ¦           query.json
+¦       ¦           ¦           
+¦       ¦           +---reply
+¦       ¦                   cache-v2-d71fd4a84a4024b05f10.json
+¦       ¦                   cmakeFiles-v1-efec775054764698a8e9.json
+¦       ¦                   codemodel-v2-acaf4236dea1aeb03288.json
+¦       ¦                   directory-.-Debug-d0094a50bb2071803777.json
+¦       ¦                   directory-.-MinSizeRel-d0094a50bb2071803777.json
+¦       ¦                   directory-.-Release-d0094a50bb2071803777.json
+¦       ¦                   directory-.-RelWithDebInfo-d0094a50bb2071803777.json
+¦       ¦                   index-2026-09-24T10-18-33-0269.json
+¦       ¦                   target-ALL_BUILD-Debug-98e4995f96abb325dd87.json
+¦       ¦                   target-ALL_BUILD-MinSizeRel-98e4995f96abb325dd87.json
+¦       ¦                   target-ALL_BUILD-Release-98e4995f96abb325dd87.json
+¦       ¦                   target-ALL_BUILD-RelWithDebInfo-98e4995f96abb325dd87.json
+¦       ¦                   target-Continuous-Debug-73e95af7bad30e29299c.json
+¦       ¦                   target-Continuous-MinSizeRel-73e95af7bad30e29299c.json
+¦       ¦                   target-Continuous-Release-73e95af7bad30e29299c.json
+¦       ¦                   target-Continuous-RelWithDebInfo-73e95af7bad30e29299c.json
+¦       ¦                   target-DocxToPdfConverter-Debug-438f55648220279b1cc4.json
+¦       ¦                   target-DocxToPdfConverter-MinSizeRel-cfd424b3bcbc1526db5c.json
+¦       ¦                   target-DocxToPdfConverter-Release-0f55011f73cdaee3bb3a.json
+¦       ¦                   target-DocxToPdfConverter-RelWithDebInfo-aebf073affad2a38c92c.json
+¦       ¦                   target-Experimental-Debug-dea51240a3e1517570ab.json
+¦       ¦                   target-Experimental-MinSizeRel-dea51240a3e1517570ab.json
+¦       ¦                   target-Experimental-Release-dea51240a3e1517570ab.json
+¦       ¦                   target-Experimental-RelWithDebInfo-dea51240a3e1517570ab.json
+¦       ¦                   target-Nightly-Debug-54223ce1a2faf2e1dc47.json
+¦       ¦                   target-Nightly-MinSizeRel-54223ce1a2faf2e1dc47.json
+¦       ¦                   target-Nightly-Release-54223ce1a2faf2e1dc47.json
+¦       ¦                   target-Nightly-RelWithDebInfo-54223ce1a2faf2e1dc47.json
+¦       ¦                   target-NightlyMemoryCheck-Debug-750058fc7a8bf0038d8a.json
+¦       ¦                   target-NightlyMemoryCheck-MinSizeRel-750058fc7a8bf0038d8a.json
+¦       ¦                   target-NightlyMemoryCheck-Release-750058fc7a8bf0038d8a.json
+¦       ¦                   target-NightlyMemoryCheck-RelWithDebInfo-750058fc7a8bf0038d8a.json
+¦       ¦                   target-WriterTests-Debug-78e68f6172052fd325d5.json
+¦       ¦                   target-WriterTests-MinSizeRel-0466371daefbbd64062f.json
+¦       ¦                   target-WriterTests-Release-03815027715c0125b038.json
+¦       ¦                   target-WriterTests-RelWithDebInfo-3738d2fc3daf4b2ad632.json
+¦       ¦                   target-ZERO_CHECK-Debug-802a364b2bfff4c7f580.json
+¦       ¦                   target-ZERO_CHECK-MinSizeRel-802a364b2bfff4c7f580.json
+¦       ¦                   target-ZERO_CHECK-Release-802a364b2bfff4c7f580.json
+¦       ¦                   target-ZERO_CHECK-RelWithDebInfo-802a364b2bfff4c7f580.json
+¦       ¦                   toolchains-v1-61471dbd13986dc50d67.json
+¦       ¦                   
+¦       +---CMakeFiles
+¦       ¦   ¦   cmake.check_cache
+¦       ¦   ¦   CMakeConfigureLog.yaml
+¦       ¦   ¦   generate.stamp
+¦       ¦   ¦   generate.stamp.depend
+¦       ¦   ¦   generate.stamp.list
+¦       ¦   ¦   TargetDirectories.txt
+¦       ¦   ¦   
+¦       ¦   +---3.31.6-msvc6
+¦       ¦   ¦   ¦   CMakeCCompiler.cmake
+¦       ¦   ¦   ¦   CMakeCXXCompiler.cmake
+¦       ¦   ¦   ¦   CMakeDetermineCompilerABI_C.bin
+¦       ¦   ¦   ¦   CMakeDetermineCompilerABI_CXX.bin
+¦       ¦   ¦   ¦   CMakeRCCompiler.cmake
+¦       ¦   ¦   ¦   CMakeSystem.cmake
+¦       ¦   ¦   ¦   VCTargetsPath.txt
+¦       ¦   ¦   ¦   VCTargetsPath.vcxproj
+¦       ¦   ¦   ¦   
+¦       ¦   ¦   +---CompilerIdC
+¦       ¦   ¦   ¦   ¦   CMakeCCompilerId.c
+¦       ¦   ¦   ¦   ¦   CompilerIdC.exe
+¦       ¦   ¦   ¦   ¦   CompilerIdC.vcxproj
+¦       ¦   ¦   ¦   ¦   
+¦       ¦   ¦   ¦   +---Debug
+¦       ¦   ¦   ¦   ¦   ¦   CMakeCCompilerId.obj
+¦       ¦   ¦   ¦   ¦   ¦   CompilerIdC.exe.recipe
+¦       ¦   ¦   ¦   ¦   ¦   
+¦       ¦   ¦   ¦   ¦   +---CompilerIdC.tlog
+¦       ¦   ¦   ¦   ¦           CL.command.1.tlog
+¦       ¦   ¦   ¦   ¦           Cl.items.tlog
+¦       ¦   ¦   ¦   ¦           CL.read.1.tlog
+¦       ¦   ¦   ¦   ¦           CL.write.1.tlog
+¦       ¦   ¦   ¦   ¦           CompilerIdC.lastbuildstate
+¦       ¦   ¦   ¦   ¦           link.command.1.tlog
+¦       ¦   ¦   ¦   ¦           link.read.1.tlog
+¦       ¦   ¦   ¦   ¦           link.secondary.1.tlog
+¦       ¦   ¦   ¦   ¦           link.write.1.tlog
+¦       ¦   ¦   ¦   ¦           
+¦       ¦   ¦   ¦   +---tmp
+¦       ¦   ¦   +---CompilerIdCXX
+¦       ¦   ¦   ¦   ¦   CMakeCXXCompilerId.cpp
+¦       ¦   ¦   ¦   ¦   CompilerIdCXX.exe
+¦       ¦   ¦   ¦   ¦   CompilerIdCXX.vcxproj
+¦       ¦   ¦   ¦   ¦   
+¦       ¦   ¦   ¦   +---Debug
+¦       ¦   ¦   ¦   ¦   ¦   CMakeCXXCompilerId.obj
+¦       ¦   ¦   ¦   ¦   ¦   CompilerIdCXX.exe.recipe
+¦       ¦   ¦   ¦   ¦   ¦   
+¦       ¦   ¦   ¦   ¦   +---CompilerIdCXX.tlog
+¦       ¦   ¦   ¦   ¦           CL.command.1.tlog
+¦       ¦   ¦   ¦   ¦           Cl.items.tlog
+¦       ¦   ¦   ¦   ¦           CL.read.1.tlog
+¦       ¦   ¦   ¦   ¦           CL.write.1.tlog
+¦       ¦   ¦   ¦   ¦           CompilerIdCXX.lastbuildstate
+¦       ¦   ¦   ¦   ¦           link.command.1.tlog
+¦       ¦   ¦   ¦   ¦           link.read.1.tlog
+¦       ¦   ¦   ¦   ¦           link.secondary.1.tlog
+¦       ¦   ¦   ¦   ¦           link.write.1.tlog
+¦       ¦   ¦   ¦   ¦           
+¦       ¦   ¦   ¦   +---tmp
+¦       ¦   ¦   +---VCTargetsPath
+¦       ¦   ¦   ¦   +---x64
+¦       ¦   ¦   ¦       +---Debug
+¦       ¦   ¦   ¦           ¦   VCTargetsPath.recipe
+¦       ¦   ¦   ¦           ¦   
+¦       ¦   ¦   ¦           +---VCTargetsPath.tlog
+¦       ¦   ¦   ¦                   VCTargetsPath.lastbuildstate
+¦       ¦   ¦   ¦                   
+¦       ¦   ¦   +---x64
+¦       ¦   ¦       +---Debug
+¦       ¦   +---9ad3b875472ebc3651a4db72083eefa7
+¦       ¦   ¦       Continuous.rule
+¦       ¦   ¦       Experimental.rule
+¦       ¦   ¦       generate.stamp.rule
+¦       ¦   ¦       Nightly.rule
+¦       ¦   ¦       NightlyMemoryCheck.rule
+¦       ¦   ¦       RUN_TESTS_force.rule
+¦       ¦   ¦       
+¦       ¦   +---pkgRedirects
+¦       +---Debug
+¦       ¦   ¦   brotlicommon.dll
+¦       ¦   ¦   brotlidec.dll
+¦       ¦   ¦   bz2d.dll
+¦       ¦   ¦   DocxToPdfConverter.exe
+¦       ¦   ¦   DocxToPdfConverter.pdb
+¦       ¦   ¦   freetyped.dll
+¦       ¦   ¦   iconv-2.dll
+¦       ¦   ¦   jpeg62.dll
+¦       ¦   ¦   libcrypto-3-x64.dll
+¦       ¦   ¦   liblzma.dll
+¦       ¦   ¦   libpng16d.dll
+¦       ¦   ¦   libxml2.dll
+¦       ¦   ¦   miniz.dll
+¦       ¦   ¦   podofo.dll
+¦       ¦   ¦   pugixml.dll
+¦       ¦   ¦   tiffd.dll
+¦       ¦   ¦   utf8proc.dll
+¦       ¦   ¦   WriterTests.exe
+¦       ¦   ¦   WriterTests.pdb
+¦       ¦   ¦   zlibd1.dll
+¦       ¦   ¦   
+¦       ¦   +---assets
+¦       ¦   ¦   +---fonts
+¦       ¦   ¦           font_catalog_cache.txt
+¦       ¦   ¦           NotoSans-Bold.ttf
+¦       ¦   ¦           NotoSans-BoldItalic.ttf
+¦       ¦   ¦           NotoSans-Italic.ttf
+¦       ¦   ¦           NotoSans-Regular.ttf
+¦       ¦   ¦           OFL.txt
+¦       ¦   ¦           
+¦       ¦   +---fixtures
+¦       ¦           sample.jpg
+¦       ¦           sample.png
+¦       ¦           
+¦       +---DocxToPdfConverter.dir
+¦       ¦   +---Debug
+¦       ¦       ¦   content_stream_composer.obj
+¦       ¦       ¦   core_coordinate_adapter.obj
+¦       ¦       ¦   DocxToPdfConverter.exe.recipe
+¦       ¦       ¦   DocxToPdfConverter.ilk
+¦       ¦       ¦   docx_internal.obj
+¦       ¦       ¦   docx_numbering.obj
+¦       ¦       ¦   docx_paragraphs.obj
+¦       ¦       ¦   docx_reader.obj
+¦       ¦       ¦   docx_sections.obj
+¦       ¦       ¦   docx_styles.obj
+¦       ¦       ¦   docx_tables.obj
+¦       ¦       ¦   docx_unzip.obj
+¦       ¦       ¦   font_catalog_resolver.obj
+¦       ¦       ¦   font_manager.obj
+¦       ¦       ¦   font_resource_resolver.obj
+¦       ¦       ¦   image_layout_calculator.obj
+¦       ¦       ¦   layout_engine.obj
+¦       ¦       ¦   main.obj
+¦       ¦       ¦   output_contract_validator.obj
+¦       ¦       ¦   output_file_sink.obj
+¦       ¦       ¦   page_manager.obj
+¦       ¦       ¦   page_render_planner.obj
+¦       ¦       ¦   paragraph_line_breaker.obj
+¦       ¦       ¦   pdf_object_graph_builder.obj
+¦       ¦       ¦   pdf_serializer.obj
+¦       ¦       ¦   pdf_writer.obj
+¦       ¦       ¦   table_layout_calculator.obj
+¦       ¦       ¦   text_layout_calculator.obj
+¦       ¦       ¦   text_tokenizer.obj
+¦       ¦       ¦   vc143.pdb
+¦       ¦       ¦   writer_diagnostics.obj
+¦       ¦       ¦   writer_facade.obj
+¦       ¦       ¦   
+¦       ¦       +---DocxToPd.1BA3A932.tlog
+¦       ¦               CL.command.1.tlog
+¦       ¦               Cl.items.tlog
+¦       ¦               CL.read.1.tlog
+¦       ¦               CL.write.1.tlog
+¦       ¦               CustomBuild.command.1.tlog
+¦       ¦               CustomBuild.read.1.tlog
+¦       ¦               CustomBuild.write.1.tlog
+¦       ¦               DocxToPdfConverter.lastbuildstate
+¦       ¦               link.command.1.tlog
+¦       ¦               link.read.1.tlog
+¦       ¦               link.secondary.1.tlog
+¦       ¦               link.write.1.tlog
+¦       ¦               
+¦       +---Testing
+¦       ¦   ¦   TAG
+¦       ¦   ¦   
+¦       ¦   +---20260906-1124
+¦       ¦   ¦       Test.xml
+¦       ¦   ¦       
+¦       ¦   +---20260908-1620
+¦       ¦   ¦       Test.xml
+¦       ¦   ¦       
+¦       ¦   +---20260910-0612
+¦       ¦   ¦       Test.xml
+¦       ¦   ¦       
+¦       ¦   +---20260913-0914
+¦       ¦   ¦       Test.xml
+¦       ¦   ¦       
+¦       ¦   +---20260921-0601
+¦       ¦   ¦       Test.xml
+¦       ¦   ¦       
+¦       ¦   +---20260923-0033
+¦       ¦   ¦       Test.xml
+¦       ¦   ¦       
+¦       ¦   +---20260924-0214
+¦       ¦   ¦       Test.xml
+¦       ¦   ¦       
+¦       ¦   +---20260925-0147
+¦       ¦   ¦       Test.xml
+¦       ¦   ¦       
+¦       ¦   +---20260926-0638
+¦       ¦   ¦       Test.xml
+¦       ¦   ¦       
+¦       ¦   +---20261013-0933
+¦       ¦   ¦       Test.xml
+¦       ¦   ¦       
+¦       ¦   +---Temporary
+¦       ¦           LastTest_20260906-1124.log
+¦       ¦           LastTest_20260908-1620.log
+¦       ¦           LastTest_20260910-0612.log
+¦       ¦           LastTest_20260913-0914.log
+¦       ¦           LastTest_20260921-0601.log
+¦       ¦           LastTest_20260923-0033.log
+¦       ¦           LastTest_20260924-0214.log
+¦       ¦           LastTest_20260925-0147.log
+¦       ¦           LastTest_20260926-0638.log
+¦       ¦           LastTest_20261013-0933.log
+¦       ¦           
+¦       +---vcpkg_installed
+¦       ¦   +---vcpkg
+¦       ¦   ¦   ¦   compiler-file-hash-cache.json
+¦       ¦   ¦   ¦   manifest-info.json
+¦       ¦   ¦   ¦   status
+¦       ¦   ¦   ¦   vcpkg-running.lock
+¦       ¦   ¦   ¦   
+¦       ¦   ¦   +---info
+¦       ¦   ¦   ¦       brotli_1.2.0_x64-windows.list
+¦       ¦   ¦   ¦       bzip2_1.0.8_x64-windows.list
+¦       ¦   ¦   ¦       date_3.0.4_x64-windows.list
+¦       ¦   ¦   ¦       fast-float_8.2.5_x64-windows.list
+¦       ¦   ¦   ¦       fmt_12.1.0_x64-windows.list
+¦       ¦   ¦   ¦       freetype_2.14.3_x64-windows.list
+¦       ¦   ¦   ¦       harfbuzz_13.0.1_x64-windows.list
+¦       ¦   ¦   ¦       libiconv_1.18_x64-windows.list
+¦       ¦   ¦   ¦       libjpeg-turbo_3.1.4.1_x64-windows.list
+¦       ¦   ¦   ¦       liblzma_5.8.3_x64-windows.list
+¦       ¦   ¦   ¦       libpng_1.6.58_x64-windows.list
+¦       ¦   ¦   ¦       libxml2_2.15.2_x64-windows.list
+¦       ¦   ¦   ¦       miniz_3.1.1_x64-windows.list
+¦       ¦   ¦   ¦       openssl_3.6.2_x64-windows.list
+¦       ¦   ¦   ¦       podofo_1.0.3_x64-windows.list
+¦       ¦   ¦   ¦       pugixml_1.15_x64-windows.list
+¦       ¦   ¦   ¦       tiff_4.7.1_x64-windows.list
+¦       ¦   ¦   ¦       utf8proc_2.11.3_x64-windows.list
+¦       ¦   ¦   ¦       utfcpp_4.0.9_x64-windows.list
+¦       ¦   ¦   ¦       vcpkg-cmake-config_2024-05-23_x64-windows.list
+¦       ¦   ¦   ¦       vcpkg-cmake-get-vars_2025-05-29_x64-windows.list
+¦       ¦   ¦   ¦       vcpkg-cmake_2024-04-23_x64-windows.list
+¦       ¦   ¦   ¦       vcpkg-tool-meson_1.9.0_x64-windows.list
+¦       ¦   ¦   ¦       zlib_1.3.1_x64-windows.list
+¦       ¦   ¦   ¦       
+¦       ¦   ¦   +---updates
+¦       ¦   +---x64-windows
+¦       ¦       +---bin
+¦       ¦       ¦       brotlicommon.dll
+¦       ¦       ¦       brotlicommon.pdb
+¦       ¦       ¦       brotlidec.dll
+¦       ¦       ¦       brotlidec.pdb
+¦       ¦       ¦       brotlienc.dll
+¦       ¦       ¦       brotlienc.pdb
+¦       ¦       ¦       bz2.dll
+¦       ¦       ¦       bz2.pdb
+¦       ¦       ¦       charset-1.dll
+¦       ¦       ¦       charset-1.pdb
+¦       ¦       ¦       date-tz.dll
+¦       ¦       ¦       date-tz.pdb
+¦       ¦       ¦       fmt.dll
+¦       ¦       ¦       fmt.pdb
+¦       ¦       ¦       freetype.dll
+¦       ¦       ¦       freetype.pdb
+¦       ¦       ¦       harfbuzz-raster.dll
+¦       ¦       ¦       harfbuzz-raster.pdb
+¦       ¦       ¦       harfbuzz-subset.dll
+¦       ¦       ¦       harfbuzz-subset.pdb
+¦       ¦       ¦       harfbuzz-vector.dll
+¦       ¦       ¦       harfbuzz-vector.pdb
+¦       ¦       ¦       harfbuzz.dll
+¦       ¦       ¦       harfbuzz.pdb
+¦       ¦       ¦       iconv-2.dll
+¦       ¦       ¦       iconv-2.pdb
+¦       ¦       ¦       jpeg62.dll
+¦       ¦       ¦       jpeg62.pdb
+¦       ¦       ¦       legacy.dll
+¦       ¦       ¦       legacy.pdb
+¦       ¦       ¦       libcrypto-3-x64.dll
+¦       ¦       ¦       libcrypto-3-x64.pdb
+¦       ¦       ¦       liblzma.dll
+¦       ¦       ¦       liblzma.pdb
+¦       ¦       ¦       libpng16.dll
+¦       ¦       ¦       libpng16.pdb
+¦       ¦       ¦       libssl-3-x64.dll
+¦       ¦       ¦       libssl-3-x64.pdb
+¦       ¦       ¦       libxml2.dll
+¦       ¦       ¦       libxml2.pdb
+¦       ¦       ¦       miniz.dll
+¦       ¦       ¦       miniz.pdb
+¦       ¦       ¦       podofo.dll
+¦       ¦       ¦       podofo.pdb
+¦       ¦       ¦       pugixml.dll
+¦       ¦       ¦       pugixml.pdb
+¦       ¦       ¦       tiff.dll
+¦       ¦       ¦       tiff.pdb
+¦       ¦       ¦       turbojpeg.dll
+¦       ¦       ¦       turbojpeg.pdb
+¦       ¦       ¦       utf8proc.dll
+¦       ¦       ¦       utf8proc.pdb
+¦       ¦       ¦       zlib.pdb
+¦       ¦       ¦       zlib1.dll
+¦       ¦       ¦       
+¦       ¦       +---debug
+¦       ¦       ¦   +---bin
+¦       ¦       ¦   ¦       brotlicommon.dll
+¦       ¦       ¦   ¦       brotlicommon.pdb
+¦       ¦       ¦   ¦       brotlidec.dll
+¦       ¦       ¦   ¦       brotlidec.pdb
+¦       ¦       ¦   ¦       brotlienc.dll
+¦       ¦       ¦   ¦       brotlienc.pdb
+¦       ¦       ¦   ¦       bz2d.dll
+¦       ¦       ¦   ¦       bz2d.pdb
+¦       ¦       ¦   ¦       charset-1.dll
+¦       ¦       ¦   ¦       charset-1.pdb
+¦       ¦       ¦   ¦       date-tz.dll
+¦       ¦       ¦   ¦       date-tz.pdb
+¦       ¦       ¦   ¦       fmtd.dll
+¦       ¦       ¦   ¦       fmtd.pdb
+¦       ¦       ¦   ¦       freetyped.dll
+¦       ¦       ¦   ¦       freetyped.pdb
+¦       ¦       ¦   ¦       harfbuzz-raster.dll
+¦       ¦       ¦   ¦       harfbuzz-raster.pdb
+¦       ¦       ¦   ¦       harfbuzz-subset.dll
+¦       ¦       ¦   ¦       harfbuzz-subset.pdb
+¦       ¦       ¦   ¦       harfbuzz-vector.dll
+¦       ¦       ¦   ¦       harfbuzz-vector.pdb
+¦       ¦       ¦   ¦       harfbuzz.dll
+¦       ¦       ¦   ¦       harfbuzz.pdb
+¦       ¦       ¦   ¦       iconv-2.dll
+¦       ¦       ¦   ¦       iconv-2.pdb
+¦       ¦       ¦   ¦       jpeg62.dll
+¦       ¦       ¦   ¦       jpeg62.pdb
+¦       ¦       ¦   ¦       legacy.dll
+¦       ¦       ¦   ¦       legacy.pdb
+¦       ¦       ¦   ¦       libcrypto-3-x64.dll
+¦       ¦       ¦   ¦       libcrypto-3-x64.pdb
+¦       ¦       ¦   ¦       liblzma.dll
+¦       ¦       ¦   ¦       liblzma.pdb
+¦       ¦       ¦   ¦       libpng16d.dll
+¦       ¦       ¦   ¦       libpng16d.pdb
+¦       ¦       ¦   ¦       libssl-3-x64.dll
+¦       ¦       ¦   ¦       libssl-3-x64.pdb
+¦       ¦       ¦   ¦       libxml2.dll
+¦       ¦       ¦   ¦       libxml2.pdb
+¦       ¦       ¦   ¦       miniz.dll
+¦       ¦       ¦   ¦       podofo.dll
+¦       ¦       ¦   ¦       podofo.pdb
+¦       ¦       ¦   ¦       pugixml.dll
+¦       ¦       ¦   ¦       pugixml.pdb
+¦       ¦       ¦   ¦       tiffd.dll
+¦       ¦       ¦   ¦       tiffd.pdb
+¦       ¦       ¦   ¦       turbojpeg.dll
+¦       ¦       ¦   ¦       turbojpeg.pdb
+¦       ¦       ¦   ¦       utf8proc.dll
+¦       ¦       ¦   ¦       utf8proc.pdb
+¦       ¦       ¦   ¦       zlibd.pdb
+¦       ¦       ¦   ¦       zlibd1.dll
+¦       ¦       ¦   ¦       
+¦       ¦       ¦   +---lib
+¦       ¦       ¦       ¦   brotlicommon.lib
+¦       ¦       ¦       ¦   brotlidec.lib
+¦       ¦       ¦       ¦   brotlienc.lib
+¦       ¦       ¦       ¦   bz2d.lib
+¦       ¦       ¦       ¦   charset.lib
+¦       ¦       ¦       ¦   date-tz.lib
+¦       ¦       ¦       ¦   fmtd.lib
+¦       ¦       ¦       ¦   freetyped.lib
+¦       ¦       ¦       ¦   harfbuzz-raster.lib
+¦       ¦       ¦       ¦   harfbuzz-subset.lib
+¦       ¦       ¦       ¦   harfbuzz-vector.lib
+¦       ¦       ¦       ¦   harfbuzz.lib
+¦       ¦       ¦       ¦   iconv.lib
+¦       ¦       ¦       ¦   jpeg.lib
+¦       ¦       ¦       ¦   libcrypto.lib
+¦       ¦       ¦       ¦   libpng16d.lib
+¦       ¦       ¦       ¦   libssl.lib
+¦       ¦       ¦       ¦   libxml2.lib
+¦       ¦       ¦       ¦   lzma.lib
+¦       ¦       ¦       ¦   miniz.lib
+¦       ¦       ¦       ¦   podofo.lib
+¦       ¦       ¦       ¦   pugixml.lib
+¦       ¦       ¦       ¦   tiffd.lib
+¦       ¦       ¦       ¦   turbojpeg.lib
+¦       ¦       ¦       ¦   utf8proc.lib
+¦       ¦       ¦       ¦   zlibd.lib
+¦       ¦       ¦       ¦   
+¦       ¦       ¦       +---pkgconfig
+¦       ¦       ¦               bzip2.pc
+¦       ¦       ¦               fmt.pc
+¦       ¦       ¦               freetype2.pc
+¦       ¦       ¦               harfbuzz-raster.pc
+¦       ¦       ¦               harfbuzz-subset.pc
+¦       ¦       ¦               harfbuzz-vector.pc
+¦       ¦       ¦               harfbuzz.pc
+¦       ¦       ¦               libbrotlicommon.pc
+¦       ¦       ¦               libbrotlidec.pc
+¦       ¦       ¦               libbrotlienc.pc
+¦       ¦       ¦               libcrypto.pc
+¦       ¦       ¦               libjpeg.pc
+¦       ¦       ¦               liblzma.pc
+¦       ¦       ¦               libpng.pc
+¦       ¦       ¦               libpng16.pc
+¦       ¦       ¦               libpodofo.pc
+¦       ¦       ¦               libssl.pc
+¦       ¦       ¦               libtiff-4.pc
+¦       ¦       ¦               libturbojpeg.pc
+¦       ¦       ¦               libutf8proc.pc
+¦       ¦       ¦               libxml-2.0.pc
+¦       ¦       ¦               miniz.pc
+¦       ¦       ¦               openssl.pc
+¦       ¦       ¦               pugixml.pc
+¦       ¦       ¦               zlib.pc
+¦       ¦       ¦               
+¦       ¦       +---include
+¦       ¦       ¦   ¦   bzlib.h
+¦       ¦       ¦   ¦   ft2build.h
+¦       ¦       ¦   ¦   iconv.h
+¦       ¦       ¦   ¦   jconfig.h
+¦       ¦       ¦   ¦   jerror.h
+¦       ¦       ¦   ¦   jmorecfg.h
+¦       ¦       ¦   ¦   jpeglib.h
+¦       ¦       ¦   ¦   libcharset.h
+¦       ¦       ¦   ¦   localcharset.h
+¦       ¦       ¦   ¦   lzma.h
+¦       ¦       ¦   ¦   png.h
+¦       ¦       ¦   ¦   pngconf.h
+¦       ¦       ¦   ¦   pnglibconf.h
+¦       ¦       ¦   ¦   pugiconfig.hpp
+¦       ¦       ¦   ¦   pugixml.hpp
+¦       ¦       ¦   ¦   tiff.h
+¦       ¦       ¦   ¦   tiffconf.h
+¦       ¦       ¦   ¦   tiffio.h
+¦       ¦       ¦   ¦   tiffvers.h
+¦       ¦       ¦   ¦   turbojpeg.h
+¦       ¦       ¦   ¦   utf8proc.h
+¦       ¦       ¦   ¦   zconf.h
+¦       ¦       ¦   ¦   zlib.h
+¦       ¦       ¦   ¦   
+¦       ¦       ¦   +---brotli
+¦       ¦       ¦   ¦       decode.h
+¦       ¦       ¦   ¦       encode.h
+¦       ¦       ¦   ¦       port.h
+¦       ¦       ¦   ¦       shared_dictionary.h
+¦       ¦       ¦   ¦       types.h
+¦       ¦       ¦   ¦       
+¦       ¦       ¦   +---date
+¦       ¦       ¦   ¦       date.h
+¦       ¦       ¦   ¦       islamic.h
+¦       ¦       ¦   ¦       iso_week.h
+¦       ¦       ¦   ¦       julian.h
+¦       ¦       ¦   ¦       solar_hijri.h
+¦       ¦       ¦   ¦       tz.h
+¦       ¦       ¦   ¦       
+¦       ¦       ¦   +---fast_float
+¦       ¦       ¦   ¦       ascii_number.h
+¦       ¦       ¦   ¦       bigint.h
+¦       ¦       ¦   ¦       constexpr_feature_detect.h
+¦       ¦       ¦   ¦       decimal_to_binary.h
+¦       ¦       ¦   ¦       digit_comparison.h
+¦       ¦       ¦   ¦       fast_float.h
+¦       ¦       ¦   ¦       fast_table.h
+¦       ¦       ¦   ¦       float_common.h
+¦       ¦       ¦   ¦       parse_number.h
+¦       ¦       ¦   ¦       
+¦       ¦       ¦   +---fmt
+¦       ¦       ¦   ¦       args.h
+¦       ¦       ¦   ¦       base.h
+¦       ¦       ¦   ¦       chrono.h
+¦       ¦       ¦   ¦       color.h
+¦       ¦       ¦   ¦       compile.h
+¦       ¦       ¦   ¦       core.h
+¦       ¦       ¦   ¦       format-inl.h
+¦       ¦       ¦   ¦       format.h
+¦       ¦       ¦   ¦       os.h
+¦       ¦       ¦   ¦       ostream.h
+¦       ¦       ¦   ¦       printf.h
+¦       ¦       ¦   ¦       ranges.h
+¦       ¦       ¦   ¦       std.h
+¦       ¦       ¦   ¦       xchar.h
+¦       ¦       ¦   ¦       
+¦       ¦       ¦   +---freetype
+¦       ¦       ¦   ¦   ¦   freetype.h
+¦       ¦       ¦   ¦   ¦   ftadvanc.h
+¦       ¦       ¦   ¦   ¦   ftbbox.h
+¦       ¦       ¦   ¦   ¦   ftbdf.h
+¦       ¦       ¦   ¦   ¦   ftbitmap.h
+¦       ¦       ¦   ¦   ¦   ftbzip2.h
+¦       ¦       ¦   ¦   ¦   ftcache.h
+¦       ¦       ¦   ¦   ¦   ftchapters.h
+¦       ¦       ¦   ¦   ¦   ftcid.h
+¦       ¦       ¦   ¦   ¦   ftcolor.h
+¦       ¦       ¦   ¦   ¦   ftdriver.h
+¦       ¦       ¦   ¦   ¦   fterrdef.h
+¦       ¦       ¦   ¦   ¦   fterrors.h
+¦       ¦       ¦   ¦   ¦   ftfntfmt.h
+¦       ¦       ¦   ¦   ¦   ftgasp.h
+¦       ¦       ¦   ¦   ¦   ftglyph.h
+¦       ¦       ¦   ¦   ¦   ftgxval.h
+¦       ¦       ¦   ¦   ¦   ftgzip.h
+¦       ¦       ¦   ¦   ¦   ftimage.h
+¦       ¦       ¦   ¦   ¦   ftincrem.h
+¦       ¦       ¦   ¦   ¦   ftlcdfil.h
+¦       ¦       ¦   ¦   ¦   ftlist.h
+¦       ¦       ¦   ¦   ¦   ftlogging.h
+¦       ¦       ¦   ¦   ¦   ftlzw.h
+¦       ¦       ¦   ¦   ¦   ftmac.h
+¦       ¦       ¦   ¦   ¦   ftmm.h
+¦       ¦       ¦   ¦   ¦   ftmodapi.h
+¦       ¦       ¦   ¦   ¦   ftmoderr.h
+¦       ¦       ¦   ¦   ¦   ftotval.h
+¦       ¦       ¦   ¦   ¦   ftoutln.h
+¦       ¦       ¦   ¦   ¦   ftparams.h
+¦       ¦       ¦   ¦   ¦   ftpfr.h
+¦       ¦       ¦   ¦   ¦   ftrender.h
+¦       ¦       ¦   ¦   ¦   ftsizes.h
+¦       ¦       ¦   ¦   ¦   ftsnames.h
+¦       ¦       ¦   ¦   ¦   ftstroke.h
+¦       ¦       ¦   ¦   ¦   ftsynth.h
+¦       ¦       ¦   ¦   ¦   ftsystem.h
+¦       ¦       ¦   ¦   ¦   fttrigon.h
+¦       ¦       ¦   ¦   ¦   fttypes.h
+¦       ¦       ¦   ¦   ¦   ftwinfnt.h
+¦       ¦       ¦   ¦   ¦   otsvg.h
+¦       ¦       ¦   ¦   ¦   t1tables.h
+¦       ¦       ¦   ¦   ¦   ttnameid.h
+¦       ¦       ¦   ¦   ¦   tttables.h
+¦       ¦       ¦   ¦   ¦   tttags.h
+¦       ¦       ¦   ¦   ¦   
+¦       ¦       ¦   ¦   +---config
+¦       ¦       ¦   ¦           ftconfig.h
+¦       ¦       ¦   ¦           ftheader.h
+¦       ¦       ¦   ¦           ftmodule.h
+¦       ¦       ¦   ¦           ftoption.h
+¦       ¦       ¦   ¦           ftstdlib.h
+¦       ¦       ¦   ¦           integer-types.h
+¦       ¦       ¦   ¦           mac-support.h
+¦       ¦       ¦   ¦           public-macros.h
+¦       ¦       ¦   ¦           
+¦       ¦       ¦   +---harfbuzz
+¦       ¦       ¦   ¦       hb-aat-layout.h
+¦       ¦       ¦   ¦       hb-aat.h
+¦       ¦       ¦   ¦       hb-blob.h
+¦       ¦       ¦   ¦       hb-buffer.h
+¦       ¦       ¦   ¦       hb-common.h
+¦       ¦       ¦   ¦       hb-cplusplus.hh
+¦       ¦       ¦   ¦       hb-deprecated.h
+¦       ¦       ¦   ¦       hb-draw.h
+¦       ¦       ¦   ¦       hb-face.h
+¦       ¦       ¦   ¦       hb-features.h
+¦       ¦       ¦   ¦       hb-font.h
+¦       ¦       ¦   ¦       hb-ft.h
+¦       ¦       ¦   ¦       hb-map.h
+¦       ¦       ¦   ¦       hb-ot-color.h
+¦       ¦       ¦   ¦       hb-ot-deprecated.h
+¦       ¦       ¦   ¦       hb-ot-font.h
+¦       ¦       ¦   ¦       hb-ot-layout.h
+¦       ¦       ¦   ¦       hb-ot-math.h
+¦       ¦       ¦   ¦       hb-ot-meta.h
+¦       ¦       ¦   ¦       hb-ot-metrics.h
+¦       ¦       ¦   ¦       hb-ot-name.h
+¦       ¦       ¦   ¦       hb-ot-shape.h
+¦       ¦       ¦   ¦       hb-ot-var.h
+¦       ¦       ¦   ¦       hb-ot.h
+¦       ¦       ¦   ¦       hb-paint.h
+¦       ¦       ¦   ¦       hb-raster.h
+¦       ¦       ¦   ¦       hb-script-list.h
+¦       ¦       ¦   ¦       hb-set.h
+¦       ¦       ¦   ¦       hb-shape-plan.h
+¦       ¦       ¦   ¦       hb-shape.h
+¦       ¦       ¦   ¦       hb-style.h
+¦       ¦       ¦   ¦       hb-subset-serialize.h
+¦       ¦       ¦   ¦       hb-subset.h
+¦       ¦       ¦   ¦       hb-unicode.h
+¦       ¦       ¦   ¦       hb-vector.h
+¦       ¦       ¦   ¦       hb-version.h
+¦       ¦       ¦   ¦       hb.h
+¦       ¦       ¦   ¦       
+¦       ¦       ¦   +---libpng16
+¦       ¦       ¦   ¦       png.h
+¦       ¦       ¦   ¦       pngconf.h
+¦       ¦       ¦   ¦       pnglibconf.h
+¦       ¦       ¦   ¦       
+¦       ¦       ¦   +---libxml2
+¦       ¦       ¦   ¦   +---libxml
+¦       ¦       ¦   ¦           c14n.h
+¦       ¦       ¦   ¦           catalog.h
+¦       ¦       ¦   ¦           chvalid.h
+¦       ¦       ¦   ¦           debugXML.h
+¦       ¦       ¦   ¦           dict.h
+¦       ¦       ¦   ¦           encoding.h
+¦       ¦       ¦   ¦           entities.h
+¦       ¦       ¦   ¦           globals.h
+¦       ¦       ¦   ¦           hash.h
+¦       ¦       ¦   ¦           HTMLparser.h
+¦       ¦       ¦   ¦           HTMLtree.h
+¦       ¦       ¦   ¦           list.h
+¦       ¦       ¦   ¦           nanoftp.h
+¦       ¦       ¦   ¦           nanohttp.h
+¦       ¦       ¦   ¦           parser.h
+¦       ¦       ¦   ¦           parserInternals.h
+¦       ¦       ¦   ¦           pattern.h
+¦       ¦       ¦   ¦           relaxng.h
+¦       ¦       ¦   ¦           SAX.h
+¦       ¦       ¦   ¦           SAX2.h
+¦       ¦       ¦   ¦           schemasInternals.h
+¦       ¦       ¦   ¦           schematron.h
+¦       ¦       ¦   ¦           threads.h
+¦       ¦       ¦   ¦           tree.h
+¦       ¦       ¦   ¦           uri.h
+¦       ¦       ¦   ¦           valid.h
+¦       ¦       ¦   ¦           xinclude.h
+¦       ¦       ¦   ¦           xlink.h
+¦       ¦       ¦   ¦           xmlautomata.h
+¦       ¦       ¦   ¦           xmlerror.h
+¦       ¦       ¦   ¦           xmlexports.h
+¦       ¦       ¦   ¦           xmlIO.h
+¦       ¦       ¦   ¦           xmlmemory.h
+¦       ¦       ¦   ¦           xmlmodule.h
+¦       ¦       ¦   ¦           xmlreader.h
+¦       ¦       ¦   ¦           xmlregexp.h
+¦       ¦       ¦   ¦           xmlsave.h
+¦       ¦       ¦   ¦           xmlschemas.h
+¦       ¦       ¦   ¦           xmlschemastypes.h
+¦       ¦       ¦   ¦           xmlstring.h
+¦       ¦       ¦   ¦           xmlunicode.h
+¦       ¦       ¦   ¦           xmlversion.h
+¦       ¦       ¦   ¦           xmlwriter.h
+¦       ¦       ¦   ¦           xpath.h
+¦       ¦       ¦   ¦           xpathInternals.h
+¦       ¦       ¦   ¦           xpointer.h
+¦       ¦       ¦   ¦           
+¦       ¦       ¦   +---lzma
+¦       ¦       ¦   ¦       base.h
+¦       ¦       ¦   ¦       bcj.h
+¦       ¦       ¦   ¦       block.h
+¦       ¦       ¦   ¦       check.h
+¦       ¦       ¦   ¦       container.h
+¦       ¦       ¦   ¦       delta.h
+¦       ¦       ¦   ¦       filter.h
+¦       ¦       ¦   ¦       hardware.h
+¦       ¦       ¦   ¦       index.h
+¦       ¦       ¦   ¦       index_hash.h
+¦       ¦       ¦   ¦       lzma12.h
+¦       ¦       ¦   ¦       stream_flags.h
+¦       ¦       ¦   ¦       version.h
+¦       ¦       ¦   ¦       vli.h
+¦       ¦       ¦   ¦       
+¦       ¦       ¦   +---miniz
+¦       ¦       ¦   ¦       miniz.h
+¦       ¦       ¦   ¦       miniz_common.h
+¦       ¦       ¦   ¦       miniz_export.h
+¦       ¦       ¦   ¦       miniz_tdef.h
+¦       ¦       ¦   ¦       miniz_tinfl.h
+¦       ¦       ¦   ¦       miniz_zip.h
+¦       ¦       ¦   ¦       
+¦       ¦       ¦   +---openssl
+¦       ¦       ¦   ¦       aes.h
+¦       ¦       ¦   ¦       applink.c
+¦       ¦       ¦   ¦       asn1.h
+¦       ¦       ¦   ¦       asn1err.h
+¦       ¦       ¦   ¦       asn1t.h
+¦       ¦       ¦   ¦       async.h
+¦       ¦       ¦   ¦       asyncerr.h
+¦       ¦       ¦   ¦       bio.h
+¦       ¦       ¦   ¦       bioerr.h
+¦       ¦       ¦   ¦       blowfish.h
+¦       ¦       ¦   ¦       bn.h
+¦       ¦       ¦   ¦       bnerr.h
+¦       ¦       ¦   ¦       buffer.h
+¦       ¦       ¦   ¦       buffererr.h
+¦       ¦       ¦   ¦       byteorder.h
+¦       ¦       ¦   ¦       camellia.h
+¦       ¦       ¦   ¦       cast.h
+¦       ¦       ¦   ¦       cmac.h
+¦       ¦       ¦   ¦       cmp.h
+¦       ¦       ¦   ¦       cmperr.h
+¦       ¦       ¦   ¦       cmp_util.h
+¦       ¦       ¦   ¦       cms.h
+¦       ¦       ¦   ¦       cmserr.h
+¦       ¦       ¦   ¦       comp.h
+¦       ¦       ¦   ¦       comperr.h
+¦       ¦       ¦   ¦       conf.h
+¦       ¦       ¦   ¦       conferr.h
+¦       ¦       ¦   ¦       configuration.h
+¦       ¦       ¦   ¦       conftypes.h
+¦       ¦       ¦   ¦       conf_api.h
+¦       ¦       ¦   ¦       core.h
+¦       ¦       ¦   ¦       core_dispatch.h
+¦       ¦       ¦   ¦       core_names.h
+¦       ¦       ¦   ¦       core_object.h
+¦       ¦       ¦   ¦       crmf.h
+¦       ¦       ¦   ¦       crmferr.h
+¦       ¦       ¦   ¦       crypto.h
+¦       ¦       ¦   ¦       cryptoerr.h
+¦       ¦       ¦   ¦       cryptoerr_legacy.h
+¦       ¦       ¦   ¦       ct.h
+¦       ¦       ¦   ¦       cterr.h
+¦       ¦       ¦   ¦       decoder.h
+¦       ¦       ¦   ¦       decodererr.h
+¦       ¦       ¦   ¦       des.h
+¦       ¦       ¦   ¦       dh.h
+¦       ¦       ¦   ¦       dherr.h
+¦       ¦       ¦   ¦       dsa.h
+¦       ¦       ¦   ¦       dsaerr.h
+¦       ¦       ¦   ¦       dtls1.h
+¦       ¦       ¦   ¦       ebcdic.h
+¦       ¦       ¦   ¦       ec.h
+¦       ¦       ¦   ¦       ecdh.h
+¦       ¦       ¦   ¦       ecdsa.h
+¦       ¦       ¦   ¦       ecerr.h
+¦       ¦       ¦   ¦       encoder.h
+¦       ¦       ¦   ¦       encodererr.h
+¦       ¦       ¦   ¦       engine.h
+¦       ¦       ¦   ¦       engineerr.h
+¦       ¦       ¦   ¦       err.h
+¦       ¦       ¦   ¦       ess.h
+¦       ¦       ¦   ¦       esserr.h
+¦       ¦       ¦   ¦       evp.h
+¦       ¦       ¦   ¦       evperr.h
+¦       ¦       ¦   ¦       e_os2.h
+¦       ¦       ¦   ¦       e_ostime.h
+¦       ¦       ¦   ¦       fipskey.h
+¦       ¦       ¦   ¦       fips_names.h
+¦       ¦       ¦   ¦       hmac.h
+¦       ¦       ¦   ¦       hpke.h
+¦       ¦       ¦   ¦       http.h
+¦       ¦       ¦   ¦       httperr.h
+¦       ¦       ¦   ¦       idea.h
+¦       ¦       ¦   ¦       indicator.h
+¦       ¦       ¦   ¦       kdf.h
+¦       ¦       ¦   ¦       kdferr.h
+¦       ¦       ¦   ¦       lhash.h
+¦       ¦       ¦   ¦       macros.h
+¦       ¦       ¦   ¦       md2.h
+¦       ¦       ¦   ¦       md4.h
+¦       ¦       ¦   ¦       md5.h
+¦       ¦       ¦   ¦       mdc2.h
+¦       ¦       ¦   ¦       ml_kem.h
+¦       ¦       ¦   ¦       modes.h
+¦       ¦       ¦   ¦       objects.h
+¦       ¦       ¦   ¦       objectserr.h
+¦       ¦       ¦   ¦       obj_mac.h
+¦       ¦       ¦   ¦       ocsp.h
+¦       ¦       ¦   ¦       ocsperr.h
+¦       ¦       ¦   ¦       opensslconf.h
+¦       ¦       ¦   ¦       opensslv.h
+¦       ¦       ¦   ¦       ossl_typ.h
+¦       ¦       ¦   ¦       params.h
+¦       ¦       ¦   ¦       param_build.h
+¦       ¦       ¦   ¦       pem.h
+¦       ¦       ¦   ¦       pem2.h
+¦       ¦       ¦   ¦       pemerr.h
+¦       ¦       ¦   ¦       pkcs12.h
+¦       ¦       ¦   ¦       pkcs12err.h
+¦       ¦       ¦   ¦       pkcs7.h
+¦       ¦       ¦   ¦       pkcs7err.h
+¦       ¦       ¦   ¦       proverr.h
+¦       ¦       ¦   ¦       provider.h
+¦       ¦       ¦   ¦       prov_ssl.h
+¦       ¦       ¦   ¦       quic.h
+¦       ¦       ¦   ¦       rand.h
+¦       ¦       ¦   ¦       randerr.h
+¦       ¦       ¦   ¦       rc2.h
+¦       ¦       ¦   ¦       rc4.h
+¦       ¦       ¦   ¦       rc5.h
+¦       ¦       ¦   ¦       ripemd.h
+¦       ¦       ¦   ¦       rsa.h
+¦       ¦       ¦   ¦       rsaerr.h
+¦       ¦       ¦   ¦       safestack.h
+¦       ¦       ¦   ¦       seed.h
+¦       ¦       ¦   ¦       self_test.h
+¦       ¦       ¦   ¦       sha.h
+¦       ¦       ¦   ¦       srp.h
+¦       ¦       ¦   ¦       srtp.h
+¦       ¦       ¦   ¦       ssl.h
+¦       ¦       ¦   ¦       ssl2.h
+¦       ¦       ¦   ¦       ssl3.h
+¦       ¦       ¦   ¦       sslerr.h
+¦       ¦       ¦   ¦       sslerr_legacy.h
+¦       ¦       ¦   ¦       stack.h
+¦       ¦       ¦   ¦       store.h
+¦       ¦       ¦   ¦       storeerr.h
+¦       ¦       ¦   ¦       symhacks.h
+¦       ¦       ¦   ¦       thread.h
+¦       ¦       ¦   ¦       tls1.h
+¦       ¦       ¦   ¦       trace.h
+¦       ¦       ¦   ¦       ts.h
+¦       ¦       ¦   ¦       tserr.h
+¦       ¦       ¦   ¦       txt_db.h
+¦       ¦       ¦   ¦       types.h
+¦       ¦       ¦   ¦       ui.h
+¦       ¦       ¦   ¦       uierr.h
+¦       ¦       ¦   ¦       whrlpool.h
+¦       ¦       ¦   ¦       x509.h
+¦       ¦       ¦   ¦       x509err.h
+¦       ¦       ¦   ¦       x509v3.h
+¦       ¦       ¦   ¦       x509v3err.h
+¦       ¦       ¦   ¦       x509_acert.h
+¦       ¦       ¦   ¦       x509_vfy.h
+¦       ¦       ¦   ¦       __DECC_INCLUDE_EPILOGUE.H
+¦       ¦       ¦   ¦       __DECC_INCLUDE_PROLOGUE.H
+¦       ¦       ¦   ¦       
+¦       ¦       ¦   +---podofo
+¦       ¦       ¦   ¦   ¦   podofo.h
+¦       ¦       ¦   ¦   ¦   
+¦       ¦       ¦   ¦   +---3rdparty
+¦       ¦       ¦   ¦   ¦       span.hpp
+¦       ¦       ¦   ¦   ¦       
+¦       ¦       ¦   ¦   +---auxiliary
+¦       ¦       ¦   ¦   ¦       basecompat.h
+¦       ¦       ¦   ¦   ¦       basedefs.h
+¦       ¦       ¦   ¦   ¦       baseincludes.h
+¦       ¦       ¦   ¦   ¦       basetypes.h
+¦       ¦       ¦   ¦   ¦       Corners.h
+¦       ¦       ¦   ¦   ¦       EnumFlags.h
+¦       ¦       ¦   ¦   ¦       InputDevice.h
+¦       ¦       ¦   ¦   ¦       InputStream.h
+¦       ¦       ¦   ¦   ¦       MathBase.h
+¦       ¦       ¦   ¦   ¦       Matrix.h
+¦       ¦       ¦   ¦   ¦       nullable.h
+¦       ¦       ¦   ¦   ¦       OutputDevice.h
+¦       ¦       ¦   ¦   ¦       OutputStream.h
+¦       ¦       ¦   ¦   ¦       podofo_config.h
+¦       ¦       ¦   ¦   ¦       Rect.h
+¦       ¦       ¦   ¦   ¦       span.h
+¦       ¦       ¦   ¦   ¦       StateStack.h
+¦       ¦       ¦   ¦   ¦       StreamDevice.h
+¦       ¦       ¦   ¦   ¦       StreamDeviceBase.h
+¦       ¦       ¦   ¦   ¦       Vector2.h
+¦       ¦       ¦   ¦   ¦       Version.h
+¦       ¦       ¦   ¦   ¦       
+¦       ¦       ¦   ¦   +---main
+¦       ¦       ¦   ¦   ¦       PdfAcroForm.h
+¦       ¦       ¦   ¦   ¦       PdfAction.h
+¦       ¦       ¦   ¦   ¦       PdfAnnotation.h
+¦       ¦       ¦   ¦   ¦       PdfAnnotationActionBase.h
+¦       ¦       ¦   ¦   ¦       PdfAnnotationCollection.h
+¦       ¦       ¦   ¦   ¦       PdfAnnotationWidget.h
+¦       ¦       ¦   ¦   ¦       PdfAnnotation_Types.h
+¦       ¦       ¦   ¦   ¦       PdfArray.h
+¦       ¦       ¦   ¦   ¦       PdfBaseDataTypes.h
+¦       ¦       ¦   ¦   ¦       PdfButton.h
+¦       ¦       ¦   ¦   ¦       PdfCanvas.h
+¦       ¦       ¦   ¦   ¦       PdfCanvasInputDevice.h
+¦       ¦       ¦   ¦   ¦       PdfCatalog.h
+¦       ¦       ¦   ¦   ¦       PdfCharCodeMap.h
+¦       ¦       ¦   ¦   ¦       PdfCheckBox.h
+¦       ¦       ¦   ¦   ¦       PdfChoiceField.h
+¦       ¦       ¦   ¦   ¦       PdfCIDToGIDMap.h
+¦       ¦       ¦   ¦   ¦       PdfCMapEncoding.h
+¦       ¦       ¦   ¦   ¦       PdfColor.h
+¦       ¦       ¦   ¦   ¦       PdfColorSpace.h
+¦       ¦       ¦   ¦   ¦       PdfColorSpaceFilter.h
+¦       ¦       ¦   ¦   ¦       PdfComboBox.h
+¦       ¦       ¦   ¦   ¦       PdfCommon.h
+¦       ¦       ¦   ¦   ¦       PdfContents.h
+¦       ¦       ¦   ¦   ¦       PdfContentStreamOperators.h
+¦       ¦       ¦   ¦   ¦       PdfContentStreamReader.h
+¦       ¦       ¦   ¦   ¦       PdfData.h
+¦       ¦       ¦   ¦   ¦       PdfDataContainer.h
+¦       ¦       ¦   ¦   ¦       PdfDate.h
+¦       ¦       ¦   ¦   ¦       PdfDeclarations.h
+¦       ¦       ¦   ¦   ¦       PdfDestination.h
+¦       ¦       ¦   ¦   ¦       PdfDictionary.h
+¦       ¦       ¦   ¦   ¦       PdfDifferenceEncoding.h
+¦       ¦       ¦   ¦   ¦       PdfDocument.h
+¦       ¦       ¦   ¦   ¦       PdfElement.h
+¦       ¦       ¦   ¦   ¦       PdfEncoding.h
+¦       ¦       ¦   ¦   ¦       PdfEncodingCommon.h
+¦       ¦       ¦   ¦   ¦       PdfEncodingFactory.h
+¦       ¦       ¦   ¦   ¦       PdfEncodingMap.h
+¦       ¦       ¦   ¦   ¦       PdfEncodingMapFactory.h
+¦       ¦       ¦   ¦   ¦       PdfEncrypt.h
+¦       ¦       ¦   ¦   ¦       PdfEncryptSession.h
+¦       ¦       ¦   ¦   ¦       PdfError.h
+¦       ¦       ¦   ¦   ¦       PdfExtension.h
+¦       ¦       ¦   ¦   ¦       PdfExtGState.h
+¦       ¦       ¦   ¦   ¦       PdfExtGStateDefinition.h
+¦       ¦       ¦   ¦   ¦       PdfField.h
+¦       ¦       ¦   ¦   ¦       PdfFieldChildrenCollection.h
+¦       ¦       ¦   ¦   ¦       PdfFileSpec.h
+¦       ¦       ¦   ¦   ¦       PdfFont.h
+¦       ¦       ¦   ¦   ¦       PdfFontCID.h
+¦       ¦       ¦   ¦   ¦       PdfFontCIDCFF.h
+¦       ¦       ¦   ¦   ¦       PdfFontCIDTrueType.h
+¦       ¦       ¦   ¦   ¦       PdfFontManager.h
+¦       ¦       ¦   ¦   ¦       PdfFontMetrics.h
+¦       ¦       ¦   ¦   ¦       PdfFontMetricsFreetype.h
+¦       ¦       ¦   ¦   ¦       PdfFontMetricsObject.h
+¦       ¦       ¦   ¦   ¦       PdfFontMetricsStandard14.h
+¦       ¦       ¦   ¦   ¦       PdfFontObject.h
+¦       ¦       ¦   ¦   ¦       PdfFontSimple.h
+¦       ¦       ¦   ¦   ¦       PdfFontTrueType.h
+¦       ¦       ¦   ¦   ¦       PdfFontType1.h
+¦       ¦       ¦   ¦   ¦       PdfFontType3.h
+¦       ¦       ¦   ¦   ¦       PdfFunction.h
+¦       ¦       ¦   ¦   ¦       PdfFunctionDefinition.h
+¦       ¦       ¦   ¦   ¦       PdfGraphicsState.h
+¦       ¦       ¦   ¦   ¦       PdfIdentityEncoding.h
+¦       ¦       ¦   ¦   ¦       PdfImage.h
+¦       ¦       ¦   ¦   ¦       PdfIndirectObjectList.h
+¦       ¦       ¦   ¦   ¦       PdfInfo.h
+¦       ¦       ¦   ¦   ¦       PdfListBox.h
+¦       ¦       ¦   ¦   ¦       PdfMath.h
+¦       ¦       ¦   ¦   ¦       PdfMemDocument.h
+¦       ¦       ¦   ¦   ¦       PdfMemoryObjectStream.h
+¦       ¦       ¦   ¦   ¦       PdfMetadata.h
+¦       ¦       ¦   ¦   ¦       PdfMetadataStore.h
+¦       ¦       ¦   ¦   ¦       PdfName.h
+¦       ¦       ¦   ¦   ¦       PdfNameTree.h
+¦       ¦       ¦   ¦   ¦       PdfNameTreeOperations.h
+¦       ¦       ¦   ¦   ¦       PdfNameTrees.h
+¦       ¦       ¦   ¦   ¦       PdfObject.h
+¦       ¦       ¦   ¦   ¦       PdfObjectStream.h
+¦       ¦       ¦   ¦   ¦       PdfObjectStreamProvider.h
+¦       ¦       ¦   ¦   ¦       PdfOutlines.h
+¦       ¦       ¦   ¦   ¦       PdfPage.h
+¦       ¦       ¦   ¦   ¦       PdfPageCollection.h
+¦       ¦       ¦   ¦   ¦       PdfPainter.h
+¦       ¦       ¦   ¦   ¦       PdfPainterPath.h
+¦       ¦       ¦   ¦   ¦       PdfPainterTextObject.h
+¦       ¦       ¦   ¦   ¦       PdfPattern.h
+¦       ¦       ¦   ¦   ¦       PdfPatternDefinition.h
+¦       ¦       ¦   ¦   ¦       PdfPostScriptTokenizer.h
+¦       ¦       ¦   ¦   ¦       PdfPredefinedEncoding.h
+¦       ¦       ¦   ¦   ¦       PdfPredefinedToUnicodeCMap.h
+¦       ¦       ¦   ¦   ¦       PdfPushButton.h
+¦       ¦       ¦   ¦   ¦       PdfRadioButton.h
+¦       ¦       ¦   ¦   ¦       PdfReference.h
+¦       ¦       ¦   ¦   ¦       PdfResourceOperations.h
+¦       ¦       ¦   ¦   ¦       PdfResources.h
+¦       ¦       ¦   ¦   ¦       PdfSignature.h
+¦       ¦       ¦   ¦   ¦       PdfSigner.h
+¦       ¦       ¦   ¦   ¦       PdfSignerCms.h
+¦       ¦       ¦   ¦   ¦       PdfSigningContext.h
+¦       ¦       ¦   ¦   ¦       PdfStatefulEncrypt.h
+¦       ¦       ¦   ¦   ¦       PdfStreamedDocument.h
+¦       ¦       ¦   ¦   ¦       PdfString.h
+¦       ¦       ¦   ¦   ¦       PdfStringStream.h
+¦       ¦       ¦   ¦   ¦       PdfTextBox.h
+¦       ¦       ¦   ¦   ¦       PdfTextState.h
+¦       ¦       ¦   ¦   ¦       PdfTokenizer.h
+¦       ¦       ¦   ¦   ¦       PdfTrailer.h
+¦       ¦       ¦   ¦   ¦       PdfVariant.h
+¦       ¦       ¦   ¦   ¦       PdfVariantStack.h
+¦       ¦       ¦   ¦   ¦       PdfXMPPacket.h
+¦       ¦       ¦   ¦   ¦       PdfXObject.h
+¦       ¦       ¦   ¦   ¦       PdfXObjectForm.h
+¦       ¦       ¦   ¦   ¦       PdfXObjectPostScript.h
+¦       ¦       ¦   ¦   ¦       
+¦       ¦       ¦   ¦   +---optional
+¦       ¦       ¦   ¦           PdfConvert.h
+¦       ¦       ¦   ¦           PdfNames.h
+¦       ¦       ¦   ¦           PdfUtils.h
+¦       ¦       ¦   ¦           
+¦       ¦       ¦   +---utf8cpp
+¦       ¦       ¦       ¦   utf8.h
+¦       ¦       ¦       ¦   
+¦       ¦       ¦       +---utf8
+¦       ¦       ¦               checked.h
+¦       ¦       ¦               core.h
+¦       ¦       ¦               cpp11.h
+¦       ¦       ¦               cpp17.h
+¦       ¦       ¦               cpp20.h
+¦       ¦       ¦               unchecked.h
+¦       ¦       ¦               
+¦       ¦       +---lib
+¦       ¦       ¦   ¦   brotlicommon.lib
+¦       ¦       ¦   ¦   brotlidec.lib
+¦       ¦       ¦   ¦   brotlienc.lib
+¦       ¦       ¦   ¦   bz2.lib
+¦       ¦       ¦   ¦   charset.lib
+¦       ¦       ¦   ¦   date-tz.lib
+¦       ¦       ¦   ¦   fmt.lib
+¦       ¦       ¦   ¦   freetype.lib
+¦       ¦       ¦   ¦   harfbuzz-raster.lib
+¦       ¦       ¦   ¦   harfbuzz-subset.lib
+¦       ¦       ¦   ¦   harfbuzz-vector.lib
+¦       ¦       ¦   ¦   harfbuzz.lib
+¦       ¦       ¦   ¦   iconv.lib
+¦       ¦       ¦   ¦   jpeg.lib
+¦       ¦       ¦   ¦   libcrypto.lib
+¦       ¦       ¦   ¦   libpng16.lib
+¦       ¦       ¦   ¦   libssl.lib
+¦       ¦       ¦   ¦   libxml2.lib
+¦       ¦       ¦   ¦   lzma.lib
+¦       ¦       ¦   ¦   miniz.lib
+¦       ¦       ¦   ¦   podofo.lib
+¦       ¦       ¦   ¦   pugixml.lib
+¦       ¦       ¦   ¦   tiff.lib
+¦       ¦       ¦   ¦   turbojpeg.lib
+¦       ¦       ¦   ¦   utf8proc.lib
+¦       ¦       ¦   ¦   zlib.lib
+¦       ¦       ¦   ¦   
+¦       ¦       ¦   +---pkgconfig
+¦       ¦       ¦           bzip2.pc
+¦       ¦       ¦           fmt.pc
+¦       ¦       ¦           freetype2.pc
+¦       ¦       ¦           harfbuzz-raster.pc
+¦       ¦       ¦           harfbuzz-subset.pc
+¦       ¦       ¦           harfbuzz-vector.pc
+¦       ¦       ¦           harfbuzz.pc
+¦       ¦       ¦           libbrotlicommon.pc
+¦       ¦       ¦           libbrotlidec.pc
+¦       ¦       ¦           libbrotlienc.pc
+¦       ¦       ¦           libcrypto.pc
+¦       ¦       ¦           libjpeg.pc
+¦       ¦       ¦           liblzma.pc
+¦       ¦       ¦           libpng.pc
+¦       ¦       ¦           libpng16.pc
+¦       ¦       ¦           libpodofo.pc
+¦       ¦       ¦           libssl.pc
+¦       ¦       ¦           libtiff-4.pc
+¦       ¦       ¦           libturbojpeg.pc
+¦       ¦       ¦           libutf8proc.pc
+¦       ¦       ¦           libxml-2.0.pc
+¦       ¦       ¦           miniz.pc
+¦       ¦       ¦           openssl.pc
+¦       ¦       ¦           pugixml.pc
+¦       ¦       ¦           zlib.pc
+¦       ¦       ¦           
+¦       ¦       +---Program Files
+¦       ¦       ¦   +---Common Files
+¦       ¦       ¦       +---SSL
+¦       ¦       ¦               ct_log_list.cnf
+¦       ¦       ¦               ct_log_list.cnf.dist
+¦       ¦       ¦               openssl.cnf
+¦       ¦       ¦               openssl.cnf.dist
+¦       ¦       ¦               
+¦       ¦       +---share
+¦       ¦       ¦   +---brotli
+¦       ¦       ¦   ¦       copyright
+¦       ¦       ¦   ¦       usage
+¦       ¦       ¦   ¦       vcpkg.spdx.json
+¦       ¦       ¦   ¦       vcpkg_abi_info.txt
+¦       ¦       ¦   ¦       
+¦       ¦       ¦   +---bzip2
+¦       ¦       ¦   ¦       copyright
+¦       ¦       ¦   ¦       usage
+¦       ¦       ¦   ¦       vcpkg.spdx.json
+¦       ¦       ¦   ¦       vcpkg_abi_info.txt
+¦       ¦       ¦   ¦       
+¦       ¦       ¦   +---date
+¦       ¦       ¦   ¦       copyright
+¦       ¦       ¦   ¦       dateConfig.cmake
+¦       ¦       ¦   ¦       dateConfigVersion.cmake
+¦       ¦       ¦   ¦       dateTargets-debug.cmake
+¦       ¦       ¦   ¦       dateTargets-release.cmake
+¦       ¦       ¦   ¦       dateTargets.cmake
+¦       ¦       ¦   ¦       usage
+¦       ¦       ¦   ¦       vcpkg.spdx.json
+¦       ¦       ¦   ¦       vcpkg_abi_info.txt
+¦       ¦       ¦   ¦       
+¦       ¦       ¦   +---doc
+¦       ¦       ¦   ¦   +---xz
+¦       ¦       ¦   ¦       ¦   AUTHORS
+¦       ¦       ¦   ¦       ¦   COPYING
+¦       ¦       ¦   ¦       ¦   COPYING.0BSD
+¦       ¦       ¦   ¦       ¦   COPYING.GPLv2
+¦       ¦       ¦   ¦       ¦   faq.txt
+¦       ¦       ¦   ¦       ¦   history.txt
+¦       ¦       ¦   ¦       ¦   lzma-file-format.txt
+¦       ¦       ¦   ¦       ¦   NEWS
+¦       ¦       ¦   ¦       ¦   README
+¦       ¦       ¦   ¦       ¦   THANKS
+¦       ¦       ¦   ¦       ¦   xz-file-format.txt
+¦       ¦       ¦   ¦       ¦   
+¦       ¦       ¦   ¦       +---examples
+¦       ¦       ¦   ¦               00_README.txt
+¦       ¦       ¦   ¦               01_compress_easy.c
+¦       ¦       ¦   ¦               02_decompress.c
+¦       ¦       ¦   ¦               03_compress_custom.c
+¦       ¦       ¦   ¦               04_compress_easy_mt.c
+¦       ¦       ¦   ¦               11_file_info.c
+¦       ¦       ¦   ¦               Makefile
+¦       ¦       ¦   ¦               
+¦       ¦       ¦   +---fast-float
+¦       ¦       ¦   ¦       copyright
+¦       ¦       ¦   ¦       usage
+¦       ¦       ¦   ¦       vcpkg.spdx.json
+¦       ¦       ¦   ¦       vcpkg_abi_info.txt
+¦       ¦       ¦   ¦       
+¦       ¦       ¦   +---FastFloat
+¦       ¦       ¦   ¦       FastFloatConfig.cmake
+¦       ¦       ¦   ¦       FastFloatConfigVersion.cmake
+¦       ¦       ¦   ¦       fast_float-targets.cmake
+¦       ¦       ¦   ¦       
+¦       ¦       ¦   +---fmt
+¦       ¦       ¦   ¦       copyright
+¦       ¦       ¦   ¦       fmt-config-version.cmake
+¦       ¦       ¦   ¦       fmt-config.cmake
+¦       ¦       ¦   ¦       fmt-targets-debug.cmake
+¦       ¦       ¦   ¦       fmt-targets-release.cmake
+¦       ¦       ¦   ¦       fmt-targets.cmake
+¦       ¦       ¦   ¦       usage
+¦       ¦       ¦   ¦       vcpkg.spdx.json
+¦       ¦       ¦   ¦       vcpkg_abi_info.txt
+¦       ¦       ¦   ¦       
+¦       ¦       ¦   +---freetype
+¦       ¦       ¦   ¦       copyright
+¦       ¦       ¦   ¦       freetype-config-version.cmake
+¦       ¦       ¦   ¦       freetype-config.cmake
+¦       ¦       ¦   ¦       freetype-targets-debug.cmake
+¦       ¦       ¦   ¦       freetype-targets-release.cmake
+¦       ¦       ¦   ¦       freetype-targets.cmake
+¦       ¦       ¦   ¦       usage
+¦       ¦       ¦   ¦       vcpkg-cmake-wrapper.cmake
+¦       ¦       ¦   ¦       vcpkg.spdx.json
+¦       ¦       ¦   ¦       vcpkg_abi_info.txt
+¦       ¦       ¦   ¦       
+¦       ¦       ¦   +---harfbuzz
+¦       ¦       ¦   ¦       copyright
+¦       ¦       ¦   ¦       harfbuzzConfig.cmake
+¦       ¦       ¦   ¦       usage
+¦       ¦       ¦   ¦       vcpkg.spdx.json
+¦       ¦       ¦   ¦       vcpkg_abi_info.txt
+¦       ¦       ¦   ¦       
+¦       ¦       ¦   +---iconv
+¦       ¦       ¦   ¦       vcpkg-cmake-wrapper.cmake
+¦       ¦       ¦   ¦       
+¦       ¦       ¦   +---jpeg
+¦       ¦       ¦   ¦       vcpkg-cmake-wrapper.cmake
+¦       ¦       ¦   ¦       
+¦       ¦       ¦   +---libiconv
+¦       ¦       ¦   ¦       copyright
+¦       ¦       ¦   ¦       usage
+¦       ¦       ¦   ¦       vcpkg.spdx.json
+¦       ¦       ¦   ¦       vcpkg_abi_info.txt
+¦       ¦       ¦   ¦       
+¦       ¦       ¦   +---libjpeg-turbo
+¦       ¦       ¦   ¦       copyright
+¦       ¦       ¦   ¦       libjpeg-turboConfig.cmake
+¦       ¦       ¦   ¦       libjpeg-turboConfigVersion.cmake
+¦       ¦       ¦   ¦       libjpeg-turboTargets-debug.cmake
+¦       ¦       ¦   ¦       libjpeg-turboTargets-release.cmake
+¦       ¦       ¦   ¦       libjpeg-turboTargets.cmake
+¦       ¦       ¦   ¦       usage
+¦       ¦       ¦   ¦       vcpkg.spdx.json
+¦       ¦       ¦   ¦       vcpkg_abi_info.txt
+¦       ¦       ¦   ¦       
+¦       ¦       ¦   +---liblzma
+¦       ¦       ¦   ¦       copyright
+¦       ¦       ¦   ¦       liblzma-config-version.cmake
+¦       ¦       ¦   ¦       liblzma-config.cmake
+¦       ¦       ¦   ¦       liblzma-targets-debug.cmake
+¦       ¦       ¦   ¦       liblzma-targets-release.cmake
+¦       ¦       ¦   ¦       liblzma-targets.cmake
+¦       ¦       ¦   ¦       usage
+¦       ¦       ¦   ¦       vcpkg-cmake-wrapper.cmake
+¦       ¦       ¦   ¦       vcpkg.spdx.json
+¦       ¦       ¦   ¦       vcpkg_abi_info.txt
+¦       ¦       ¦   ¦       
+¦       ¦       ¦   +---libpng
+¦       ¦       ¦   ¦       copyright
+¦       ¦       ¦   ¦       libpng-config.cmake
+¦       ¦       ¦   ¦       libpng16-debug.cmake
+¦       ¦       ¦   ¦       libpng16-release.cmake
+¦       ¦       ¦   ¦       libpng16.cmake
+¦       ¦       ¦   ¦       usage
+¦       ¦       ¦   ¦       vcpkg.spdx.json
+¦       ¦       ¦   ¦       vcpkg_abi_info.txt
+¦       ¦       ¦   ¦       
+¦       ¦       ¦   +---libxml2
+¦       ¦       ¦   ¦       copyright
+¦       ¦       ¦   ¦       libxml2-config-version.cmake
+¦       ¦       ¦   ¦       libxml2-config.cmake
+¦       ¦       ¦   ¦       libxml2-export-debug.cmake
+¦       ¦       ¦   ¦       libxml2-export-release.cmake
+¦       ¦       ¦   ¦       libxml2-export.cmake
+¦       ¦       ¦   ¦       usage
+¦       ¦       ¦   ¦       vcpkg-cmake-wrapper.cmake
+¦       ¦       ¦   ¦       vcpkg.spdx.json
+¦       ¦       ¦   ¦       vcpkg_abi_info.txt
+¦       ¦       ¦   ¦       
+¦       ¦       ¦   +---miniz
+¦       ¦       ¦   ¦       copyright
+¦       ¦       ¦   ¦       minizConfig.cmake
+¦       ¦       ¦   ¦       minizConfigVersion.cmake
+¦       ¦       ¦   ¦       minizTargets-debug.cmake
+¦       ¦       ¦   ¦       minizTargets-release.cmake
+¦       ¦       ¦   ¦       minizTargets.cmake
+¦       ¦       ¦   ¦       vcpkg.spdx.json
+¦       ¦       ¦   ¦       vcpkg_abi_info.txt
+¦       ¦       ¦   ¦       
+¦       ¦       ¦   +---openssl
+¦       ¦       ¦   ¦       copyright
+¦       ¦       ¦   ¦       OpenSSLConfig.cmake
+¦       ¦       ¦   ¦       OpenSSLConfigVersion.cmake
+¦       ¦       ¦   ¦       usage
+¦       ¦       ¦   ¦       vcpkg-cmake-wrapper.cmake
+¦       ¦       ¦   ¦       vcpkg.spdx.json
+¦       ¦       ¦   ¦       vcpkg_abi_info.txt
+¦       ¦       ¦   ¦       
+¦       ¦       ¦   +---png
+¦       ¦       ¦   ¦       PNGConfig.cmake
+¦       ¦       ¦   ¦       PNGConfigVersion.cmake
+¦       ¦       ¦   ¦       PNGTargets-debug.cmake
+¦       ¦       ¦   ¦       PNGTargets-release.cmake
+¦       ¦       ¦   ¦       PNGTargets.cmake
+¦       ¦       ¦   ¦       vcpkg-cmake-wrapper.cmake
+¦       ¦       ¦   ¦       
+¦       ¦       ¦   +---podofo
+¦       ¦       ¦   ¦       copyright
+¦       ¦       ¦   ¦       podofo-config-version.cmake
+¦       ¦       ¦   ¦       podofo-config.cmake
+¦       ¦       ¦   ¦       podofo-targets-debug.cmake
+¦       ¦       ¦   ¦       podofo-targets-release.cmake
+¦       ¦       ¦   ¦       podofo-targets.cmake
+¦       ¦       ¦   ¦       usage
+¦       ¦       ¦   ¦       vcpkg.spdx.json
+¦       ¦       ¦   ¦       vcpkg_abi_info.txt
+¦       ¦       ¦   ¦       
+¦       ¦       ¦   +---pugixml
+¦       ¦       ¦   ¦       copyright
+¦       ¦       ¦   ¦       pugixml-config-version.cmake
+¦       ¦       ¦   ¦       pugixml-config.cmake
+¦       ¦       ¦   ¦       pugixml-targets-debug.cmake
+¦       ¦       ¦   ¦       pugixml-targets-release.cmake
+¦       ¦       ¦   ¦       pugixml-targets.cmake
+¦       ¦       ¦   ¦       vcpkg.spdx.json
+¦       ¦       ¦   ¦       vcpkg_abi_info.txt
+¦       ¦       ¦   ¦       
+¦       ¦       ¦   +---tiff
+¦       ¦       ¦   ¦       copyright
+¦       ¦       ¦   ¦       usage
+¦       ¦       ¦   ¦       vcpkg-cmake-wrapper.cmake
+¦       ¦       ¦   ¦       vcpkg.spdx.json
+¦       ¦       ¦   ¦       vcpkg_abi_info.txt
+¦       ¦       ¦   ¦       
+¦       ¦       ¦   +---unofficial-brotli
+¦       ¦       ¦   ¦       unofficial-brotli-config-debug.cmake
+¦       ¦       ¦   ¦       unofficial-brotli-config-release.cmake
+¦       ¦       ¦   ¦       unofficial-brotli-config.cmake
+¦       ¦       ¦   ¦       
+¦       ¦       ¦   +---unofficial-utf8proc
+¦       ¦       ¦   ¦       unofficial-utf8proc-config.cmake
+¦       ¦       ¦   ¦       
+¦       ¦       ¦   +---utf8cpp
+¦       ¦       ¦   ¦       utf8cppConfig.cmake
+¦       ¦       ¦   ¦       utf8cppConfigVersion.cmake
+¦       ¦       ¦   ¦       utf8cppTargets.cmake
+¦       ¦       ¦   ¦       
+¦       ¦       ¦   +---utf8proc
+¦       ¦       ¦   ¦       copyright
+¦       ¦       ¦   ¦       utf8proc-config-version.cmake
+¦       ¦       ¦   ¦       utf8proc-config.cmake
+¦       ¦       ¦   ¦       utf8proc-targets-debug.cmake
+¦       ¦       ¦   ¦       utf8proc-targets-release.cmake
+¦       ¦       ¦   ¦       utf8proc-targets.cmake
+¦       ¦       ¦   ¦       vcpkg.spdx.json
+¦       ¦       ¦   ¦       vcpkg_abi_info.txt
+¦       ¦       ¦   ¦       
+¦       ¦       ¦   +---utfcpp
+¦       ¦       ¦   ¦       copyright
+¦       ¦       ¦   ¦       vcpkg.spdx.json
+¦       ¦       ¦   ¦       vcpkg_abi_info.txt
+¦       ¦       ¦   ¦       
+¦       ¦       ¦   +---vcpkg-cmake
+¦       ¦       ¦   ¦       copyright
+¦       ¦       ¦   ¦       vcpkg-port-config.cmake
+¦       ¦       ¦   ¦       vcpkg.spdx.json
+¦       ¦       ¦   ¦       vcpkg_abi_info.txt
+¦       ¦       ¦   ¦       vcpkg_cmake_build.cmake
+¦       ¦       ¦   ¦       vcpkg_cmake_configure.cmake
+¦       ¦       ¦   ¦       vcpkg_cmake_install.cmake
+¦       ¦       ¦   ¦       
+¦       ¦       ¦   +---vcpkg-cmake-config
+¦       ¦       ¦   ¦       copyright
+¦       ¦       ¦   ¦       vcpkg-port-config.cmake
+¦       ¦       ¦   ¦       vcpkg.spdx.json
+¦       ¦       ¦   ¦       vcpkg_abi_info.txt
+¦       ¦       ¦   ¦       vcpkg_cmake_config_fixup.cmake
+¦       ¦       ¦   ¦       
+¦       ¦       ¦   +---vcpkg-cmake-get-vars
+¦       ¦       ¦   ¦   ¦   cmake-get-vars.cmake.in
+¦       ¦       ¦   ¦   ¦   copyright
+¦       ¦       ¦   ¦   ¦   vcpkg-port-config.cmake
+¦       ¦       ¦   ¦   ¦   vcpkg.spdx.json
+¦       ¦       ¦   ¦   ¦   vcpkg_abi_info.txt
+¦       ¦       ¦   ¦   ¦   vcpkg_cmake_get_vars.cmake
+¦       ¦       ¦   ¦   ¦   
+¦       ¦       ¦   ¦   +---cmake_get_vars
+¦       ¦       ¦   ¦           CMakeLists.txt
+¦       ¦       ¦   ¦           
+¦       ¦       ¦   +---vcpkg-tool-meson
+¦       ¦       ¦   ¦       adjust-args.patch
+¦       ¦       ¦   ¦       adjust-python-dep.patch
+¦       ¦       ¦   ¦       copyright
+¦       ¦       ¦   ¦       meson-56879d5.diff
+¦       ¦       ¦   ¦       meson-intl.patch
+¦       ¦       ¦   ¦       meson.template.in
+¦       ¦       ¦   ¦       remove-pkgconfig-specialization.patch
+¦       ¦       ¦   ¦       vcpkg-port-config.cmake
+¦       ¦       ¦   ¦       vcpkg.spdx.json
+¦       ¦       ¦   ¦       vcpkg_abi_info.txt
+¦       ¦       ¦   ¦       vcpkg_configure_meson.cmake
+¦       ¦       ¦   ¦       vcpkg_install_meson.cmake
+¦       ¦       ¦   ¦       
+¦       ¦       ¦   +---zlib
+¦       ¦       ¦           copyright
+¦       ¦       ¦           usage
+¦       ¦       ¦           vcpkg-cmake-wrapper.cmake
+¦       ¦       ¦           vcpkg.spdx.json
+¦       ¦       ¦           vcpkg_abi_info.txt
+¦       ¦       ¦           
+¦       ¦       +---tools
+¦       ¦           +---brotli
+¦       ¦           ¦       brotli.exe
+¦       ¦           ¦       brotlicommon.dll
+¦       ¦           ¦       brotlidec.dll
+¦       ¦           ¦       brotlienc.dll
+¦       ¦           ¦       
+¦       ¦           +---bzip2
+¦       ¦           ¦       bzip2.exe
+¦       ¦           ¦       bzip2recover.exe
+¦       ¦           ¦       
+¦       ¦           +---libiconv
+¦       ¦               +---bin
+¦       ¦               ¦       iconv-2.dll
+¦       ¦               ¦       iconv.exe
+¦       ¦               ¦       
+¦       ¦               +---debug
+¦       ¦                   +---bin
+¦       ¦                           iconv-2.dll
+¦       ¦                           iconv.exe
+¦       ¦                           
+¦       +---WriterTests.dir
+¦       ¦   +---Debug
+¦       ¦       ¦   content_stream_composer.obj
+¦       ¦       ¦   core_coordinate_adapter.obj
+¦       ¦       ¦   font_resource_resolver.obj
+¦       ¦       ¦   output_contract_validator.obj
+¦       ¦       ¦   output_file_sink.obj
+¦       ¦       ¦   page_render_planner.obj
+¦       ¦       ¦   pdf_object_graph_builder.obj
+¦       ¦       ¦   pdf_serializer.obj
+¦       ¦       ¦   pdf_writer.obj
+¦       ¦       ¦   vc143.pdb
+¦       ¦       ¦   WriterTests.exe.recipe
+¦       ¦       ¦   WriterTests.ilk
+¦       ¦       ¦   writer_diagnostics.obj
+¦       ¦       ¦   writer_facade.obj
+¦       ¦       ¦   writer_tests.obj
+¦       ¦       ¦   
+¦       ¦       +---WriterTests.tlog
+¦       ¦               CL.command.1.tlog
+¦       ¦               Cl.items.tlog
+¦       ¦               CL.read.1.tlog
+¦       ¦               CL.write.1.tlog
+¦       ¦               CustomBuild.command.1.tlog
+¦       ¦               CustomBuild.read.1.tlog
+¦       ¦               CustomBuild.write.1.tlog
+¦       ¦               link.command.1.tlog
+¦       ¦               link.read.1.tlog
+¦       ¦               link.secondary.1.tlog
+¦       ¦               link.write.1.tlog
+¦       ¦               WriterTests.lastbuildstate
+¦       ¦               
+¦       +---x64
+¦           +---Debug
+¦               +---ALL_BUILD
+¦               ¦   ¦   ALL_BUILD.recipe
+¦               ¦   ¦   
+¦               ¦   +---ALL_BUILD.tlog
+¦               ¦           ALL_BUILD.lastbuildstate
+¦               ¦           CustomBuild.command.1.tlog
+¦               ¦           CustomBuild.read.1.tlog
+¦               ¦           CustomBuild.write.1.tlog
+¦               ¦           
+¦               +---ZERO_CHECK
+¦                   ¦   ZERO_CHECK.recipe
+¦                   ¦   
+¦                   +---ZERO_CHECK.tlog
+¦                           CustomBuild.command.1.tlog
+¦                           CustomBuild.read.1.tlog
+¦                           CustomBuild.write.1.tlog
+¦                           ZERO_CHECK.lastbuildstate
+¦                           
++---build-local
++---include
+¦   +---core
+¦   ¦   +---d2p
+¦   ¦   ¦       DocumentData.h
+¦   ¦   ¦       FontCatalogResolver.h
+¦   ¦   ¦       FontManager.h
+¦   ¦   ¦       ImageLayoutCalculator.h
+¦   ¦   ¦       LayoutEngine.h
+¦   ¦   ¦       PageManager.h
+¦   ¦   ¦       ParagraphLineBreaker.h
+¦   ¦   ¦       TableLayoutCalculator.h
+¦   ¦   ¦       TextLayoutCalculator.h
+¦   ¦   ¦       TextTokenizer.h
+¦   ¦   ¦       
+¦   ¦   +---p2d
+¦   +---readers
+¦   ¦   +---d2p
+¦   ¦   ¦       DocxReader.h
+¦   ¦   ¦       DocxUnzipper.h
+¦   ¦   ¦       docx_internal.h
+¦   ¦   ¦       docx_numbering.h
+¦   ¦   ¦       docx_paragraphs.h
+¦   ¦   ¦       docx_sections.h
+¦   ¦   ¦       docx_styles.h
+¦   ¦   ¦       docx_tables.h
+¦   ¦   ¦       IDocumentReader.h
+¦   ¦   ¦       
+¦   ¦   +---p2d
+¦   +---writers
+¦       +---d2p
+¦       ¦       ContentStreamComposer.h
+¦       ¦       CoreCoordinateAdapter.h
+¦       ¦       FontResourceResolver.h
+¦       ¦       IDocumentWriter.h
+¦       ¦       OutputContractValidator.h
+¦       ¦       OutputFileSink.h
+¦       ¦       PageRenderPlanner.h
+¦       ¦       PdfObjectGraphBuilder.h
+¦       ¦       PdfSerializer.h
+¦       ¦       PdfWriter.h
+¦       ¦       RenderPlan.h
+¦       ¦       WriterDiagnostics.h
+¦       ¦       WriterFacade.h
+¦       ¦       
+¦       +---p2d
++---script-project
+¦       archive.txt
+¦       build guide.txt
+¦       challenge.txt
+¦       core-debug.md
+¦       corelogic.md
+¦       core_logic.md
+¦       core_optimized.md
+¦       Ecma Office Open XML Part 1 - Fundamentals And Markup Language Reference.pdf
+¦       Ecma Office Open XML Part 2 - Open Packaging Conventions.pdf
+¦       font strategy.md
+¦       pdf_to_docx_roadmap.md
+¦       reader_tech_debt_roadmap.md
+¦       roadmap_feature_paper.md
+¦       roadmap_xml.md
+¦       script.txt
+¦       step.txt
+¦       structur.txt
+¦       writer_tech_roadmap_phase1.md
+¦       
++---src
+¦   +---core
+¦   ¦   +---d2p
+¦   ¦   ¦       font_catalog_resolver.cpp
+¦   ¦   ¦       font_manager.cpp
+¦   ¦   ¦       image_layout_calculator.cpp
+¦   ¦   ¦       layout_engine.cpp
+¦   ¦   ¦       page_manager.cpp
+¦   ¦   ¦       paragraph_line_breaker.cpp
+¦   ¦   ¦       table_layout_calculator.cpp
+¦   ¦   ¦       text_layout_calculator.cpp
+¦   ¦   ¦       text_tokenizer.cpp
+¦   ¦   ¦       
+¦   ¦   +---p2d
+¦   +---readers
+¦   ¦   +---d2p
+¦   ¦   ¦       docx_internal.cpp
+¦   ¦   ¦       docx_numbering.cpp
+¦   ¦   ¦       docx_paragraphs.cpp
+¦   ¦   ¦       docx_reader.cpp
+¦   ¦   ¦       docx_sections.cpp
+¦   ¦   ¦       docx_styles.cpp
+¦   ¦   ¦       docx_tables.cpp
+¦   ¦   ¦       docx_unzip.cpp
+¦   ¦   ¦       
+¦   ¦   +---p2d
+¦   +---writers
+¦       +---d2p
+¦       ¦       content_stream_composer.cpp
+¦       ¦       core_coordinate_adapter.cpp
+¦       ¦       docx_writers.cpp
+¦       ¦       font_resource_resolver.cpp
+¦       ¦       output_contract_validator.cpp
+¦       ¦       output_file_sink.cpp
+¦       ¦       page_render_planner.cpp
+¦       ¦       pdf_object_graph_builder.cpp
+¦       ¦       pdf_serializer.cpp
+¦       ¦       pdf_writer.cpp
+¦       ¦       writer_diagnostics.cpp
+¦       ¦       writer_facade.cpp
+¦       ¦       
+¦       +---p2d
++---tests
+¦   ¦   writer_tests.cpp
+¦   ¦   
+¦   +---fixtures
+¦           sample.jpg
+¦           sample.png
+¦           
++---test_data
+    ¦   BM.01-QT.XN.202-Carcinoma nguyên phát ? CTC trên m?u khoét chóp CTC.docx
+    ¦   BM.01-QT.XN.202-Carcinoma nguyên phát ? CTC trên m?u khoét chóp CTC.pdf
+    ¦   BM.01-QT.XN.203-Carcinoma nguyên phát ? CTC trên b?nh ph?m c?t t? cung.docx
+    ¦   BM.01-QT.XN.203-Carcinoma nguyên phát ? CTC trên b?nh ph?m c?t t? cung.pdf
+    ¦   BM.01-QT.XN.204-B?nh ph?m ph?u thu?t sarcoma ? t? cung.docx
+    ¦   BM.01-QT.XN.204-B?nh ph?m ph?u thu?t sarcoma ? t? cung.pdf
+    ¦   BM.01-QT.XN.205-B?nh ph?m ph?u thu?t u ác tính c?a nguyên bào nuôi thai kì.docx
+    ¦   BM.01-QT.XN.206-B?nh ph?m ph?u thu?t c?a carcinoma và carcinosarcoma ? NMTC.docx
+    ¦   BM.01-QT.XN.208-B?nh ph?m ph?u thu?t b?nh lí ác tính nguyên phát ? ODT, BT, PM.docx
+    ¦   
+    +---log
+    ¦       layout_execution.log
+    ¦       
+    +---unzip
+        +---BM.01-QT.XN.202-Carcinoma nguyên phát ? CTC trên m?u khoét chóp CTC
+        ¦   ¦   [Content_Types].xml
+        ¦   ¦   
+        ¦   +---customXml
+        ¦   ¦   ¦   item1.xml
+        ¦   ¦   ¦   itemProps1.xml
+        ¦   ¦   ¦   
+        ¦   ¦   +---_rels
+        ¦   ¦           item1.xml.rels
+        ¦   ¦           
+        ¦   +---docProps
+        ¦   ¦       app.xml
+        ¦   ¦       core.xml
+        ¦   ¦       
+        ¦   +---word
+        ¦   ¦   ¦   document.xml
+        ¦   ¦   ¦   endnotes.xml
+        ¦   ¦   ¦   fontTable.xml
+        ¦   ¦   ¦   footer1.xml
+        ¦   ¦   ¦   footnotes.xml
+        ¦   ¦   ¦   numbering.xml
+        ¦   ¦   ¦   settings.xml
+        ¦   ¦   ¦   styles.xml
+        ¦   ¦   ¦   webSettings.xml
+        ¦   ¦   ¦   
+        ¦   ¦   +---glossary
+        ¦   ¦   ¦   ¦   document.xml
+        ¦   ¦   ¦   ¦   fontTable.xml
+        ¦   ¦   ¦   ¦   settings.xml
+        ¦   ¦   ¦   ¦   styles.xml
+        ¦   ¦   ¦   ¦   webSettings.xml
+        ¦   ¦   ¦   ¦   
+        ¦   ¦   ¦   +---_rels
+        ¦   ¦   ¦           document.xml.rels
+        ¦   ¦   ¦           
+        ¦   ¦   +---theme
+        ¦   ¦   ¦       theme1.xml
+        ¦   ¦   ¦       
+        ¦   ¦   +---_rels
+        ¦   ¦           document.xml.rels
+        ¦   ¦           
+        ¦   +---_rels
+        ¦           .rels
+        ¦           
+        +---BM.01-QT.XN.203-Carcinoma nguyên phát ? CTC trên b?nh ph?m c?t t? cung
+            ¦   [Content_Types].xml
+            ¦   
+            +---customXml
+            ¦   ¦   item1.xml
+            ¦   ¦   itemProps1.xml
+            ¦   ¦   
+            ¦   +---_rels
+            ¦           item1.xml.rels
+            ¦           
+            +---docProps
+            ¦       app.xml
+            ¦       core.xml
+            ¦       
+            +---word
+            ¦   ¦   document.xml
+            ¦   ¦   endnotes.xml
+            ¦   ¦   fontTable.xml
+            ¦   ¦   footer1.xml
+            ¦   ¦   footnotes.xml
+            ¦   ¦   numbering.xml
+            ¦   ¦   settings.xml
+            ¦   ¦   styles.xml
+            ¦   ¦   webSettings.xml
+            ¦   ¦   
+            ¦   +---glossary
+            ¦   ¦   ¦   document.xml
+            ¦   ¦   ¦   fontTable.xml
+            ¦   ¦   ¦   settings.xml
+            ¦   ¦   ¦   styles.xml
+            ¦   ¦   ¦   webSettings.xml
+            ¦   ¦   ¦   
+            ¦   ¦   +---_rels
+            ¦   ¦           document.xml.rels
+            ¦   ¦           
+            ¦   +---theme
+            ¦   ¦       theme1.xml
+            ¦   ¦       
+            ¦   +---_rels
+            ¦           document.xml.rels
+            ¦           
+            +---_rels
                     .rels
                     

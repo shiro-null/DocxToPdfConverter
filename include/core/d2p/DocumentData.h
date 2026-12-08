@@ -2,48 +2,71 @@
 #include <string>
 #include <vector>
 #include <variant>
+#include <unordered_map>
+#include <cstddef>
 
 namespace CoreLogic {
 
     // ========================================================
-    // PHẦN 1: DỮ LIỆU ĐẦU VÀO (TỪ TRÌNH ĐỌC MÃ XML)
+    // PHẦN 1: HỆ THỐNG NHẬT KÝ VÀ CHẨN ĐOÁN LỖI LAYOUT
     // ========================================================
 
-    // ============================================
-    // MỚI THÊM VÀO: CẤU HÌNH KÍCH THƯỚC VÀ LỀ TRANG
-    // ============================================
-    struct PageSetup {
-        enum class PageOrientation { Portrait, Landscape };
-
-        // Kích thước khổ giấy chuẩn A4 tính theo điểm (Points): 595.28 x 841.89 pt
-        float page_width_in_points = 595.28f;
-        float page_height_in_points = 841.89f;
-
-        // Lề bốn bên của trang giấy (Mặc định 1 inch = 72.0 points)
-        float margin_left_in_points = 72.0f;
-        float margin_right_in_points = 72.0f;
-        float margin_top_in_points = 72.0f;
-        float margin_bottom_in_points = 72.0f;
-
-        // ============================================
-        // MỚI THÊM VÀO: HƯỚNG TRANG, LỀ GUTTER, KHOẢNG CÁCH ĐẦU/CHÂN TRANG
-        // ============================================
-        PageOrientation orientation = PageOrientation::Portrait;
-        float gutter_in_points = 0.0f;           // w:pgMar w:gutter
-        float header_distance_in_points = 0.0f;  // w:pgMar w:header (khoảng cách từ mép tới đầu trang)
-        float footer_distance_in_points = 0.0f;  // w:pgMar w:footer
-        int column_count = 1;                    // w:cols w:num
+    enum class DiagnosticSeverityLevel {
+        Information,
+        Warning,
+        Error,
+        Critical
     };
 
-    // ============================================
-    // MỚI THÊM VÀO: NGẮT PHẦN (SECTION BREAK)
-    // Đánh dấu ranh giới giữa hai phần, kèm cấu hình trang của phần mới.
-    // ============================================
+    struct LayoutDiagnosticRecord {
+        DiagnosticSeverityLevel severity_level = DiagnosticSeverityLevel::Information;
+        std::string component_name = "";
+        std::string error_message = "";
+        std::size_t page_index = 0;
+        float coordinate_x = 0.0f;
+        float coordinate_y = 0.0f;
+    };
+
+    // ========================================================
+    // PHẦN 2: DỮ LIỆU ĐẦU VÀO TỪ BỘ BÓC TÁCH XML (DOCX READER)
+    // ========================================================
+
+    using DynamicAttributeValue = std::variant<bool, int, float, std::string>;
+    using DynamicAttributeMap = std::unordered_map<std::string, DynamicAttributeValue>;
+
+    struct PageSetup {
+        enum class PageOrientation { 
+            Portrait, 
+            Landscape 
+        };
+
+        // Kích thước khổ giấy tính theo điểm (Points). Bằng 0.0f bắt buộc Reader phải nạp từ XML.
+        float page_width_in_points = 0.0f;
+        float page_height_in_points = 0.0f;
+
+        // Lề bốn bên của trang giấy tính theo điểm. Bằng 0.0f bắt buộc Reader phải nạp từ XML.
+        float margin_left_in_points = 0.0f;
+        float margin_right_in_points = 0.0f;
+        float margin_top_in_points = 0.0f;
+        float margin_bottom_in_points = 0.0f;
+
+        PageOrientation orientation = PageOrientation::Portrait;
+        float gutter_in_points = 0.0f;
+        float header_distance_in_points = 0.0f;
+        float footer_distance_in_points = 0.0f;
+        int column_count = 1;
+        DynamicAttributeMap extension_attributes;
+    };
+
     struct HeaderFooterReference {
-        enum class ReferenceType { Default, First, Even };
+        enum class ReferenceType { 
+            Default, 
+            First, 
+            Even 
+        };
 
         ReferenceType reference_type = ReferenceType::Default;
-        std::string relationship_id;
+        std::string relationship_id = "";
     };
 
     struct InputSectionBreak {
@@ -60,36 +83,61 @@ namespace CoreLogic {
         Baseline, Superscript, Subscript
     };
 
+    enum class DynamicFieldType {
+        None,
+        PageNumber,
+        TotalPages,
+        SectionPages
+    };
+
     struct InputTextRun {
-        std::string text_content;
-        std::string font_family = "Helvetica"; // ĐỔI TỪ "Arial" SANG "Helvetica"
-        float font_size = 12.0f;
+        std::string text_content = "";
+        
+        // Tuyệt đối không gán phông chữ mặc định. Phải nạp từ rFonts hoặc Stylesheet.
+        std::string font_family = "";
+        
+        // Kích thước phông chữ tính theo điểm. Bằng 0.0f nếu XML thiếu thẻ w:sz.
+        float font_size = 0.0f;
+        
         bool is_bold = false;
         bool is_italic = false;
         bool is_underline = false;
 
-        // ============================================
-        // MỚI THÊM VÀO: ĐỊNH DẠNG RUN Ở MỨC KÝ TỰ
-        // ============================================
         UnderlineStyle underline_style = UnderlineStyle::None;
-        bool is_strikethrough = false;   // w:strike / w:dstrike
-        bool is_small_caps = false;      // w:smallCaps
-        bool is_all_caps = false;        // w:caps
-        std::string text_color;          // Mã hex "#RRGGBB" hoặc rỗng (w:color)
-        std::string highlight_color;     // Tên màu đánh dấu (w:highlight) hoặc rỗng
-        VerticalAlignment vertical_alignment = VerticalAlignment::Baseline; // w:vertAlign
-        float character_spacing_in_points = 0.0f; // w:spacing (twips -> points)
-        float baseline_shift_in_points = 0.0f; // w:position (half-points -> points)
-        std::string shading_fill; // w:shd @w:fill
-        float kern_in_points = 0.0f; // w:kern
-        std::string complex_script_font;
+        bool is_strikethrough = false;
+        bool is_small_caps = false;
+        bool is_all_caps = false;
+        std::string text_color = "";
+        std::string highlight_color = "";
+        VerticalAlignment vertical_alignment = VerticalAlignment::Baseline;
+        float character_spacing_in_points = 0.0f;
+        float baseline_shift_in_points = 0.0f;
+        std::string shading_fill = "";
+        float kern_in_points = 0.0f;
+        std::string complex_script_font = "";
         float complex_script_font_size = 0.0f;
-        std::string language; // w:lang @w:val
+        std::string language = "";
+        DynamicFieldType dynamic_field_type = DynamicFieldType::None;
+        std::string dynamic_field_instruction = "";
+        DynamicAttributeMap extension_attributes;
     };
 
     struct TabStop {
-        enum class AlignmentType { Left, Center, Right, Decimal, Bar };
-        enum class LeaderType { None, Dot, Hyphen, Underscore, MiddleDot };
+        enum class AlignmentType { 
+            Left, 
+            Center, 
+            Right, 
+            Decimal, 
+            Bar 
+        };
+        
+        enum class LeaderType { 
+            None, 
+            Dot, 
+            Hyphen, 
+            Underscore, 
+            MiddleDot 
+        };
 
         float position_in_points = 0.0f;
         AlignmentType alignment_type = AlignmentType::Left;
@@ -99,7 +147,7 @@ namespace CoreLogic {
     struct ParagraphBorder {
         bool has_border = false;
         float thickness_in_points = 0.0f;
-        std::string color;
+        std::string color = "";
     };
 
     struct ParagraphBorders {
@@ -110,49 +158,56 @@ namespace CoreLogic {
     };
 
     struct ParagraphFormat {
-        enum class AlignmentType { Left, Center, Right, Justify };
-        enum class LineSpacingRule { Proportional, Exact, AtLeast };
+        enum class AlignmentType { 
+            Left, 
+            Center, 
+            Right, 
+            Justify 
+        };
+        
+        enum class LineSpacingRule { 
+            Proportional, 
+            Exact, 
+            AtLeast 
+        };
 
         AlignmentType alignment_type = AlignmentType::Left;
-        float line_spacing_multiplier = 1.0f;
+        
+        // Hệ số dãn dòng nạp từ w:spacing. Bằng 0.0f nghĩa là không có cấu hình từ file.
+        float line_spacing_multiplier = 0.0f;
         LineSpacingRule line_spacing_rule = LineSpacingRule::Proportional;
         float line_spacing_in_points = 0.0f;
         
-        // Khoảng cách đoạn văn (Space Before / Space After)
         float space_before_in_points = 0.0f;
         float space_after_in_points = 0.0f;
         
-        // Chống dòng mồ côi
-        bool widow_orphan_control = true; 
+        bool widow_orphan_control = false; 
         
-        // Thụt đầu dòng (Indentation)
-        float indent_left_in_points = 0.0f;       // Thụt vô nguyên đoạn
-        float indent_first_line_in_points = 0.0f; // Thụt vô dòng đầu tiên
+        float indent_left_in_points = 0.0f;
+        float indent_first_line_in_points = 0.0f;
 
-        // ============================================
-        // MỚI THÊM VÀO: BỔ SUNG CHO DANH SÁCH (BULLETS & NUMBERING)
-        // ============================================
         bool is_list_item = false;
-        std::string list_prefix_text = "";        // Ký tự nhãn (Ví dụ: "1. ", "• ")
-        float hanging_indent_in_points = 0.0f;    // Thụt lề treo cho nhãn
+        std::string list_prefix_text = "";
+        float hanging_indent_in_points = 0.0f;
 
-        // ============================================
-        // MỚI THÊM VÀO: ĐIỀU KHIỂN NGẮT TRANG VÀ GIỮ DÒNG
-        // ============================================
-        bool page_break_before = false;    // w:pageBreakBefore (bắt đầu trang mới)
-        bool page_break_after = false;     // w:br type="page" xuất hiện trong đoạn
-        bool keep_with_next = false;       // w:keepNext
-        bool keep_lines = true;            // w:keepLines
+        bool page_break_before = false;
+        bool page_break_after = false;
+        bool keep_with_next = false;
+        bool keep_lines = false;
 
-        // ============================================
-        // MỚI THÊM VÀO: TAB STOP
-        // ============================================
         std::vector<TabStop> tab_stops;
 
-        std::string shading_fill;
+        // Khoảng cách Tab mặc định nạp từ word/settings.xml (w:defaultTabStop).
+        // Bằng 0.0f nghĩa là tài liệu không khai báo, Core sẽ báo lỗi thay vì bịa số 36pt.
+        float default_tab_stop_interval_in_points = 0.0f;
+
+        std::string shading_fill = "";
         ParagraphBorders borders;
         int outline_level = -1;
         bool contextual_spacing = false;
+        float indent_right_in_points = 0.0f;
+        std::string style_identifier = "";
+        DynamicAttributeMap extension_attributes;
     };
 
     struct InputParagraph {
@@ -160,13 +215,16 @@ namespace CoreLogic {
         std::vector<InputTextRun> text_runs;
     };
 
-    // ============================================
-    // CẬP NHẬT: BỔ SUNG CĂN LỀ VÀ KHOẢNG HỞ CHO HÌNH ẢNH
-    // ============================================
     struct InputImage {
-        enum class WrapType { None, Square, Tight, Through, TopBottom };
+        enum class WrapType { 
+            None, 
+            Square, 
+            Tight, 
+            Through, 
+            TopBottom 
+        };
 
-        std::string image_file_path; 
+        std::string image_file_path = ""; 
         float width_in_points = 0.0f;         
         float height_in_points = 0.0f;
         
@@ -178,17 +236,15 @@ namespace CoreLogic {
         float offset_x_in_points = 0.0f;
         float offset_y_in_points = 0.0f;
         float rotation_degrees = 0.0f;
+        DynamicAttributeMap extension_attributes;
     };
 
     struct DocumentBlock; 
 
-    // ============================================
-    // CẬP NHẬT: BỔ SUNG GỘP Ô VÀ LỀ ĐỆM CHO Ô BẢNG
-    // ============================================
     struct TableBorderEdge {
         bool has_border = false;
         float thickness_in_points = 0.0f;
-        std::string color;
+        std::string color = "";
     };
 
     struct TableBorders {
@@ -199,59 +255,67 @@ namespace CoreLogic {
     };
 
     struct TableCell {
-        enum class VerticalAlignment { Top, Middle, Bottom };
+        enum class VerticalAlignment { 
+            Top, 
+            Middle, 
+            Bottom 
+        };
 
         std::vector<DocumentBlock> cell_contents; 
         float width_in_points = 0.0f; 
         float width_percent = 0.0f;
         
-        // Thuộc tính gộp ô (Merge cells)
         int column_span = 1; 
         int row_span = 1;
 
-        // Khoảng đệm nội bộ ô (Cell Padding)
-        float padding_left_in_points = 4.0f;
-        float padding_right_in_points = 4.0f;
-        float padding_top_in_points = 4.0f;
-        float padding_bottom_in_points = 4.0f;
+        // Khoảng đệm nội bộ ô nạp từ w:tcMar hoặc w:tblCellMar. Bằng 0.0f nếu không có cấu hình.
+        float padding_left_in_points = 0.0f;
+        float padding_right_in_points = 0.0f;
+        float padding_top_in_points = 0.0f;
+        float padding_bottom_in_points = 0.0f;
+        
         VerticalAlignment vertical_alignment = VerticalAlignment::Top;
-        std::string shading_fill;
+        std::string shading_fill = "";
         TableBorders borders;
+        DynamicAttributeMap extension_attributes;
     };
 
     struct TableRow {
-        enum class HeightRule { Auto, AtLeast, Exact };
+        enum class HeightRule { 
+            Auto, 
+            AtLeast, 
+            Exact 
+        };
 
         std::vector<TableCell> table_cells;
         float height_in_points = 0.0f;
         HeightRule height_rule = HeightRule::Auto;
         bool is_header_row = false;
+        bool cannot_split_across_pages = false;
+        DynamicAttributeMap extension_attributes;
     };
 
-    // ============================================
-    // CẬP NHẬT: BỔ SUNG CĂN LỀ VÀ KHUNG CHO BẢNG
-    // ============================================
     struct InputTable {
-        enum class LayoutType { Fixed, Autofit };
+        enum class LayoutType { 
+            Fixed, 
+            Autofit 
+        };
 
         std::vector<TableRow> table_rows;
-        bool has_border_lines = true;
-        float border_line_thickness = 1.0f;
+        bool has_border_lines = false;
+        float border_line_thickness = 0.0f;
         
         ParagraphFormat::AlignmentType table_alignment = ParagraphFormat::AlignmentType::Center;
         float space_before_in_points = 0.0f;
         float space_after_in_points = 0.0f;
 
-        // ============================================
-        // MỚI THÊM VÀO: THỤT LỀ TRÁI CỦA BẢNG
-        // w:tblPr/w:tblInd (twips -> points)
-        // ============================================
         float table_indent_in_points = 0.0f;
-        std::string table_style_id;
+        std::string table_style_id = "";
         LayoutType layout_type = LayoutType::Fixed;
         std::vector<float> grid_column_widths;
         TableBorders borders;
         float cell_spacing = 0.0f;
+        DynamicAttributeMap extension_attributes;
     };
 
     struct DocumentBlock {
@@ -259,64 +323,105 @@ namespace CoreLogic {
     };
 
     struct HeaderFooterPart {
-        std::string part_name;
+        std::string part_name = "";
         HeaderFooterReference::ReferenceType reference_type = HeaderFooterReference::ReferenceType::Default;
         bool is_footer = false;
         std::vector<DocumentBlock> content;
+        std::string relationship_id = "";
     };
 
     struct DocumentDataInput {
-        PageSetup page_setup; // Bổ sung cấu hình trang vào dữ liệu đầu vào
+        PageSetup page_setup;
         std::vector<DocumentBlock> document_blocks;
         std::vector<HeaderFooterPart> header_footer_parts;
+        DynamicAttributeMap extension_attributes;
     };
 
     // ========================================================
-    // PHẦN 2: DỮ LIỆU ĐẦU RA (SAU KHI ĐÃ TÍNH TOÁN TỌA ĐỘ)
+    // PHẦN 3: DỮ LIỆU ĐẦU RA CHO BỘ XUẤT TẬP TIN PDF (WRITER)
     // ========================================================
 
+    enum class ContentBlockOrigin {
+        DocumentBody,
+        HeaderBand,
+        FooterBand
+    };
+
+    struct OutputRectangle {
+        float coordinate_x = 0.0f;
+        float coordinate_y = 0.0f;
+        float width_in_points = 0.0f;
+        float height_in_points = 0.0f;
+        std::string fill_color = "";
+    };
+
     struct OutputTextBlock {
-        // Coordinates are PDF points in a lower-left-origin space. Y is the text baseline.
-        std::string text_content;
-        std::string font_family;
-        float font_size;
-        bool is_bold;
-        bool is_italic;
-        bool is_underline;
-        float coordinate_x;
-        float coordinate_y;
+        std::string text_content = "";
+        std::string font_family = "";
+        float font_size = 0.0f;
+        bool is_bold = false;
+        bool is_italic = false;
+        bool is_underline = false;
+        
+        std::string text_color = "";
+        bool is_strikethrough = false;
+        float character_spacing_in_points = 0.0f;
+        
+        // Toạ độ đường chân chữ (Baseline)
+        float coordinate_x = 0.0f;
+        float coordinate_y = 0.0f;
+
+        // KÍCH THƯỚC CHIẾM DỤNG BẮT BUỘC: Dùng để chừa chỗ trống khi gặp lỗi
+        float layout_width_in_points = 0.0f;
+        float layout_height_in_points = 0.0f;
+
+        std::string font_file_path = "";
+        
+        // Xuất xứ khối chữ để phân loại rõ ràng, cấm tuyệt đối đoán mò toạ độ Y
+        ContentBlockOrigin block_origin = ContentBlockOrigin::DocumentBody;
+
+        // CỜ BÁO CHO WRITER: false = KHÔNG VẼ GLYPH, GIỮ NGUYÊN KHOẢNG TRỐNG TẠI TOẠ ĐỘ NÀY
+        bool is_layout_valid = true;
+        std::string diagnostic_error_message = "";
     };
 
     struct OutputImage {
-        // coordinate_x/coordinate_y identify the lower-left corner of the image rectangle.
-        std::string image_file_path;
-        float coordinate_x;
-        float coordinate_y;
-        float width_in_points;
-        float height_in_points;
+        std::string image_file_path = "";
+        float coordinate_x = 0.0f;
+        float coordinate_y = 0.0f;
+        float width_in_points = 0.0f;
+        float height_in_points = 0.0f;
+        float rotation_degrees = 0.0f;
+        bool is_floating = false;
+
+        // CỜ BÁO CHO WRITER KHI HÌNH ẢNH LỖI ĐỊNH DẠNG HOẶC MẤT TẬP TIN
+        bool is_layout_valid = true;
+        std::string diagnostic_error_message = "";
     };
 
     struct OutputLine {
-        // Both endpoints are expressed in the same lower-left-origin PDF coordinate space.
-        float start_coordinate_x;
-        float start_coordinate_y;
-        float end_coordinate_x;
-        float end_coordinate_y;
-        float line_thickness = 1.0f; 
+        float start_coordinate_x = 0.0f;
+        float start_coordinate_y = 0.0f;
+        float end_coordinate_x = 0.0f;
+        float end_coordinate_y = 0.0f;
+        float line_thickness = 0.0f; 
     };
 
     struct OutputPage {
-        // Bổ sung thông tin kích thước trang đầu ra để bộ xuất PDF dễ dàng sử dụng
-        float page_width_in_points = 595.28f;
-        float page_height_in_points = 841.89f;
+        float page_width_in_points = 0.0f;
+        float page_height_in_points = 0.0f;
 
         std::vector<OutputTextBlock> text_blocks;
         std::vector<OutputImage> image_blocks;
         std::vector<OutputLine> line_blocks; 
+        std::vector<OutputRectangle> rectangle_blocks;
     };
 
     struct DocumentDataOutput {
         std::vector<OutputPage> output_pages;
+        
+        // DANH SÁCH TOÀN BỘ CẢNH BÁO VÀ LỖI ĐƯỢC THU THẬP TỪ CORE ĐỂ WRITER/CLI HIỂN THỊ
+        std::vector<LayoutDiagnosticRecord> diagnostic_records;
     };
 
 } // Kết thúc không gian tên CoreLogic

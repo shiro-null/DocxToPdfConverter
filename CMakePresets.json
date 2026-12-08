@@ -1,24 +1,44 @@
 {
-  "version": 3,
-  "configurePresets": [
-    {
-      "name": "vs2022-debug-vcpkg",
-      "displayName": "VS2022 Debug + vcpkg",
-      "generator": "Visual Studio 17 2022",
-      "architecture": "x64",
-      "binaryDir": "${sourceDir}/build/vs2022-debug",
-      "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Debug",
-        "CMAKE_TOOLCHAIN_FILE": "C:/vcpkg/scripts/buildsystems/vcpkg.cmake",
-        "VCPKG_TARGET_TRIPLET": "x64-windows"
-      }
-    }
-  ],
-  "buildPresets": [
-    {
-      "name": "vs2022-debug-vcpkg",
-      "configurePreset": "vs2022-debug-vcpkg",
-      "configuration": "Debug"
-    }
-  ]
+    "version": 6,
+    "configurePresets": [
+        {
+         "name": "linux-debug",
+         "displayName": "Linux (Ninja + vcpkg)",
+         "generator": "Ninja",
+         "binaryDir": "${sourceDir}/build-linux",
+         "cacheVariables": {
+             "CMAKE_BUILD_TYPE": "Debug",
+             "CMAKE_TOOLCHAIN_FILE": "$env{HOME}/vcpkg/scripts/buildsystems/vcpkg.cmake"
+         },
+         "condition": {
+             "type": "equals",
+             "lhs": "${hostSystemName}",
+             "rhs": "Linux"
+         }
+        },
+        {
+            "name": "windows-debug",
+            "displayName": "Windows (VS2022 + vcpkg)",
+            "generator": "Visual Studio 17 2022",
+            "binaryDir": "${sourceDir}/build",
+            "cacheVariables": {
+                "CMAKE_TOOLCHAIN_FILE": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake"
+            },
+            "condition": {
+                "type": "equals",
+                "lhs": "${hostSystemName}",
+                "rhs": "Windows"
+            }
+        }
+    ],
+    "buildPresets": [
+        {
+            "name": "linux-build",
+            "configurePreset": "linux-debug"
+        },
+        {
+            "name": "windows-build",
+            "configurePreset": "windows-debug"
+        }
+    ]
 }
