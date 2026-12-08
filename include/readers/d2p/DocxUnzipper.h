@@ -1,12 +1,19 @@
 #pragma once
+
 #include <filesystem>
+#include <iostream>
+
+#include "readers/d2p/ReaderDiagnostics.h"
 
 namespace DocumentReaders {
-    // Gom vô class dạng Utility để quản lý, tránh hàm chạy rông ngoài namespace
+
     class DocxUnzipper {
     public:
-        // Khai báo hàm thực thi việc giải nén tệp tin DOCX.
-        // Giữ nguyên tên extract_docx để mày đỡ lú.
-        static bool extract_docx(const std::filesystem::path& docx_path, const std::filesystem::path& output_dir);
+        static bool extract_docx(
+            const std::filesystem::path& docx_file_path,
+            const std::filesystem::path& output_directory_path,
+            std::ostream& diagnostic_output_stream = std::cerr
+        );
     };
-}
+
+} // namespace DocumentReaders

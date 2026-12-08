@@ -17,7 +17,7 @@ if(NOT DEFINED CMAKE_TOOLCHAIN_FILE AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../v
     set(CMAKE_TOOLCHAIN_FILE "${CMAKE_CURRENT_SOURCE_DIR}/../vcpkg/scripts/buildsystems/vcpkg.cmake" CACHE STRING "" FORCE)
 endif()
 
-if(NOT DEFINED VCPKG_TARGET_TRIPLET)
+if(WIN32 AND NOT DEFINED VCPKG_TARGET_TRIPLET)
     set(VCPKG_TARGET_TRIPLET "x64-windows" CACHE STRING "" FORCE)
 endif()
 
@@ -48,6 +48,8 @@ add_executable(DocxToPdfConverter
     src/core/d2p/layout_engine.cpp
     src/readers/d2p/docx_reader.cpp
     src/readers/d2p/docx_unzip.cpp
+    src/readers/d2p/reader_diagnostics.cpp
+    src/readers/d2p/docx_settings.cpp
     ${WRITER_SOURCES}
     src/readers/d2p/docx_internal.cpp
     src/readers/d2p/docx_numbering.cpp
@@ -78,6 +80,8 @@ add_executable(DocxToPdfConverter
     src/core/d2p/layout_paginator.cpp
     include/core/d2p/LayoutEmitter.h
     src/core/d2p/layout_emitter.cpp
+    include/readers/d2p/LegacySymbolEncodingTable.h
+    src/readers/d2p/legacy_symbol_encoding_table.cpp
 )
 
 target_link_libraries(DocxToPdfConverter PRIVATE freetype harfbuzz::harfbuzz podofo::podofo miniz::miniz pugixml)

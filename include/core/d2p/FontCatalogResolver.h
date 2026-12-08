@@ -35,12 +35,13 @@ namespace CoreLogic {
     private:
         std::unordered_map<std::string, ResolvedFontFaceDescriptor> operating_system_font_catalog;
         bool is_catalog_initialized = false;
+        bool has_refreshed_from_operating_system_in_current_process = false;
         std::mutex catalog_mutex;
 
         FontCatalogResolver() = default;
         ~FontCatalogResolver() = default;
 
-        void initialize_catalog_if_needed_locked();
+        void initialize_catalog_if_needed_locked(bool bypass_disk_cache = false);
 
         bool try_find_exact_or_regular_locked(
             const std::string& font_family_name,
@@ -89,9 +90,16 @@ namespace CoreLogic {
             bool allow_substitution
         );
 
+        // Thu thập danh sách ứng viên phông chữ có độ phủ Unicode/Symbol rộng để kiểm tra glyph bằng FreeType
+        std::vector<ResolvedFontFaceDescriptor> collect_glyph_fallback_candidates(
+            bool is_bold,
+            bool is_italic
+        );
+
         // Cổng kiểm tra tình trạng bộ phông phổ thông cho tầng CLI Bootstrap (Core 100% offline)
         std::size_t get_indexed_font_count();
         std::filesystem::path get_assets_fonts_directory_path();
+        std::filesystem::path get_disk_cache_file_path() const;
         std::vector<std::string> get_missing_common_font_families();
         bool has_common_font_pack_ready();
     };

@@ -54,6 +54,24 @@ namespace CoreLogic {
         DynamicAttributeContainer extension_attributes;
     };
 
+    struct PaginatedFloatingTextBoxParagraph {
+        PaginatedParagraphFragment paragraph_fragment;
+        float anchor_offset_from_content_top_in_points = 0.0f;
+        int textbox_group_id = 0;
+        float offset_x_in_points = 0.0f;
+        float offset_y_in_points = 0.0f;
+        float box_width_in_points = 0.0f;
+        float box_height_in_points = 0.0f;
+        std::string relative_from_horizontal = "column";
+        std::string relative_from_vertical = "paragraph";
+        float inset_left_in_points = 0.0f;
+        float inset_right_in_points = 0.0f;
+        float inset_top_in_points = 0.0f;
+        float inset_bottom_in_points = 0.0f;
+        std::string align_horizontal;
+        std::string align_vertical;
+    };
+
     struct PaginatedTableCellFragment {
         std::size_t grid_column_start_index = 0;
         int column_span = 1;
@@ -130,6 +148,7 @@ namespace CoreLogic {
         NormalizedHeaderFooterSlots section_header_footer_slots;
         std::vector<PlacedContentBlock> placed_blocks;
         std::vector<PaginatedFloatingImage> floating_images;
+        std::vector<PaginatedFloatingTextBoxParagraph> floating_paragraphs;
         DynamicAttributeContainer section_extension_attributes;
     };
 

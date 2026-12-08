@@ -1,110 +1,40 @@
 #include "writers/d2p/FontResourceResolver.h"
+
 #include "writers/d2p/WriterDiagnostics.h"
+
 #include <podofo/podofo.h>
+
 #include <cstdlib>
 #include <stdexcept>
+#include <system_error>
 #include <vector>
-#include <filesystem>
-#include <iostream>
 
 namespace DocumentWriters {
-
 namespace {
-    std::filesystem::path find_operating_system_font_file_path(
-        const std::string& font_family_name,
-        bool is_bold,
-        bool is_italic
-    ) {
-        // Mặc định an toàn cho văn bản hành chính là Times New Roman
-        std::string target_font_file_name = "times.ttf";
 
-        if (font_family_name == "Times New Roman" || font_family_name == "Times") {
-            if (is_bold == true && is_italic == true) {
-                target_font_file_name = "timesbi.ttf";
-            } else if (is_bold == true) {
-                target_font_file_name = "timesbd.ttf";
-            } else if (is_italic == true) {
-                target_font_file_name = "timesi.ttf";
-            } else {
-                target_font_file_name = "times.ttf";
-            }
-        } else if (font_family_name == "Calibri") {
-            if (is_bold == true && is_italic == true) {
-                target_font_file_name = "calibriz.ttf";
-            } else if (is_bold == true) {
-                target_font_file_name = "calibrib.ttf";
-            } else if (is_italic == true) {
-                target_font_file_name = "calibrii.ttf";
-            } else {
-                target_font_file_name = "calibri.ttf";
-            }
-        } else if (font_family_name == "Tahoma") {
-            if (is_bold == true) {
-                target_font_file_name = "tahomabd.ttf";
-            } else {
-                target_font_file_name = "tahoma.ttf";
-            }
-        } else if (font_family_name == "Courier New" || font_family_name == "Courier") {
-            if (is_bold == true && is_italic == true) {
-                target_font_file_name = "courbi.ttf";
-            } else if (is_bold == true) {
-                target_font_file_name = "courbd.ttf";
-            } else if (is_italic == true) {
-                target_font_file_name = "couri.ttf";
-            } else {
-                target_font_file_name = "cour.ttf";
-            }
-        } else if (font_family_name == "Arial") {
-            if (is_bold == true && is_italic == true) {
-                target_font_file_name = "arialbi.ttf";
-            } else if (is_bold == true) {
-                target_font_file_name = "arialbd.ttf";
-            } else if (is_italic == true) {
-                target_font_file_name = "ariali.ttf";
-            } else {
-                target_font_file_name = "arial.ttf";
-            }
-        } else {
-            // Trường hợp tên phông lạ hoặc Helvetica, ưu tiên Times New Roman để chữ không bị nở to
-            if (is_bold == true && is_italic == true) {
-                target_font_file_name = "timesbi.ttf";
-            } else if (is_bold == true) {
-                target_font_file_name = "timesbd.ttf";
-            } else if (is_italic == true) {
-                target_font_file_name = "timesi.ttf";
-            } else {
-                target_font_file_name = "times.ttf";
-            }
-        }
-
-        #ifdef _WIN32
-        const char* windows_directory_environment_variable = std::getenv("WINDIR");
-        if (windows_directory_environment_variable != nullptr) {
-            std::filesystem::path font_directory_path = std::filesystem::path(windows_directory_environment_variable) / "Fonts";
-            std::filesystem::path full_font_file_path = font_directory_path / target_font_file_name;
-            if (std::filesystem::exists(full_font_file_path) == true) {
-                return full_font_file_path;
-            }
-            std::filesystem::path fallback_font_file_path = font_directory_path / "times.ttf";
-            if (std::filesystem::exists(fallback_font_file_path) == true) {
-                return fallback_font_file_path;
-            }
-        }
-        #endif
-
-        return {};
+std::string bundled_font_file_name(bool bold, bool italic) {
+    if (bold && italic) {
+        return "NotoSans-BoldItalic.ttf";
     }
-} // anonymous namespace
+    if (bold) {
+        return "NotoSans-Bold.ttf";
+    }
+    if (italic) {
+        return "NotoSans-Italic.ttf";
+    }
+    return "NotoSans-Regular.ttf";
+}
 
-FontResourceResolver::FontResourceResolver(PoDoFo::PdfMemDocument& document,
-                                           const WriterDiagnostics& diagnostics)
+} // namespace
+
+FontResourceResolver::FontResourceResolver(
+    PoDoFo::PdfMemDocument& document,
+    const WriterDiagnostics& diagnostics
+)
     : document(document), diagnostics(diagnostics) {
 }
 
 bool FontResourceResolver::FontKey::operator<(const FontKey& other) const {
-    if (font_family != other.font_family) {
-        return font_family < other.font_family;
-    }
     if (bold != other.bold) {
         return bold < other.bold;
     }
@@ -112,44 +42,133 @@ bool FontResourceResolver::FontKey::operator<(const FontKey& other) const {
 }
 
 std::filesystem::path FontResourceResolver::find_font_file(const FontKey& key) const {
-    return find_operating_system_font_file_path(key.font_family, key.bold, key.italic);
+    const std::string file_name = bundled_font_file_name(key.bold, key.italic);
+    const std::string regular_file_name = bundled_font_file_name(false, false);
+    std::vector<std::filesystem::path> candidate_directories;
+
+    if (const char* configured_directory = std::getenv("DOCX_PDF_FONT_DIR")) {
+        candidate_directories.emplace_back(configured_directory);
+    }
+    candidate_directories.emplace_back(std::filesystem::current_path() / "assets" / "fonts");
+    candidate_directories.emplace_back(std::filesystem::current_path().parent_path() / "assets" / "fonts");
+    candidate_directories.emplace_back(std::filesystem::current_path().parent_path().parent_path() / "assets" / "fonts");
+
+    for (const std::filesystem::path& directory : candidate_directories) {
+        const std::filesystem::path candidate_path = directory / file_name;
+        if (std::filesystem::is_regular_file(candidate_path)) {
+            return candidate_path;
+        }
+    }
+
+    for (const std::filesystem::path& directory : candidate_directories) {
+        const std::filesystem::path regular_candidate_path = directory / regular_file_name;
+        if (std::filesystem::is_regular_file(regular_candidate_path)) {
+            diagnostics.report(
+                WriterDiagnosticLevel::Warning,
+                "Requested Noto Sans style was not found; using the regular bundled font."
+            );
+            return regular_candidate_path;
+        }
+    }
+    return {};
 }
 
-PoDoFo::PdfFont& FontResourceResolver::resolve(const RenderTextCommand& command) {
-    std::string font_family_to_resolve = command.font_family;
-    if (font_family_to_resolve.empty() == true || font_family_to_resolve == "Helvetica") {
-        font_family_to_resolve = "Times New Roman";
+PoDoFo::PdfFont* FontResourceResolver::resolve_from_exact_file_path(
+    const std::string& requested_font_file_path
+) {
+    if (requested_font_file_path.empty()) {
+        return nullptr;
     }
 
-    const FontKey key { font_family_to_resolve, command.is_bold, command.is_italic };
-    const auto cached_font_iterator = font_cache.find(key);
-    
-    if (cached_font_iterator != font_cache.end()) {
-        return *cached_font_iterator->second;
+    const auto cached_iterator = exact_path_font_cache.find(requested_font_file_path);
+    if (cached_iterator != exact_path_font_cache.end()) {
+        return cached_iterator->second;
     }
 
-    // 1. Ưu tiên kiểm tra xem command có mang đường dẫn file trực tiếp từ Core hay không
-    std::filesystem::path operating_system_font_path;
-    if (command.font_file_path.empty() == false && std::filesystem::exists(command.font_file_path) == true) {
-        operating_system_font_path = command.font_file_path;
-    } else {
-        operating_system_font_path = find_font_file(key);
-    }
-    
-    if (operating_system_font_path.empty() == true) {
-        throw std::runtime_error("Khong tim thay phông chữ chuẩn trên hệ điều hành hiện tại.");
+    if (failed_font_file_paths.count(requested_font_file_path) > 0) {
+        return nullptr;
     }
 
-    PoDoFo::PdfFontCreateParams creation_parameters;
+    std::error_code filesystem_error;
+    const std::filesystem::path font_path = std::filesystem::u8path(requested_font_file_path);
+    if (!std::filesystem::is_regular_file(font_path, filesystem_error)) {
+        failed_font_file_paths.insert(requested_font_file_path);
+        diagnostics.report(
+            WriterDiagnosticLevel::Warning,
+            "Core-resolved font file was not found: '" + requested_font_file_path + "'; falling back to bundled font."
+        );
+        return nullptr;
+    }
 
-    PoDoFo::PdfFont& initialized_font_reference = document.GetFonts().GetOrCreateFont(
-        operating_system_font_path.string(),
-        creation_parameters
-    );
-    
-    font_cache.emplace(key, &initialized_font_reference);
-    
-    return initialized_font_reference;
+    try {
+        PoDoFo::PdfFont& loaded_font = document.GetFonts().GetOrCreateFont(font_path.string());
+        exact_path_font_cache.emplace(requested_font_file_path, &loaded_font);
+        return &loaded_font;
+    } catch (const PoDoFo::PdfError& error) {
+        failed_font_file_paths.insert(requested_font_file_path);
+        diagnostics.report(
+            WriterDiagnosticLevel::Warning,
+            "Core-resolved font file '" + requested_font_file_path +
+                "' could not be loaded by PoDoFo (" + std::string(error.what()) + "); falling back to bundled font."
+        );
+        return nullptr;
+    } catch (const std::exception& error) {
+        failed_font_file_paths.insert(requested_font_file_path);
+        diagnostics.report(
+            WriterDiagnosticLevel::Warning,
+            "Core-resolved font file '" + requested_font_file_path +
+                "' could not be loaded by PoDoFo (" + std::string(error.what()) + "); falling back to bundled font."
+        );
+        return nullptr;
+    }
+}
+
+PoDoFo::PdfFont* FontResourceResolver::resolve(const RenderTextCommand& command) {
+    if (!command.font_file_path.empty()) {
+        if (PoDoFo::PdfFont* exact_font = resolve_from_exact_file_path(command.font_file_path)) {
+            return exact_font;
+        }
+    }
+
+    const FontKey key { command.is_bold, command.is_italic };
+    const auto cached_iterator = font_cache.find(key);
+    if (cached_iterator != font_cache.end()) {
+        return cached_iterator->second;
+    }
+
+    const std::filesystem::path fallback_font_path = find_font_file(key);
+    if (fallback_font_path.empty()) {
+        diagnostics.report(
+            WriterDiagnosticLevel::Warning,
+            "Bundled Noto Sans font was not found; text in this run will be skipped."
+        );
+        return nullptr;
+    }
+
+    if (!command.font_family.empty() && command.font_family != "Noto Sans") {
+        diagnostics.report(
+            WriterDiagnosticLevel::Warning,
+            "Font family '" + command.font_family + "' is mapped to bundled Noto Sans."
+        );
+    }
+
+    try {
+        PoDoFo::PdfFont& fallback_font = document.GetFonts().GetOrCreateFont(fallback_font_path.string());
+        font_cache.emplace(key, &fallback_font);
+        return &fallback_font;
+    } catch (const PoDoFo::PdfError& error) {
+        diagnostics.report(
+            WriterDiagnosticLevel::Warning,
+            "Bundled font could not be loaded: " + std::string(error.what())
+        );
+        return nullptr;
+    } catch (const std::exception& error) {
+        diagnostics.report(
+            WriterDiagnosticLevel::Warning,
+            "Bundled font could not be loaded: " + std::string(error.what())
+        );
+        return nullptr;
+    }
 }
 
 } // namespace DocumentWriters

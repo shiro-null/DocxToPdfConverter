@@ -1,10 +1,13 @@
 #include "core/d2p/FreeTypeHarfBuzzMetricsProvider.h"
 #include "core/d2p/LayoutLogger.h"
 
+#include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <fstream>
 #include <string>
+#include <vector>
 
 namespace CoreLogic {
 
@@ -33,6 +36,80 @@ namespace CoreLogic {
                 return false;
             }
             return true;
+        }
+
+        bool should_ignore_codepoint_for_glyph_coverage(char32_t codepoint) {
+            if (codepoint <= 0x20U || codepoint == 0x00A0U || codepoint == 0x00ADU || codepoint == 0xFEFFU) {
+                return true;
+            }
+            if (codepoint >= 0x200BU && codepoint <= 0x200FU) {
+                return true;
+            }
+            return false;
+        }
+
+        std::vector<char32_t> extract_unique_visible_codepoints(const std::string& utf8_text) {
+            std::vector<char32_t> unique_codepoints;
+            std::size_t byte_index = 0;
+
+            while (byte_index < utf8_text.size()) {
+                const unsigned char lead_byte = static_cast<unsigned char>(utf8_text[byte_index]);
+                char32_t decoded_codepoint = 0;
+                std::size_t sequence_length = 1;
+
+                if (lead_byte < 0x80U) {
+                    decoded_codepoint = static_cast<char32_t>(lead_byte);
+                    sequence_length = 1;
+                } else if ((lead_byte & 0xE0U) == 0xC0U && byte_index + 1 < utf8_text.size()) {
+                    decoded_codepoint =
+                        (static_cast<char32_t>(lead_byte & 0x1FU) << 6) |
+                        static_cast<char32_t>(static_cast<unsigned char>(utf8_text[byte_index + 1]) & 0x3FU);
+                    sequence_length = 2;
+                } else if ((lead_byte & 0xF0U) == 0xE0U && byte_index + 2 < utf8_text.size()) {
+                    decoded_codepoint =
+                        (static_cast<char32_t>(lead_byte & 0x0FU) << 12) |
+                        (static_cast<char32_t>(static_cast<unsigned char>(utf8_text[byte_index + 1]) & 0x3FU) << 6) |
+                        static_cast<char32_t>(static_cast<unsigned char>(utf8_text[byte_index + 2]) & 0x3FU);
+                    sequence_length = 3;
+                } else if ((lead_byte & 0xF8U) == 0xF0U && byte_index + 3 < utf8_text.size()) {
+                    decoded_codepoint =
+                        (static_cast<char32_t>(lead_byte & 0x07U) << 18) |
+                        (static_cast<char32_t>(static_cast<unsigned char>(utf8_text[byte_index + 1]) & 0x3FU) << 12) |
+                        (static_cast<char32_t>(static_cast<unsigned char>(utf8_text[byte_index + 2]) & 0x3FU) << 6) |
+                        static_cast<char32_t>(static_cast<unsigned char>(utf8_text[byte_index + 3]) & 0x3FU);
+                    sequence_length = 4;
+                } else {
+                    byte_index += 1;
+                    continue;
+                }
+
+                byte_index += sequence_length;
+                if (should_ignore_codepoint_for_glyph_coverage(decoded_codepoint)) {
+                    continue;
+                }
+                if (std::find(unique_codepoints.begin(), unique_codepoints.end(), decoded_codepoint) ==
+                    unique_codepoints.end()) {
+                    unique_codepoints.push_back(decoded_codepoint);
+                }
+            }
+
+            return unique_codepoints;
+        }
+
+        std::size_t count_missing_glyphs_in_face(
+            FT_Face inspected_face,
+            const std::vector<char32_t>& required_codepoints
+        ) {
+            if (inspected_face == nullptr) {
+                return required_codepoints.size();
+            }
+            std::size_t missing_glyph_count = 0;
+            for (char32_t codepoint : required_codepoints) {
+                if (FT_Get_Char_Index(inspected_face, static_cast<FT_ULong>(codepoint)) == 0U) {
+                    ++missing_glyph_count;
+                }
+            }
+            return missing_glyph_count;
         }
 
     } // namespace
@@ -185,6 +262,46 @@ namespace CoreLogic {
         );
     }
 
+    bool FreeTypeHarfBuzzMetricsProvider::does_primary_font_support_code_point(
+        std::uint32_t unicode_code_point,
+        const std::string& font_family_name,
+        bool is_bold,
+        bool is_italic,
+        MissingFontPolicy missing_font_policy
+    ) {
+        (void)missing_font_policy;
+        if (unicode_code_point <= 0x20U || unicode_code_point == 0x00A0U) {
+            return true;
+        }
+
+        const FontResolutionResult resolution = resolve_font(
+            font_family_name,
+            is_bold,
+            is_italic,
+            MissingFontPolicy::ReserveBlankSpace
+        );
+        if (resolution.resolution_status == FontResolutionStatus::NotFound) {
+            return false;
+        }
+
+        std::lock_guard<std::mutex> lock_guard_instance(metrics_mutex);
+        std::string face_error_message;
+        CachedFontFaceEntry* face_entry =
+            get_or_load_face_locked(resolution.face_descriptor, face_error_message);
+        if (face_entry == nullptr) {
+            LayoutLogger::get_global_logger_instance().log_warning(
+                "FreeTypeHarfBuzzMetricsProvider",
+                "Khong the kiem tra do phu glyph cho phong '" + font_family_name + "': " + face_error_message
+            );
+            return false;
+        }
+
+        return FT_Get_Char_Index(
+            face_entry->freetype_face,
+            static_cast<FT_ULong>(unicode_code_point)
+        ) != 0U;
+    }
+
     TextMeasurementResult FreeTypeHarfBuzzMetricsProvider::measure_text_width_in_points(
         const std::string& text_content,
         const std::string& font_family_name,
@@ -228,14 +345,65 @@ namespace CoreLogic {
 
         std::lock_guard<std::mutex> lock_guard_instance(metrics_mutex);
         std::string face_error_message;
-        CachedFontFaceEntry* face_entry = get_or_load_face_locked(resolution.face_descriptor, face_error_message);
-        if (face_entry == nullptr) {
+        ResolvedFontFaceDescriptor active_face_descriptor = resolution.face_descriptor;
+        CachedFontFaceEntry* active_face_entry =
+            get_or_load_face_locked(active_face_descriptor, face_error_message);
+        if (active_face_entry == nullptr) {
             measurement_result.is_valid = false;
             measurement_result.diagnostic_error_message = face_error_message;
             return measurement_result;
         }
 
-        if (!configure_face_size_locked(face_entry, font_size_in_points, face_error_message)) {
+        // Kiểm tra độ phủ glyph thực tế bằng FreeType khi chính sách cho phép thay thế phông
+        if (missing_font_policy == MissingFontPolicy::SubstituteWithWarning) {
+            const std::vector<char32_t> required_codepoints = extract_unique_visible_codepoints(text_content);
+            if (!required_codepoints.empty()) {
+                std::size_t best_missing_glyph_count =
+                    count_missing_glyphs_in_face(active_face_entry->freetype_face, required_codepoints);
+
+                if (best_missing_glyph_count > 0U) {
+                    const std::string initial_face_key = build_face_cache_key(active_face_descriptor);
+                    const std::vector<ResolvedFontFaceDescriptor> fallback_candidates =
+                        FontCatalogResolver::get_global_font_catalog_resolver_instance()
+                            .collect_glyph_fallback_candidates(is_bold, is_italic);
+
+                    bool switched_face_for_glyph_coverage = false;
+                    for (const ResolvedFontFaceDescriptor& candidate_descriptor : fallback_candidates) {
+                        if (build_face_cache_key(candidate_descriptor) == initial_face_key) {
+                            continue;
+                        }
+                        std::string candidate_load_error;
+                        CachedFontFaceEntry* candidate_face_entry =
+                            get_or_load_face_locked(candidate_descriptor, candidate_load_error);
+                        if (candidate_face_entry == nullptr) {
+                            continue;
+                        }
+
+                        const std::size_t candidate_missing_glyph_count =
+                            count_missing_glyphs_in_face(candidate_face_entry->freetype_face, required_codepoints);
+                        if (candidate_missing_glyph_count < best_missing_glyph_count) {
+                            best_missing_glyph_count = candidate_missing_glyph_count;
+                            active_face_entry = candidate_face_entry;
+                            active_face_descriptor = candidate_descriptor;
+                            switched_face_for_glyph_coverage = true;
+                            if (best_missing_glyph_count == 0U) {
+                                break;
+                            }
+                        }
+                    }
+
+                    if (switched_face_for_glyph_coverage) {
+                        measurement_result.resolved_font_family = active_face_descriptor.resolved_family_name;
+                        measurement_result.resolved_font_file_path = active_face_descriptor.font_file_path.string();
+                        if (measurement_result.resolution_status == FontResolutionStatus::ExactMatch) {
+                            measurement_result.resolution_status = FontResolutionStatus::FallbackDefault;
+                        }
+                    }
+                }
+            }
+        }
+
+        if (!configure_face_size_locked(active_face_entry, font_size_in_points, face_error_message)) {
             measurement_result.is_valid = false;
             measurement_result.diagnostic_error_message = face_error_message;
             return measurement_result;
@@ -262,7 +430,7 @@ namespace CoreLogic {
             );
         }
         hb_buffer_guess_segment_properties(harfbuzz_buffer);
-        hb_shape(face_entry->harfbuzz_font, harfbuzz_buffer, nullptr, 0);
+        hb_shape(active_face_entry->harfbuzz_font, harfbuzz_buffer, nullptr, 0);
 
         unsigned int glyph_count = 0;
         const hb_glyph_info_t* glyph_infos = hb_buffer_get_glyph_infos(harfbuzz_buffer, &glyph_count);
@@ -270,7 +438,7 @@ namespace CoreLogic {
 
         float accumulated_width_in_points = 0.0f;
         std::size_t distinct_cluster_count = 0;
-        uint32_t previous_cluster_index = 0;
+        std::uint32_t previous_cluster_index = 0;
         bool has_previous_cluster = false;
 
         for (unsigned int glyph_index = 0; glyph_index < glyph_count; ++glyph_index) {

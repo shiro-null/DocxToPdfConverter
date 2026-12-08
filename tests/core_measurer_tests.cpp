@@ -612,7 +612,12 @@ namespace {
         require(indexed_count > 0, "Real FontCatalogResolver must index at least 1 font.");
 
         const std::filesystem::path assets_dir = resolver.get_assets_fonts_directory_path();
-        const std::filesystem::path cache_file = assets_dir / "font_catalog_cache.txt";
+        require(!assets_dir.empty() && std::filesystem::exists(assets_dir / "NotoSans-Regular.ttf"),
+                "Bundled assets/fonts directory must be resolved.");
+        require(!std::filesystem::exists(assets_dir / "font_catalog_cache.txt"),
+                "Bundled assets/fonts directory must not contain font_catalog_cache.txt.");
+
+        const std::filesystem::path cache_file = resolver.get_disk_cache_file_path();
         require(std::filesystem::exists(cache_file), "Cache file font_catalog_cache.txt must be created.");
 
         {

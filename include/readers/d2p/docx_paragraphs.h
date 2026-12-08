@@ -14,8 +14,8 @@ void extractRunsRecursive(pugi::xml_node node,
                           const StylesDefinition& styles_definition,
                           const CoreLogic::InputTextRun& base_run_style,
                           const std::map<std::string, std::string>& image_relationships,
-                          const std::filesystem::path& package_root_directory,
-                          const std::filesystem::path& content_directory);
+                          const DocxPackageContext& ctx,
+                          const CoreLogic::PageSetup& current_page_setup);
 
 } // namespace internal
 } // namespace DocumentReaders

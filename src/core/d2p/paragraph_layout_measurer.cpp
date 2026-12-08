@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -180,6 +181,7 @@ namespace {
         std::string resolved_font_family = "";
         std::string font_file_path = "";
         bool was_font_substituted = false;
+        bool can_break_line_before = true;
         float effective_font_size = 0.0f;
         bool is_bold = false;
         bool is_italic = false;
@@ -460,6 +462,66 @@ namespace {
         }
 
         return token;
+    }
+
+    std::vector<MeasuredToken> split_word_by_primary_glyph_coverage(
+        const std::string& word_text,
+        const PreparedTextRunPiece& piece,
+        IFontMetricsProvider& font_metrics_provider,
+        MissingFontPolicy missing_font_policy,
+        LayoutMeasurer::MeasurementDiagnosticTracker& diagnostic_tracker
+    ) {
+        std::vector<MeasuredToken> fragments;
+        std::string current_fragment_text;
+        bool has_current_fragment = false;
+        bool current_fragment_supported = false;
+        bool can_break_before_current_fragment = true;
+
+        const auto flush_current_fragment = [&]() {
+            if (!has_current_fragment) {
+                return;
+            }
+            MeasuredToken fragment = measure_single_token(
+                TokenKind::Word,
+                current_fragment_text,
+                piece,
+                font_metrics_provider,
+                missing_font_policy,
+                diagnostic_tracker
+            );
+            fragment.can_break_line_before = can_break_before_current_fragment;
+            fragments.push_back(std::move(fragment));
+            current_fragment_text.clear();
+            has_current_fragment = false;
+            can_break_before_current_fragment = false;
+        };
+
+        std::size_t byte_index = 0;
+        while (byte_index < word_text.size()) {
+            std::size_t sequence_length = 1;
+            const char32_t code_point = decode_utf8_codepoint(word_text, byte_index, sequence_length);
+            sequence_length = std::min(sequence_length, word_text.size() - byte_index);
+            const bool is_supported_by_primary_font =
+                font_metrics_provider.does_primary_font_support_code_point(
+                    static_cast<std::uint32_t>(code_point),
+                    piece.requested_font_family,
+                    piece.is_bold,
+                    piece.is_italic,
+                    missing_font_policy
+                );
+
+            if (has_current_fragment && is_supported_by_primary_font != current_fragment_supported) {
+                flush_current_fragment();
+            }
+            if (!has_current_fragment || current_fragment_text.empty()) {
+                current_fragment_supported = is_supported_by_primary_font;
+                has_current_fragment = true;
+            }
+            current_fragment_text.append(word_text, byte_index, sequence_length);
+            byte_index += sequence_length;
+        }
+        flush_current_fragment();
+        return fragments;
     }
 
     std::vector<MeasuredToken> split_oversized_word_preserving_validity(
@@ -776,8 +838,12 @@ namespace {
                 token.effective_font_size <= 0.0f) {
                 return;
             }
+            const std::string& effective_metrics_font_family =
+                (token.was_font_substituted && !token.resolved_font_family.empty())
+                    ? token.resolved_font_family
+                    : token.original_requested_font_family;
             const FontVerticalMetrics metrics = font_metrics_provider.get_font_vertical_metrics(
-                token.original_requested_font_family,
+                effective_metrics_font_family,
                 token.effective_font_size,
                 token.is_bold,
                 token.is_italic,
@@ -1012,14 +1078,44 @@ namespace {
 
                 const auto raw_tokens = split_piece_into_raw_tokens(piece.text_content);
                 for (const auto& [token_kind, token_text] : raw_tokens) {
-                    MeasuredToken measured_token = measure_single_token(
-                        token_kind,
-                        token_text,
-                        piece,
-                        font_metrics_provider_reference,
-                        missing_font_policy,
-                        diagnostic_tracker
-                    );
+                    MeasuredToken measured_token;
+                    if (token_kind == TokenKind::Word &&
+                        missing_font_policy == MissingFontPolicy::SubstituteWithWarning) {
+                        std::vector<MeasuredToken> glyph_fragments = split_word_by_primary_glyph_coverage(
+                            token_text,
+                            piece,
+                            font_metrics_provider_reference,
+                            missing_font_policy,
+                            diagnostic_tracker
+                        );
+                        if (glyph_fragments.size() > 1) {
+                            for (MeasuredToken& fragment : glyph_fragments) {
+                                all_tokens.push_back(std::move(fragment));
+                            }
+                            continue;
+                        }
+                        if (!glyph_fragments.empty()) {
+                            measured_token = std::move(glyph_fragments.front());
+                        } else {
+                            measured_token = measure_single_token(
+                                token_kind,
+                                token_text,
+                                piece,
+                                font_metrics_provider_reference,
+                                missing_font_policy,
+                                diagnostic_tracker
+                            );
+                        }
+                    } else {
+                        measured_token = measure_single_token(
+                            token_kind,
+                            token_text,
+                            piece,
+                            font_metrics_provider_reference,
+                            missing_font_policy,
+                            diagnostic_tracker
+                        );
+                    }
 
                     if (token_kind == TokenKind::Word &&
                         measured_token.width_in_points > max_line_content_width) {
@@ -1187,7 +1283,21 @@ namespace {
             }
 
             // Token Word hoặc Space
-            if (current_line.cursor_x + token.width_in_points > right_margin_limit_x + 0.01f) {
+            float width_to_fit = token.width_in_points;
+            if (token.token_kind == TokenKind::Word && token.can_break_line_before) {
+                std::size_t connected_group_end = token_index + 1;
+                while (connected_group_end < all_tokens.size() &&
+                       all_tokens[connected_group_end].token_kind == TokenKind::Word &&
+                       !all_tokens[connected_group_end].can_break_line_before) {
+                    width_to_fit += all_tokens[connected_group_end].width_in_points;
+                    ++connected_group_end;
+                }
+            }
+
+            const bool is_connected_word_continuation =
+                token.token_kind == TokenKind::Word && !token.can_break_line_before;
+            if (!is_connected_word_continuation &&
+                current_line.cursor_x + width_to_fit > right_margin_limit_x + 0.01f) {
                 if (token.token_kind == TokenKind::Space) {
                     if (current_line.has_non_marker_content()) {
                         start_new_pending_line();

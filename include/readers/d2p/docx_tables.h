@@ -16,16 +16,16 @@ void parseCellContent(pugi::xml_node cell_node,
                       ListNumberingCounters& list_counters,
                       const StylesDefinition& styles_definition,
                       const std::map<std::string, std::string>& image_relationships,
-                      const std::filesystem::path& package_root_directory,
-                      const std::filesystem::path& content_directory);
+                      const DocxPackageContext& ctx,
+                      CoreLogic::PageSetup& current_page_setup);
 
 CoreLogic::InputTable parseTable(pugi::xml_node table_node,
                                  const NumberingDefinition& numbering_definition,
                                  ListNumberingCounters& list_counters,
                                  const StylesDefinition& styles_definition,
                                  const std::map<std::string, std::string>& image_relationships,
-                                 const std::filesystem::path& package_root_directory,
-                                 const std::filesystem::path& content_directory);
+                                 const DocxPackageContext& ctx,
+                                 CoreLogic::PageSetup& current_page_setup);
 
 } // namespace internal
 } // namespace DocumentReaders

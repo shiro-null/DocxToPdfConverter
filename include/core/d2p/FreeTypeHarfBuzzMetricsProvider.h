@@ -7,6 +7,7 @@
 #include <hb.h>
 #include <hb-ft.h>
 
+#include <cstdint>
 #include <memory>
 #include <mutex>
 #include <string>
@@ -56,6 +57,14 @@ namespace CoreLogic {
         ) override;
 
         FontResolutionResult resolve_font(
+            const std::string& font_family_name,
+            bool is_bold,
+            bool is_italic,
+            MissingFontPolicy missing_font_policy
+        ) override;
+
+        bool does_primary_font_support_code_point(
+            std::uint32_t unicode_code_point,
             const std::string& font_family_name,
             bool is_bold,
             bool is_italic,

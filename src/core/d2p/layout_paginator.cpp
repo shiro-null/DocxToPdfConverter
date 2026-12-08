@@ -1111,6 +1111,50 @@ namespace CoreLogic {
                 cursor_state.start_new_page(false);
             }
 
+            if (source_paragraph.extension_attributes.get_boolean_or("is_floating_textbox", false) == true) {
+                PaginatedFloatingTextBoxParagraph floating_paragraph_entry;
+                floating_paragraph_entry.paragraph_fragment = build_paragraph_fragment(
+                    source_paragraph,
+                    0,
+                    source_paragraph.measured_lines.size(),
+                    source_paragraph.space_before_in_points,
+                    source_paragraph.space_after_in_points,
+                    true,
+                    true
+                );
+                floating_paragraph_entry.anchor_offset_from_content_top_in_points =
+                    cursor_state.get_current_page().used_content_height_in_points;
+                floating_paragraph_entry.textbox_group_id =
+                    source_paragraph.extension_attributes.get_integer_or("floating_textbox_group_id", 0);
+                floating_paragraph_entry.offset_x_in_points =
+                    source_paragraph.extension_attributes.get_float_or("floating_offset_x_in_points", 0.0f);
+                floating_paragraph_entry.offset_y_in_points =
+                    source_paragraph.extension_attributes.get_float_or("floating_offset_y_in_points", 0.0f);
+                floating_paragraph_entry.box_width_in_points =
+                    source_paragraph.extension_attributes.get_float_or("floating_width_in_points", 0.0f);
+                floating_paragraph_entry.box_height_in_points =
+                    source_paragraph.extension_attributes.get_float_or("floating_height_in_points", 0.0f);
+                floating_paragraph_entry.relative_from_horizontal =
+                    source_paragraph.extension_attributes.get_string_or("floating_relative_from_horizontal", "column");
+                floating_paragraph_entry.relative_from_vertical =
+                    source_paragraph.extension_attributes.get_string_or("floating_relative_from_vertical", "paragraph");
+                floating_paragraph_entry.inset_left_in_points =
+                    source_paragraph.extension_attributes.get_float_or("floating_inset_left_in_points", 0.0f);
+                floating_paragraph_entry.inset_right_in_points =
+                    source_paragraph.extension_attributes.get_float_or("floating_inset_right_in_points", 0.0f);
+                floating_paragraph_entry.inset_top_in_points =
+                    source_paragraph.extension_attributes.get_float_or("floating_inset_top_in_points", 0.0f);
+                floating_paragraph_entry.inset_bottom_in_points =
+                    source_paragraph.extension_attributes.get_float_or("floating_inset_bottom_in_points", 0.0f);
+                floating_paragraph_entry.align_horizontal =
+                    source_paragraph.extension_attributes.get_string_or("floating_align_horizontal", "");
+                floating_paragraph_entry.align_vertical =
+                    source_paragraph.extension_attributes.get_string_or("floating_align_vertical", "");
+
+                cursor_state.get_current_page().floating_paragraphs.push_back(std::move(floating_paragraph_entry));
+                return;
+            }
+
             MeasuredParagraph working_paragraph = source_paragraph;
             bool is_first_fragment = true;
 

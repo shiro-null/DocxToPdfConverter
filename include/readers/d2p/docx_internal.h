@@ -1,17 +1,44 @@
 #pragma once
 
-#include <pugixml.hpp>
+#include <algorithm>
+#include <array>
+#include <cctype>
 #include <filesystem>
+#include <map>
+#include <pugixml.hpp>
+#include <set>
 #include <string>
 #include <vector>
-#include <array>
-#include <map>
-#include <set>
 
 #include "core/d2p/DocumentData.h"
 
 namespace DocumentReaders {
 namespace internal {
+
+    // ===================================================================
+    // NGỮ CẢNH GÓI DOCX AN TOÀN ĐA LUỒNG
+    // ===================================================================
+    struct DocxPackageContext {
+        std::filesystem::path package_root_directory;
+        std::filesystem::path content_directory;
+        std::map<std::string, std::string> xml_cache;
+        float default_tab_stop_in_points = 0.0f;
+        bool even_and_odd_headers = false;
+
+        bool tryFindExactFile(
+            const std::string& target_path,
+            std::string& out_file_content,
+            std::string* out_resolved_path = nullptr
+        ) const;
+
+        bool tryFindFile(
+            const std::string& target_name,
+            std::string& out_file_content,
+            std::string* out_resolved_path = nullptr
+        ) const;
+
+        std::string findFile(std::string target_name) const;
+    };
 
     // ===================================================================
     // PHÔNG CHỮ THEME
@@ -33,7 +60,7 @@ namespace internal {
         std::string number_format = "decimal";
         std::string level_text = "%1.";
         int start_value = 1;
-        float indent_left_in_points = 0.0f;          // <-- giữ tên cũ
+        float indent_left_in_points = 0.0f;
         float hanging_indent_in_points = 0.0f;
         std::string font_family;
     };
@@ -78,6 +105,7 @@ namespace internal {
     public:
         void load(const std::string& styles_xml_content, const std::string& theme_xml_content);
         const ThemeFonts& themeFonts() const;
+        std::string resolveEffectiveParagraphStyleId(const std::string& requested_style_id) const;
 
         void applyParagraphStyleBase(CoreLogic::ParagraphFormat& format, const std::string& paragraph_style_id) const;
         void applyRunDefaults(CoreLogic::InputTextRun& run, const std::string& paragraph_style_id) const;
@@ -89,6 +117,7 @@ namespace internal {
         pugi::xml_document styles_document_;
         ThemeFonts theme_fonts_;
         std::map<std::string, StyleDefinition> styles_;
+        std::string default_paragraph_style_id_;
         pugi::xml_node default_run_properties_node_;
         pugi::xml_node default_paragraph_properties_node_;
     };
@@ -99,17 +128,34 @@ namespace internal {
     struct ParagraphExtraction {
         std::vector<CoreLogic::InputTextRun> text_runs;
         std::vector<CoreLogic::InputImage> images;
+        std::vector<CoreLogic::InputParagraph> floating_paragraphs;
         bool contains_page_break = false;
     };
 
     // ===================================================================
-    // HÀM TIỆN ÍCH DÙNG CHUNG (cần thiết)
+    // HÀM TIỆN ÍCH DÙNG CHUNG
     // ===================================================================
-    std::filesystem::path resolveRelationshipTargetPath(const std::filesystem::path& package_root_directory,
-                                                        const std::filesystem::path& content_directory,
-                                                        const std::string& target);
+    std::string convertAsciiToLowercase(std::string input_text);
 
-    std::string read_text_file_from_path(const std::filesystem::path& file_path);
+    std::string normalizePackageEntryPath(std::string raw_path);
+
+    bool containsGlossaryDirectorySegment(const std::string& raw_path);
+
+    std::string convertDiskPathToPackageRelative(
+        const std::filesystem::path& package_root_directory,
+        const std::filesystem::path& disk_path
+    );
+
+    std::filesystem::path resolveRelationshipTargetPath(
+        const std::filesystem::path& package_root_directory,
+        const std::filesystem::path& content_directory,
+        const std::string& target_path
+    );
+
+    std::string read_text_file_from_context(
+        const DocxPackageContext& package_context,
+        const std::filesystem::path& file_path
+    );
 
 } // namespace internal
 } // namespace DocumentReaders

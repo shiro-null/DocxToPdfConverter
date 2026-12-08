@@ -1,5 +1,6 @@
 #include "core/d2p/LayoutMeasurer.h"
 #include "core/d2p/LayoutLogger.h"
+#include <algorithm>
 
 namespace CoreLogic {
 
@@ -73,10 +74,30 @@ namespace CoreLogic {
 
         for (const NormalizedBlock& current_block : normalized_blocks) {
             if (const auto* paragraph_pointer = std::get_if<NormalizedParagraph>(&current_block.block_element)) {
+                const bool is_floating_textbox =
+                    paragraph_pointer->extension_attributes.get_boolean_or("is_floating_textbox", false);
+                float paragraph_available_width_in_points = available_width_in_points;
+                if (is_floating_textbox == true) {
+                    const float floating_box_width_in_points =
+                        paragraph_pointer->extension_attributes.get_float_or("floating_width_in_points", 0.0f);
+                    if (floating_box_width_in_points > 0.0f) {
+                        const float floating_inset_left_in_points =
+                            paragraph_pointer->extension_attributes.get_float_or("floating_inset_left_in_points", 0.0f);
+                        const float floating_inset_right_in_points =
+                            paragraph_pointer->extension_attributes.get_float_or("floating_inset_right_in_points", 0.0f);
+                        paragraph_available_width_in_points = std::max(
+                            1.0f,
+                            floating_box_width_in_points
+                                - floating_inset_left_in_points
+                                - floating_inset_right_in_points
+                        );
+                    }
+                }
+
                 MeasuredBlock measured_block;
                 measured_block.block_element = measure_paragraph_internal(
                     *paragraph_pointer,
-                    available_width_in_points,
+                    paragraph_available_width_in_points,
                     diagnostic_tracker
                 );
                 measured_blocks.push_back(std::move(measured_block));

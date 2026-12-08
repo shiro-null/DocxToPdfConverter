@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/d2p/FontCatalogResolver.h"
+#include <cstdint>
 #include <string>
 
 namespace CoreLogic {
@@ -47,6 +48,21 @@ namespace CoreLogic {
             bool is_italic,
             MissingFontPolicy missing_font_policy
         ) = 0;
+
+        virtual bool does_primary_font_support_code_point(
+            std::uint32_t unicode_code_point,
+            const std::string& font_family_name,
+            bool is_bold,
+            bool is_italic,
+            MissingFontPolicy missing_font_policy
+        ) {
+            (void)unicode_code_point;
+            (void)font_family_name;
+            (void)is_bold;
+            (void)is_italic;
+            (void)missing_font_policy;
+            return true;
+        }
 
         virtual TextMeasurementResult measure_text_width_in_points(
             const std::string& text_content,

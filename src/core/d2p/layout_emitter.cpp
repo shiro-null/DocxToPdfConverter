@@ -6,6 +6,7 @@
 #include <optional>
 #include <sstream>
 #include <string>
+#include <unordered_map>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -1305,6 +1306,118 @@ namespace CoreLogic {
             }
         }
 
+        float compute_floating_box_left_x(
+            const PaginatedFloatingTextBoxParagraph& floating_paragraph,
+            const PaginatedPage& paginated_page,
+            float content_left_x
+        ) {
+            float reference_left_x = content_left_x;
+            float reference_right_x = content_left_x + paginated_page.content_area_width_in_points;
+            const std::string& horizontal_origin = floating_paragraph.relative_from_horizontal;
+
+            if (horizontal_origin == "page") {
+                reference_left_x = 0.0f;
+                reference_right_x = paginated_page.page_setup.page_width_in_points;
+            } else if (horizontal_origin == "leftMargin") {
+                reference_left_x = 0.0f;
+                reference_right_x = paginated_page.page_setup.margin_left_in_points;
+            } else if (horizontal_origin == "rightMargin") {
+                reference_left_x =
+                    paginated_page.page_setup.page_width_in_points
+                    - paginated_page.page_setup.margin_right_in_points;
+                reference_right_x = paginated_page.page_setup.page_width_in_points;
+            } else if (horizontal_origin == "insideMargin") {
+                if (paginated_page.is_even_page) {
+                    reference_left_x =
+                        paginated_page.page_setup.page_width_in_points
+                        - paginated_page.page_setup.margin_right_in_points;
+                    reference_right_x = paginated_page.page_setup.page_width_in_points;
+                } else {
+                    reference_left_x = 0.0f;
+                    reference_right_x = paginated_page.page_setup.margin_left_in_points;
+                }
+            } else if (horizontal_origin == "outsideMargin") {
+                if (paginated_page.is_even_page) {
+                    reference_left_x = 0.0f;
+                    reference_right_x = paginated_page.page_setup.margin_left_in_points;
+                } else {
+                    reference_left_x =
+                        paginated_page.page_setup.page_width_in_points
+                        - paginated_page.page_setup.margin_right_in_points;
+                    reference_right_x = paginated_page.page_setup.page_width_in_points;
+                }
+            }
+
+            const std::string& alignment = floating_paragraph.align_horizontal;
+            if (alignment.empty() == false) {
+                if (alignment == "left") {
+                    return reference_left_x;
+                }
+                if (alignment == "center") {
+                    return reference_left_x
+                        + ((reference_right_x - reference_left_x) - floating_paragraph.box_width_in_points) * 0.5f;
+                }
+                if (alignment == "right") {
+                    return reference_right_x - floating_paragraph.box_width_in_points;
+                }
+                if (alignment == "inside") {
+                    return paginated_page.is_even_page
+                        ? (reference_right_x - floating_paragraph.box_width_in_points)
+                        : reference_left_x;
+                }
+                if (alignment == "outside") {
+                    return paginated_page.is_even_page
+                        ? reference_left_x
+                        : (reference_right_x - floating_paragraph.box_width_in_points);
+                }
+            }
+
+            return reference_left_x + floating_paragraph.offset_x_in_points;
+        }
+
+        float compute_floating_box_top_pdf_y(
+            const PaginatedFloatingTextBoxParagraph& floating_paragraph,
+            const PaginatedPage& paginated_page,
+            float content_top_pdf_y
+        ) {
+            float reference_top_pdf_y = content_top_pdf_y - floating_paragraph.anchor_offset_from_content_top_in_points;
+            float reference_bottom_pdf_y = paginated_page.page_setup.margin_bottom_in_points;
+            const std::string& vertical_origin = floating_paragraph.relative_from_vertical;
+
+            if (vertical_origin == "page") {
+                reference_top_pdf_y = paginated_page.page_setup.page_height_in_points;
+                reference_bottom_pdf_y = 0.0f;
+            } else if (vertical_origin == "margin") {
+                reference_top_pdf_y = content_top_pdf_y;
+                reference_bottom_pdf_y = paginated_page.page_setup.margin_bottom_in_points;
+            } else if (vertical_origin == "topMargin") {
+                reference_top_pdf_y = paginated_page.page_setup.page_height_in_points;
+                reference_bottom_pdf_y = content_top_pdf_y;
+            } else if (vertical_origin == "bottomMargin") {
+                reference_top_pdf_y = paginated_page.page_setup.margin_bottom_in_points;
+                reference_bottom_pdf_y = 0.0f;
+            } else if (vertical_origin == "insideMargin" || vertical_origin == "outsideMargin") {
+                reference_top_pdf_y = paginated_page.page_setup.page_height_in_points;
+                reference_bottom_pdf_y = 0.0f;
+            }
+
+            const std::string& alignment = floating_paragraph.align_vertical;
+            if (alignment.empty() == false) {
+                if (alignment == "top") {
+                    return reference_top_pdf_y;
+                }
+                if (alignment == "center") {
+                    return reference_top_pdf_y
+                        - ((reference_top_pdf_y - reference_bottom_pdf_y) - floating_paragraph.box_height_in_points) * 0.5f;
+                }
+                if (alignment == "bottom") {
+                    return reference_bottom_pdf_y + floating_paragraph.box_height_in_points;
+                }
+            }
+
+            return reference_top_pdf_y - floating_paragraph.offset_y_in_points;
+        }
+
     } // namespace
 
     LayoutEmitter::LayoutEmitter(const LayoutMeasurer& layout_measurer)
@@ -1365,6 +1478,41 @@ namespace CoreLogic {
                     content_top_pdf_y,
                     output_page
                 );
+            }
+
+            std::unordered_map<int, float> accumulated_height_by_textbox_group;
+            for (const PaginatedFloatingTextBoxParagraph& floating_paragraph : paginated_page.floating_paragraphs) {
+                const float box_left_x = compute_floating_box_left_x(
+                    floating_paragraph,
+                    paginated_page,
+                    content_left_x
+                );
+                const float box_top_pdf_y = compute_floating_box_top_pdf_y(
+                    floating_paragraph,
+                    paginated_page,
+                    content_top_pdf_y
+                );
+
+                const float text_container_left_x = box_left_x + floating_paragraph.inset_left_in_points;
+                const float paragraph_top_pdf_y =
+                    box_top_pdf_y
+                    - floating_paragraph.inset_top_in_points
+                    - accumulated_height_by_textbox_group[floating_paragraph.textbox_group_id];
+
+                emit_paragraph_fragment(
+                    floating_paragraph.paragraph_fragment,
+                    text_container_left_x,
+                    paragraph_top_pdf_y,
+                    ContentBlockOrigin::DocumentBody,
+                    field_context,
+                    layout_measurer_reference,
+                    output_page
+                );
+
+                accumulated_height_by_textbox_group[floating_paragraph.textbox_group_id] +=
+                    floating_paragraph.paragraph_fragment.applied_space_before_in_points
+                    + floating_paragraph.paragraph_fragment.fragment_lines_height_in_points
+                    + floating_paragraph.paragraph_fragment.applied_space_after_in_points;
             }
 
             // 2. Chọn khe, điền số trang, đo lại và kết xuất dải Đầu trang (HeaderBand)
