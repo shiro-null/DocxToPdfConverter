@@ -18,3 +18,8 @@ vcpkg_installed/
 test_data/unzip/
 assets/fonts/font_catalog_cache.txt
 .github/modernize/
+
+# Ignore generated HTML test and report files
+test/**/*.html
+tests/**/*.html
+test_data/**/*.html
