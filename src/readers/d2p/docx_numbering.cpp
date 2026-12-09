@@ -103,9 +103,10 @@ namespace {
 
         std::string label = level->level_text;
         for (int placeholder_index = 9; placeholder_index >= 1; --placeholder_index) {
+            const int placeholder_level_index = placeholder_index - 1;
             const std::string token = "%" + std::to_string(placeholder_index);
             std::string replacement;
-            const NumberingLevel* referenced_level = definition.getLevel(numbering_id, placeholder_index - 1);
+            const NumberingLevel* referenced_level = definition.getLevel(numbering_id, placeholder_level_index);
             if (referenced_level != nullptr && referenced_level->number_format == "bullet") {
                 const std::string fallback_font_family =
                     referenced_level->font_family.empty() ? "Symbol" : referenced_level->font_family;
@@ -113,11 +114,17 @@ namespace {
                     normalize_legacy_symbol_utf8_text(referenced_level->level_text, fallback_font_family);
                 replacement = normalized_bullet.normalized_utf8_text;
             } else {
-                const int counter_value = counters.get(numbering_id, placeholder_index - 1);
-                replacement = formatNumberValue(
-                    counter_value,
-                    referenced_level != nullptr ? referenced_level->number_format : "decimal"
-                );
+                const int counter_value = counters.isInitialized(numbering_id, placeholder_level_index)
+                    ? counters.get(numbering_id, placeholder_level_index)
+                    : ((referenced_level != nullptr) ? referenced_level->start_value : 1);
+
+                std::string effective_number_format =
+                    (referenced_level != nullptr) ? referenced_level->number_format : "decimal";
+                if (level->is_legal_numbering && placeholder_level_index < level_index) {
+                    effective_number_format = "decimal";
+                }
+
+                replacement = formatNumberValue(counter_value, effective_number_format);
             }
             replaceAllOccurrences(label, token, replacement);
         }
@@ -135,35 +142,79 @@ void applyParagraphNumbering(
     pugi::xml_node paragraph_node,
     CoreLogic::InputParagraph& paragraph,
     const NumberingDefinition& definition,
-    ListNumberingCounters& counters
+    ListNumberingCounters& counters,
+    const StylesDefinition* styles_definition,
+    const std::string& paragraph_style_id
 ) {
+    int effective_numbering_id = -1;
+    int effective_level_index = -1;
+
+    std::string effective_paragraph_style_id = paragraph_style_id;
+    if (effective_paragraph_style_id.empty()) {
+        pugi::xml_node paragraph_properties = paragraph_node.child("w:pPr");
+        if (paragraph_properties) {
+            pugi::xml_node style_node = paragraph_properties.child("w:pStyle");
+            if (style_node) {
+                effective_paragraph_style_id = style_node.attribute("w:val").as_string();
+            }
+        }
+    }
+
+    if (styles_definition != nullptr) {
+        const std::string resolved_style_id =
+            styles_definition->resolveEffectiveParagraphStyleId(effective_paragraph_style_id);
+        definition.findNumberingBindingForParagraphStyle(
+            resolved_style_id,
+            effective_numbering_id,
+            effective_level_index
+        );
+        styles_definition->resolveEffectiveNumberingProperties(
+            effective_paragraph_style_id,
+            effective_numbering_id,
+            effective_level_index
+        );
+    } else if (!effective_paragraph_style_id.empty()) {
+        definition.findNumberingBindingForParagraphStyle(
+            effective_paragraph_style_id,
+            effective_numbering_id,
+            effective_level_index
+        );
+    }
+
     pugi::xml_node paragraph_properties = paragraph_node.child("w:pPr");
-    if (!paragraph_properties) {
-        return;
-    }
-    pugi::xml_node numbering_properties = paragraph_properties.child("w:numPr");
-    if (!numbering_properties) {
-        return;
-    }
-
-    pugi::xml_node numbering_id_node = numbering_properties.child("w:numId");
-    pugi::xml_node level_index_node = numbering_properties.child("w:ilvl");
-    const int numbering_id = numbering_id_node ? numbering_id_node.attribute("w:val").as_int(0) : 0;
-    const int level_index = level_index_node ? level_index_node.attribute("w:val").as_int(0) : 0;
-    if (numbering_id <= 0) {
-        return;
+    if (paragraph_properties) {
+        pugi::xml_node numbering_properties = paragraph_properties.child("w:numPr");
+        if (numbering_properties) {
+            pugi::xml_node numbering_id_node = numbering_properties.child("w:numId");
+            if (numbering_id_node && numbering_id_node.attribute("w:val")) {
+                effective_numbering_id = numbering_id_node.attribute("w:val").as_int(0);
+            }
+            pugi::xml_node level_index_node = numbering_properties.child("w:ilvl");
+            if (level_index_node && level_index_node.attribute("w:val")) {
+                effective_level_index = level_index_node.attribute("w:val").as_int(0);
+            }
+        }
     }
 
-    const NumberingLevel* level = definition.getLevel(numbering_id, level_index);
+    if (effective_numbering_id <= 0) {
+        return;
+    }
+    if (effective_level_index < 0) {
+        effective_level_index = 0;
+    } else if (effective_level_index > 8) {
+        effective_level_index = 8;
+    }
+
+    const NumberingLevel* level = definition.getLevel(effective_numbering_id, effective_level_index);
     if (level == nullptr) {
         return;
     }
 
-    counters.advance(numbering_id, level_index, level->start_value);
+    counters.advanceWithDefinition(effective_numbering_id, effective_level_index, definition);
 
     paragraph.paragraph_format.is_list_item = true;
     paragraph.paragraph_format.list_prefix_text =
-        generateListLabel(definition, counters, numbering_id, level_index);
+        generateListLabel(definition, counters, effective_numbering_id, effective_level_index);
 
     if (paragraph.paragraph_format.indent_left_in_points == 0.0f && level->indent_left_in_points > 0.0f) {
         paragraph.paragraph_format.indent_left_in_points = level->indent_left_in_points;

@@ -8,6 +8,7 @@
 #include <pugixml.hpp>
 #include <set>
 #include <tuple>
+#include <utility>
 
 namespace DocumentReaders {
 namespace internal {
@@ -20,6 +21,104 @@ namespace {
         }
         const std::string attribute_value = default_attribute.as_string();
         return (attribute_value == "1" || attribute_value == "true" || attribute_value == "on");
+    }
+
+    bool isXmlBooleanFlagEnabled(pugi::xml_node flag_node) {
+        if (!flag_node) {
+            return false;
+        }
+        pugi::xml_attribute value_attribute = flag_node.attribute("w:val");
+        if (!value_attribute) {
+            return true;
+        }
+        const std::string attribute_value = convertAsciiToLowercase(value_attribute.as_string());
+        return !(attribute_value == "0" || attribute_value == "false" || attribute_value == "off");
+    }
+
+    void parseSingleNumberingLevelNode(pugi::xml_node level_node, NumberingLevel& target_level) {
+        if (!level_node) {
+            return;
+        }
+
+        pugi::xml_node number_format_node = level_node.child("w:numFmt");
+        if (number_format_node) {
+            target_level.number_format = number_format_node.attribute("w:val").as_string("decimal");
+        }
+
+        pugi::xml_node level_text_node = level_node.child("w:lvlText");
+        if (level_text_node) {
+            target_level.level_text = level_text_node.attribute("w:val").as_string("%1.");
+        }
+
+        pugi::xml_node start_node = level_node.child("w:start");
+        if (start_node && start_node.attribute("w:val")) {
+            target_level.start_value = start_node.attribute("w:val").as_int(1);
+        }
+
+        pugi::xml_node restart_node = level_node.child("w:lvlRestart");
+        if (restart_node && restart_node.attribute("w:val")) {
+            target_level.restart_after_level = restart_node.attribute("w:val").as_int(-1);
+        }
+
+        pugi::xml_node legal_numbering_node = level_node.child("w:isLgl");
+        if (legal_numbering_node) {
+            target_level.is_legal_numbering = isXmlBooleanFlagEnabled(legal_numbering_node);
+        }
+
+        pugi::xml_node paragraph_style_node = level_node.child("w:pStyle");
+        if (paragraph_style_node) {
+            target_level.paragraph_style_id = paragraph_style_node.attribute("w:val").as_string();
+        }
+
+        pugi::xml_node indent_node = level_node.child("w:pPr").child("w:ind");
+        if (indent_node) {
+            pugi::xml_attribute left_attribute = indent_node.attribute("w:left");
+            if (!left_attribute) {
+                left_attribute = indent_node.attribute("w:start");
+            }
+            if (left_attribute) {
+                target_level.indent_left_in_points = left_attribute.as_int() / 20.0f;
+            }
+            if (indent_node.attribute("w:hanging")) {
+                target_level.hanging_indent_in_points = indent_node.attribute("w:hanging").as_int() / 20.0f;
+            }
+        }
+
+        pugi::xml_node fonts_node = level_node.child("w:rPr").child("w:rFonts");
+        if (fonts_node) {
+            target_level.font_family = fonts_node.attribute("w:ascii").as_string();
+            if (target_level.font_family.empty()) {
+                target_level.font_family = fonts_node.attribute("w:hAnsi").as_string();
+            }
+            if (target_level.font_family.empty()) {
+                target_level.font_family = fonts_node.attribute("w:eastAsia").as_string();
+            }
+            if (target_level.font_family.empty()) {
+                target_level.font_family = fonts_node.attribute("w:cs").as_string();
+            }
+        }
+    }
+
+    void extractNumberingPropertiesFromParagraphPropertiesNode(
+        pugi::xml_node paragraph_properties_node,
+        int& out_numbering_id,
+        int& out_level_index
+    ) {
+        if (!paragraph_properties_node) {
+            return;
+        }
+        pugi::xml_node numbering_properties_node = paragraph_properties_node.child("w:numPr");
+        if (!numbering_properties_node) {
+            return;
+        }
+        pugi::xml_node numbering_id_node = numbering_properties_node.child("w:numId");
+        if (numbering_id_node && numbering_id_node.attribute("w:val")) {
+            out_numbering_id = numbering_id_node.attribute("w:val").as_int(0);
+        }
+        pugi::xml_node level_index_node = numbering_properties_node.child("w:ilvl");
+        if (level_index_node && level_index_node.attribute("w:val")) {
+            out_level_index = level_index_node.attribute("w:val").as_int(0);
+        }
     }
 
     bool isNormalizedPathInGlossary(const std::string& lowercase_path) {
@@ -268,6 +367,11 @@ std::string ThemeFonts::resolve(const std::string& theme_name) const {
 // NumberingDefinition
 // ============================================================
 void NumberingDefinition::load(const std::string& numbering_xml_content) {
+    numbering_id_to_abstract_id_.clear();
+    abstract_numbering_levels_.clear();
+    effective_numbering_levels_.clear();
+    style_id_to_numbering_binding_.clear();
+
     if (numbering_xml_content.empty()) {
         return;
     }
@@ -282,12 +386,31 @@ void NumberingDefinition::load(const std::string& numbering_xml_content) {
         return;
     }
 
+    std::map<std::string, int> style_link_to_abstract_id;
+    std::map<int, std::string> abstract_id_to_num_style_link;
+
     for (pugi::xml_node abstract_node = numbering_node.child("w:abstractNum");
          abstract_node;
          abstract_node = abstract_node.next_sibling("w:abstractNum")) {
         const int abstract_id = abstract_node.attribute("w:abstractNumId").as_int(-1);
         if (abstract_id < 0) {
             continue;
+        }
+
+        pugi::xml_node style_link_node = abstract_node.child("w:styleLink");
+        if (style_link_node) {
+            const std::string link_name = style_link_node.attribute("w:val").as_string();
+            if (!link_name.empty()) {
+                style_link_to_abstract_id[link_name] = abstract_id;
+            }
+        }
+
+        pugi::xml_node num_style_link_node = abstract_node.child("w:numStyleLink");
+        if (num_style_link_node) {
+            const std::string target_link_name = num_style_link_node.attribute("w:val").as_string();
+            if (!target_link_name.empty()) {
+                abstract_id_to_num_style_link[abstract_id] = target_link_name;
+            }
         }
 
         std::array<NumberingLevel, 9> levels;
@@ -298,36 +421,32 @@ void NumberingDefinition::load(const std::string& numbering_xml_content) {
             if (level_index < 0 || level_index >= 9) {
                 continue;
             }
-
-            NumberingLevel& current_level = levels[static_cast<std::size_t>(level_index)];
-            pugi::xml_node number_format_node = level_node.child("w:numFmt");
-            if (number_format_node) {
-                current_level.number_format = number_format_node.attribute("w:val").as_string("decimal");
-            }
-            pugi::xml_node level_text_node = level_node.child("w:lvlText");
-            if (level_text_node) {
-                current_level.level_text = level_text_node.attribute("w:val").as_string("%1.");
-            }
-            pugi::xml_node start_node = level_node.child("w:start");
-            if (start_node) {
-                current_level.start_value = start_node.attribute("w:val").as_int(1);
-            }
-
-            pugi::xml_node indent_node = level_node.child("w:pPr").child("w:ind");
-            if (indent_node) {
-                current_level.indent_left_in_points = indent_node.attribute("w:left").as_int() / 20.0f;
-                current_level.hanging_indent_in_points = indent_node.attribute("w:hanging").as_int() / 20.0f;
-            }
-
-            pugi::xml_node fonts_node = level_node.child("w:rPr").child("w:rFonts");
-            if (fonts_node) {
-                current_level.font_family = fonts_node.attribute("w:ascii").as_string();
-                if (current_level.font_family.empty()) {
-                    current_level.font_family = fonts_node.attribute("w:hAnsi").as_string();
-                }
-            }
+            parseSingleNumberingLevelNode(level_node, levels[static_cast<std::size_t>(level_index)]);
         }
         abstract_numbering_levels_[abstract_id] = levels;
+    }
+
+    // Giải quyết liên kết w:numStyleLink -> w:styleLink giữa các định nghĩa danh sách trừu tượng
+    for (const auto& [consumer_abstract_id, initial_link_name] : abstract_id_to_num_style_link) {
+        std::string current_link_name = initial_link_name;
+        std::set<std::string> visited_links;
+        while (!current_link_name.empty() && visited_links.insert(current_link_name).second) {
+            const auto target_abstract_iterator = style_link_to_abstract_id.find(current_link_name);
+            if (target_abstract_iterator == style_link_to_abstract_id.end()) {
+                break;
+            }
+            const int target_abstract_id = target_abstract_iterator->second;
+            const auto chained_link_iterator = abstract_id_to_num_style_link.find(target_abstract_id);
+            if (chained_link_iterator != abstract_id_to_num_style_link.end()) {
+                current_link_name = chained_link_iterator->second;
+                continue;
+            }
+            const auto levels_iterator = abstract_numbering_levels_.find(target_abstract_id);
+            if (levels_iterator != abstract_numbering_levels_.end()) {
+                abstract_numbering_levels_[consumer_abstract_id] = levels_iterator->second;
+            }
+            break;
+        }
     }
 
     for (pugi::xml_node number_node = numbering_node.child("w:num");
@@ -338,11 +457,59 @@ void NumberingDefinition::load(const std::string& numbering_xml_content) {
         if (numbering_id < 0 || !abstract_id_node) {
             continue;
         }
-        numbering_id_to_abstract_id_[numbering_id] = abstract_id_node.attribute("w:val").as_int(-1);
+        const int abstract_id = abstract_id_node.attribute("w:val").as_int(-1);
+        numbering_id_to_abstract_id_[numbering_id] = abstract_id;
+
+        const auto abstract_levels_iterator = abstract_numbering_levels_.find(abstract_id);
+        if (abstract_levels_iterator == abstract_numbering_levels_.end()) {
+            continue;
+        }
+
+        std::array<NumberingLevel, 9> resolved_levels = abstract_levels_iterator->second;
+
+        // Áp dụng các ghi đè cấp độ w:lvlOverride và w:startOverride nếu có
+        for (pugi::xml_node level_override_node = number_node.child("w:lvlOverride");
+             level_override_node;
+             level_override_node = level_override_node.next_sibling("w:lvlOverride")) {
+            const int override_level_index = level_override_node.attribute("w:ilvl").as_int(-1);
+            if (override_level_index < 0 || override_level_index >= 9) {
+                continue;
+            }
+
+            NumberingLevel& target_level = resolved_levels[static_cast<std::size_t>(override_level_index)];
+            pugi::xml_node overridden_level_node = level_override_node.child("w:lvl");
+            if (overridden_level_node) {
+                parseSingleNumberingLevelNode(overridden_level_node, target_level);
+            }
+
+            pugi::xml_node start_override_node = level_override_node.child("w:startOverride");
+            if (start_override_node && start_override_node.attribute("w:val")) {
+                target_level.start_value = start_override_node.attribute("w:val").as_int(target_level.start_value);
+            }
+        }
+
+        effective_numbering_levels_[numbering_id] = resolved_levels;
+
+        // Ghi nhận ánh xạ từ w:pStyle khai báo bên trong w:lvl sang (numbering_id, level_index)
+        for (int level_index = 0; level_index < 9; ++level_index) {
+            const std::string& bound_style_id =
+                resolved_levels[static_cast<std::size_t>(level_index)].paragraph_style_id;
+            if (!bound_style_id.empty() &&
+                style_id_to_numbering_binding_.find(bound_style_id) == style_id_to_numbering_binding_.end()) {
+                style_id_to_numbering_binding_[bound_style_id] = std::make_pair(numbering_id, level_index);
+            }
+        }
     }
 }
 
 const NumberingLevel* NumberingDefinition::getLevel(int numbering_id, int level_index) const {
+    if (level_index < 0 || level_index >= 9) {
+        return nullptr;
+    }
+    const auto effective_iterator = effective_numbering_levels_.find(numbering_id);
+    if (effective_iterator != effective_numbering_levels_.end()) {
+        return &effective_iterator->second[static_cast<std::size_t>(level_index)];
+    }
     const auto numbering_iterator = numbering_id_to_abstract_id_.find(numbering_id);
     if (numbering_iterator == numbering_id_to_abstract_id_.end()) {
         return nullptr;
@@ -351,10 +518,24 @@ const NumberingLevel* NumberingDefinition::getLevel(int numbering_id, int level_
     if (abstract_iterator == abstract_numbering_levels_.end()) {
         return nullptr;
     }
-    if (level_index < 0 || level_index >= 9) {
-        return nullptr;
-    }
     return &abstract_iterator->second[static_cast<std::size_t>(level_index)];
+}
+
+bool NumberingDefinition::findNumberingBindingForParagraphStyle(
+    const std::string& paragraph_style_id,
+    int& out_numbering_id,
+    int& out_level_index
+) const {
+    if (paragraph_style_id.empty()) {
+        return false;
+    }
+    const auto binding_iterator = style_id_to_numbering_binding_.find(paragraph_style_id);
+    if (binding_iterator == style_id_to_numbering_binding_.end()) {
+        return false;
+    }
+    out_numbering_id = binding_iterator->second.first;
+    out_level_index = binding_iterator->second.second;
+    return true;
 }
 
 // ============================================================
@@ -368,18 +549,93 @@ int ListNumberingCounters::get(int numbering_id, int level_index) const {
     if (level_index < 0 || level_index >= 9) {
         return 0;
     }
-    return counter_iterator->second[static_cast<std::size_t>(level_index)];
+    const std::size_t target_index = static_cast<std::size_t>(level_index);
+    if (!counter_iterator->second.is_initialized[target_index]) {
+        return 0;
+    }
+    return counter_iterator->second.values[target_index];
+}
+
+bool ListNumberingCounters::isInitialized(int numbering_id, int level_index) const {
+    const auto counter_iterator = counters_.find(numbering_id);
+    if (counter_iterator == counters_.end()) {
+        return false;
+    }
+    if (level_index < 0 || level_index >= 9) {
+        return false;
+    }
+    return counter_iterator->second.is_initialized[static_cast<std::size_t>(level_index)];
 }
 
 void ListNumberingCounters::advance(int numbering_id, int level_index, int start_value) {
     if (level_index < 0 || level_index >= 9) {
         return;
     }
-    std::array<int, 9>& counters = counters_[numbering_id];
+    NumberingCounterState& state = counters_[numbering_id];
     const std::size_t target_index = static_cast<std::size_t>(level_index);
-    counters[target_index] = (counters[target_index] == 0) ? start_value : (counters[target_index] + 1);
+
+    for (std::size_t ancestor_index = 0; ancestor_index < target_index; ++ancestor_index) {
+        if (!state.is_initialized[ancestor_index]) {
+            state.values[ancestor_index] = 1;
+            state.is_initialized[ancestor_index] = true;
+        }
+    }
+
+    if (!state.is_initialized[target_index]) {
+        state.values[target_index] = start_value;
+        state.is_initialized[target_index] = true;
+    } else {
+        state.values[target_index] += 1;
+    }
+
     for (std::size_t deeper_level_index = target_index + 1; deeper_level_index < 9; ++deeper_level_index) {
-        counters[deeper_level_index] = 0;
+        state.values[deeper_level_index] = 0;
+        state.is_initialized[deeper_level_index] = false;
+    }
+}
+
+void ListNumberingCounters::advanceWithDefinition(
+    int numbering_id,
+    int level_index,
+    const NumberingDefinition& definition
+) {
+    if (level_index < 0 || level_index >= 9) {
+        return;
+    }
+    NumberingCounterState& state = counters_[numbering_id];
+    const std::size_t target_index = static_cast<std::size_t>(level_index);
+
+    // Nếu cấp con chạy trước khi các cấp cha từng được khởi tạo, khởi tạo cấp cha theo đúng start_value của cấp đó
+    for (int ancestor_level_index = 0; ancestor_level_index < level_index; ++ancestor_level_index) {
+        const std::size_t ancestor_index = static_cast<std::size_t>(ancestor_level_index);
+        if (!state.is_initialized[ancestor_index]) {
+            const NumberingLevel* ancestor_level = definition.getLevel(numbering_id, ancestor_level_index);
+            state.values[ancestor_index] = (ancestor_level != nullptr) ? ancestor_level->start_value : 1;
+            state.is_initialized[ancestor_index] = true;
+        }
+    }
+
+    const NumberingLevel* target_level = definition.getLevel(numbering_id, level_index);
+    const int target_start_value = (target_level != nullptr) ? target_level->start_value : 1;
+    if (!state.is_initialized[target_index]) {
+        state.values[target_index] = target_start_value;
+        state.is_initialized[target_index] = true;
+    } else {
+        state.values[target_index] += 1;
+    }
+
+    // Đặt lại bộ đếm các cấp sâu hơn theo quy tắc w:lvlRestart
+    for (int deeper_level_index = level_index + 1; deeper_level_index < 9; ++deeper_level_index) {
+        const NumberingLevel* deeper_level = definition.getLevel(numbering_id, deeper_level_index);
+        const int restart_rule = (deeper_level != nullptr) ? deeper_level->restart_after_level : -1;
+        const bool should_restart =
+            (restart_rule < 0) ||
+            (restart_rule > 0 && level_index <= (restart_rule - 1));
+        if (should_restart) {
+            const std::size_t deeper_index = static_cast<std::size_t>(deeper_level_index);
+            state.values[deeper_index] = 0;
+            state.is_initialized[deeper_index] = false;
+        }
     }
 }
 
@@ -488,6 +744,30 @@ std::vector<StyleDefinition> StylesDefinition::collectTableStyleInheritanceChain
         }
     }
     return base_to_derived_chain;
+}
+
+void StylesDefinition::resolveEffectiveNumberingProperties(
+    const std::string& paragraph_style_id,
+    int& out_numbering_id,
+    int& out_level_index
+) const {
+    extractNumberingPropertiesFromParagraphPropertiesNode(
+        default_paragraph_properties_node_,
+        out_numbering_id,
+        out_level_index
+    );
+
+    const std::string effective_style_id = resolveEffectiveParagraphStyleId(paragraph_style_id);
+    const std::vector<StyleDefinition> style_chain = collectStyleChain(effective_style_id);
+    for (auto reverse_iterator = style_chain.rbegin();
+         reverse_iterator != style_chain.rend();
+         ++reverse_iterator) {
+        extractNumberingPropertiesFromParagraphPropertiesNode(
+            reverse_iterator->paragraph_properties_node,
+            out_numbering_id,
+            out_level_index
+        );
+    }
 }
 
 void StylesDefinition::applyParagraphStyleBase(

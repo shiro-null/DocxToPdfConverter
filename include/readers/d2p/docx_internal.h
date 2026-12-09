@@ -8,6 +8,7 @@
 #include <pugixml.hpp>
 #include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "core/d2p/DocumentData.h"
@@ -60,6 +61,9 @@ namespace internal {
         std::string number_format = "decimal";
         std::string level_text = "%1.";
         int start_value = 1;
+        int restart_after_level = -1;
+        bool is_legal_numbering = false;
+        std::string paragraph_style_id;
         float indent_left_in_points = 0.0f;
         float hanging_indent_in_points = 0.0f;
         std::string font_family;
@@ -72,10 +76,17 @@ namespace internal {
     public:
         void load(const std::string& numbering_xml_content);
         const NumberingLevel* getLevel(int numbering_id, int level_index) const;
+        bool findNumberingBindingForParagraphStyle(
+            const std::string& paragraph_style_id,
+            int& out_numbering_id,
+            int& out_level_index
+        ) const;
 
     private:
         std::map<int, int> numbering_id_to_abstract_id_;
         std::map<int, std::array<NumberingLevel, 9>> abstract_numbering_levels_;
+        std::map<int, std::array<NumberingLevel, 9>> effective_numbering_levels_;
+        std::map<std::string, std::pair<int, int>> style_id_to_numbering_binding_;
     };
 
     // ===================================================================
@@ -84,10 +95,21 @@ namespace internal {
     class ListNumberingCounters {
     public:
         int get(int numbering_id, int level_index) const;
+        bool isInitialized(int numbering_id, int level_index) const;
         void advance(int numbering_id, int level_index, int start_value);
+        void advanceWithDefinition(
+            int numbering_id,
+            int level_index,
+            const NumberingDefinition& definition
+        );
 
     private:
-        std::map<int, std::array<int, 9>> counters_;
+        struct NumberingCounterState {
+            std::array<int, 9> values{};
+            std::array<bool, 9> is_initialized{};
+        };
+
+        std::map<int, NumberingCounterState> counters_;
     };
 
     // ===================================================================
@@ -110,6 +132,11 @@ namespace internal {
         std::string resolveEffectiveParagraphStyleId(const std::string& requested_style_id) const;
         std::string resolveEffectiveTableStyleId(const std::string& requested_style_id) const;
         std::vector<StyleDefinition> collectTableStyleInheritanceChain(const std::string& requested_style_id) const;
+        void resolveEffectiveNumberingProperties(
+            const std::string& paragraph_style_id,
+            int& out_numbering_id,
+            int& out_level_index
+        ) const;
 
         void applyParagraphStyleBase(CoreLogic::ParagraphFormat& format, const std::string& paragraph_style_id) const;
         void applyRunDefaults(CoreLogic::InputTextRun& run, const std::string& paragraph_style_id) const;

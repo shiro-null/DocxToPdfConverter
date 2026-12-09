@@ -256,7 +256,14 @@ void parseNodeIntoBlocks(
                 package_context.default_tab_stop_in_points;
 
             extractParagraphProperties(child_node, paragraph);
-            applyParagraphNumbering(child_node, paragraph, numbering_definition, list_counters);
+            applyParagraphNumbering(
+                child_node,
+                paragraph,
+                numbering_definition,
+                list_counters,
+                &styles_definition,
+                paragraph_style_id
+            );
 
             CoreLogic::InputTextRun base_run;
             styles_definition.applyRunDefaults(base_run, paragraph_style_id);
