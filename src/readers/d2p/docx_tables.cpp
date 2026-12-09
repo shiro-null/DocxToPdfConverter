@@ -104,18 +104,23 @@ namespace {
         if (out_explicitly_defined != nullptr) {
             *out_explicitly_defined = true;
         }
-        const std::string border_value = border_node.attribute("w:val").as_string();
+        const std::string border_value = toLowercaseAscii(border_node.attribute("w:val").as_string());
         if (border_value.empty() || border_value == "none" || border_value == "nil") {
             target_border.has_border = false;
             target_border.thickness_in_points = 0.0f;
             target_border.color.clear();
             return;
         }
+
+        constexpr float DEFAULT_TABLE_BORDER_THICKNESS_IN_POINTS = 0.5f;
         target_border.has_border = true;
-        const int size_value = border_node.attribute("w:sz").as_int();
+        const int size_value = border_node.attribute("w:sz").as_int(0);
         if (size_value > 0) {
             target_border.thickness_in_points = size_value / 8.0f;
+        } else {
+            target_border.thickness_in_points = DEFAULT_TABLE_BORDER_THICKNESS_IN_POINTS;
         }
+
         const std::string normalized_color = normalizeOptionalHexColor(border_node.attribute("w:color").as_string());
         if (!normalized_color.empty()) {
             target_border.color = normalized_color;
@@ -149,16 +154,27 @@ namespace {
             borders.bottom,
             out_override_flags != nullptr ? &out_override_flags->has_explicit_bottom : nullptr
         );
+
+        pugi::xml_node left_border_node = border_group_node.child("w:left");
+        if (!left_border_node) {
+            left_border_node = border_group_node.child("w:start");
+        }
         parseTableBorderNode(
-            border_group_node.child("w:left"),
+            left_border_node,
             borders.left,
             out_override_flags != nullptr ? &out_override_flags->has_explicit_left : nullptr
         );
+
+        pugi::xml_node right_border_node = border_group_node.child("w:right");
+        if (!right_border_node) {
+            right_border_node = border_group_node.child("w:end");
+        }
         parseTableBorderNode(
-            border_group_node.child("w:right"),
+            right_border_node,
             borders.right,
             out_override_flags != nullptr ? &out_override_flags->has_explicit_right : nullptr
         );
+
         if (out_inside_horizontal_border != nullptr) {
             parseTableBorderNode(border_group_node.child("w:insideH"), *out_inside_horizontal_border);
         }
@@ -178,6 +194,34 @@ namespace {
         CoreLogic::TableBorderEdge inside_horizontal_border;
         CoreLogic::TableBorderEdge inside_vertical_border;
     };
+
+    void recomputeTableBorderSummary(
+        CoreLogic::InputTable& table,
+        const TableInsideBorders& inside_borders
+    ) {
+        bool has_any_border = false;
+        float maximum_border_thickness = 0.0f;
+
+        auto accumulate_border_edge = [&](const CoreLogic::TableBorderEdge& border_edge) {
+            if (!border_edge.has_border) {
+                return;
+            }
+            has_any_border = true;
+            if (border_edge.thickness_in_points > maximum_border_thickness) {
+                maximum_border_thickness = border_edge.thickness_in_points;
+            }
+        };
+
+        accumulate_border_edge(table.borders.top);
+        accumulate_border_edge(table.borders.bottom);
+        accumulate_border_edge(table.borders.left);
+        accumulate_border_edge(table.borders.right);
+        accumulate_border_edge(inside_borders.inside_horizontal_border);
+        accumulate_border_edge(inside_borders.inside_vertical_border);
+
+        table.has_border_lines = has_any_border;
+        table.border_line_thickness = maximum_border_thickness;
+    }
 
     void parseCellMargins(
         pugi::xml_node cell_properties_node,
@@ -234,30 +278,17 @@ namespace {
         }
     }
 
-    void parseTableProperties(
-        pugi::xml_node table_node,
+    void applyTablePropertiesNode(
+        pugi::xml_node table_properties_node,
         CoreLogic::InputTable& table,
         TableCellMargins& default_margins,
         TableInsideBorders& inside_borders
     ) {
-        pugi::xml_node grid_node = table_node.child("w:tblGrid");
-        if (grid_node) {
-            for (pugi::xml_node grid_column_node = grid_node.child("w:gridCol");
-                 grid_column_node;
-                 grid_column_node = grid_column_node.next_sibling("w:gridCol")) {
-                const int width_twips = grid_column_node.attribute("w:w").as_int();
-                if (width_twips > 0) {
-                    table.grid_column_widths.push_back(width_twips / 20.0f);
-                }
-            }
-        }
-
-        pugi::xml_node table_properties = table_node.child("w:tblPr");
-        if (!table_properties) {
+        if (!table_properties_node) {
             return;
         }
 
-        pugi::xml_node justification_node = table_properties.child("w:jc");
+        pugi::xml_node justification_node = table_properties_node.child("w:jc");
         if (justification_node) {
             const std::string justification_value = justification_node.attribute("w:val").as_string();
             if (justification_value == "center") {
@@ -269,17 +300,12 @@ namespace {
             }
         }
 
-        pugi::xml_node indent_node = table_properties.child("w:tblInd");
+        pugi::xml_node indent_node = table_properties_node.child("w:tblInd");
         if (indent_node && indent_node.attribute("w:w")) {
             table.table_indent_in_points = indent_node.attribute("w:w").as_int() / 20.0f;
         }
 
-        pugi::xml_node style_node = table_properties.child("w:tblStyle");
-        if (style_node) {
-            table.table_style_id = style_node.attribute("w:val").as_string();
-        }
-
-        pugi::xml_node layout_node = table_properties.child("w:tblLayout");
+        pugi::xml_node layout_node = table_properties_node.child("w:tblLayout");
         if (layout_node) {
             const std::string layout_type = layout_node.attribute("w:type").as_string();
             if (layout_type == "autofit") {
@@ -287,7 +313,7 @@ namespace {
             }
         }
 
-        pugi::xml_node borders_node = table_properties.child("w:tblBorders");
+        pugi::xml_node borders_node = table_properties_node.child("w:tblBorders");
         if (borders_node) {
             parseBorderGroup(
                 borders_node,
@@ -296,32 +322,14 @@ namespace {
                 &inside_borders.inside_horizontal_border,
                 &inside_borders.inside_vertical_border
             );
-
-            bool has_any_border = false;
-            float maximum_border_thickness = table.border_line_thickness;
-            for (pugi::xml_node side_node = borders_node.first_child();
-                 side_node;
-                 side_node = side_node.next_sibling()) {
-                const std::string border_value = side_node.attribute("w:val").as_string();
-                if (border_value.empty() || border_value == "none" || border_value == "nil") {
-                    continue;
-                }
-                has_any_border = true;
-                const int size_value = side_node.attribute("w:sz").as_int();
-                if (size_value > 0) {
-                    maximum_border_thickness = std::max(maximum_border_thickness, size_value / 8.0f);
-                }
-            }
-            table.has_border_lines = has_any_border;
-            table.border_line_thickness = maximum_border_thickness;
         }
 
-        pugi::xml_node cell_spacing_node = table_properties.child("w:tblCellSpacing");
+        pugi::xml_node cell_spacing_node = table_properties_node.child("w:tblCellSpacing");
         if (cell_spacing_node && cell_spacing_node.attribute("w:w")) {
             table.cell_spacing = cell_spacing_node.attribute("w:w").as_int() / 20.0f;
         }
 
-        pugi::xml_node cell_margins_node = table_properties.child("w:tblCellMar");
+        pugi::xml_node cell_margins_node = table_properties_node.child("w:tblCellMar");
         if (cell_margins_node) {
             pugi::xml_node left_node = cell_margins_node.child("w:left");
             if (!left_node) {
@@ -349,6 +357,56 @@ namespace {
                 default_margins.bottom_twips = bottom_node.attribute("w:w").as_int(-1);
             }
         }
+    }
+
+    std::vector<StyleDefinition> parseTableProperties(
+        pugi::xml_node table_node,
+        const StylesDefinition& styles_definition,
+        CoreLogic::InputTable& table,
+        TableCellMargins& default_margins,
+        TableInsideBorders& inside_borders
+    ) {
+        pugi::xml_node grid_node = table_node.child("w:tblGrid");
+        if (grid_node) {
+            for (pugi::xml_node grid_column_node = grid_node.child("w:gridCol");
+                 grid_column_node;
+                 grid_column_node = grid_column_node.next_sibling("w:gridCol")) {
+                const int width_twips = grid_column_node.attribute("w:w").as_int();
+                if (width_twips > 0) {
+                    table.grid_column_widths.push_back(width_twips / 20.0f);
+                }
+            }
+        }
+
+        pugi::xml_node direct_table_properties = table_node.child("w:tblPr");
+        if (direct_table_properties) {
+            pugi::xml_node style_node = direct_table_properties.child("w:tblStyle");
+            if (style_node) {
+                table.table_style_id = style_node.attribute("w:val").as_string();
+            }
+        }
+
+        const std::vector<StyleDefinition> table_style_chain =
+            styles_definition.collectTableStyleInheritanceChain(table.table_style_id);
+
+        for (const StyleDefinition& style_definition : table_style_chain) {
+            applyTablePropertiesNode(
+                style_definition.table_properties_node,
+                table,
+                default_margins,
+                inside_borders
+            );
+        }
+
+        applyTablePropertiesNode(
+            direct_table_properties,
+            table,
+            default_margins,
+            inside_borders
+        );
+
+        recomputeTableBorderSummary(table, inside_borders);
+        return table_style_chain;
     }
 
     void parseRowProperties(pugi::xml_node row_properties_node, CoreLogic::TableRow& row) {
@@ -463,7 +521,13 @@ CoreLogic::InputTable parseTable(
     CoreLogic::InputTable table;
     TableCellMargins table_default_margins;
     TableInsideBorders table_inside_borders;
-    parseTableProperties(table_node, table, table_default_margins, table_inside_borders);
+    const std::vector<StyleDefinition> table_style_chain = parseTableProperties(
+        table_node,
+        styles_definition,
+        table,
+        table_default_margins,
+        table_inside_borders
+    );
 
     struct RowBuildData {
         CoreLogic::TableRow row;
@@ -514,6 +578,16 @@ CoreLogic::InputTable parseTable(
             }
 
             parseCellMargins(cell_properties, table_default_margins, cell);
+
+            CellBorderOverrideFlags style_cell_border_override_flags;
+            for (const StyleDefinition& style_definition : table_style_chain) {
+                parseCellProperties(
+                    style_definition.table_cell_properties_node,
+                    cell,
+                    style_cell_border_override_flags
+                );
+            }
+
             parseCellProperties(cell_properties, cell, border_override_flags);
             parseCellContent(
                 cell_node,
@@ -527,7 +601,7 @@ CoreLogic::InputTable parseTable(
             );
 
             if (vertical_merge_state == 2 && containsOnlyEmptyPlaceholderParagraphs(cell.cell_contents)) {
-               cell.cell_contents.clear();
+                cell.cell_contents.clear();
             }
 
             row_data.row.table_cells.push_back(std::move(cell));

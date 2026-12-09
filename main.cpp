@@ -1,17 +1,25 @@
+#include <algorithm>
+#include <chrono>
 #include <cstddef>
+#include <cstdint>
 #include <exception>
 #include <filesystem>
 #include <fstream>
+#include <iomanip>
 #include <iostream>
+#include <sstream>
 #include <string>
 #include <system_error>
 #include <variant>
 #include <vector>
 
 #ifdef _WIN32
-#include <shellapi.h>
 #include <windows.h>
 #include <shellapi.h>
+#endif
+
+#ifdef __APPLE__
+#include <mach-o/dyld.h>
 #endif
 
 #include "core/d2p/DocumentData.h"
@@ -32,17 +40,26 @@ namespace {
         std::streambuf* original_standard_output_buffer = nullptr;
         std::streambuf* original_standard_error_buffer = nullptr;
         std::ofstream log_file_stream;
+        std::filesystem::path active_log_file_path_;
 
     public:
-        explicit StreamRedirectorGuard(const std::filesystem::path& log_file_path) {
-            std::error_code directory_error;
-            if (log_file_path.has_parent_path()) {
-                std::filesystem::create_directories(log_file_path.parent_path(), directory_error);
-            }
-            log_file_stream.open(log_file_path, std::ios::out | std::ios::trunc);
-            if (log_file_stream.is_open() == true) {
-                original_standard_output_buffer = std::cout.rdbuf(log_file_stream.rdbuf());
-                original_standard_error_buffer = std::cerr.rdbuf(log_file_stream.rdbuf());
+        explicit StreamRedirectorGuard(const std::vector<std::filesystem::path>& candidate_log_paths) {
+            for (const std::filesystem::path& candidate_path : candidate_log_paths) {
+                if (candidate_path.empty()) {
+                    continue;
+                }
+                std::error_code directory_error;
+                if (candidate_path.has_parent_path()) {
+                    std::filesystem::create_directories(candidate_path.parent_path(), directory_error);
+                }
+                log_file_stream.clear();
+                log_file_stream.open(candidate_path, std::ios::out | std::ios::trunc);
+                if (log_file_stream.is_open() == true) {
+                    active_log_file_path_ = candidate_path;
+                    original_standard_output_buffer = std::cout.rdbuf(log_file_stream.rdbuf());
+                    original_standard_error_buffer = std::cerr.rdbuf(log_file_stream.rdbuf());
+                    break;
+                }
             }
         }
 
@@ -63,9 +80,106 @@ namespace {
             return log_file_stream.is_open();
         }
 
+        const std::filesystem::path& active_log_file_path() const {
+            return active_log_file_path_;
+        }
+
         StreamRedirectorGuard(const StreamRedirectorGuard&) = delete;
         StreamRedirectorGuard& operator=(const StreamRedirectorGuard&) = delete;
     };
+
+    std::filesystem::path get_current_executable_directory_path() {
+#ifdef _WIN32
+        std::vector<wchar_t> executable_path_buffer(1024, L'\0');
+        while (true) {
+            const DWORD copied_length = GetModuleFileNameW(
+                nullptr,
+                executable_path_buffer.data(),
+                static_cast<DWORD>(executable_path_buffer.size())
+            );
+            if (copied_length == 0) {
+                return {};
+            }
+            if (copied_length < static_cast<DWORD>(executable_path_buffer.size())) {
+                const std::filesystem::path executable_path(
+                    std::wstring(executable_path_buffer.data(), copied_length)
+                );
+                return executable_path.parent_path();
+            }
+            if (executable_path_buffer.size() >= 32768U) {
+                return {};
+            }
+            executable_path_buffer.resize(executable_path_buffer.size() * 2U, L'\0');
+        }
+#elif defined(__APPLE__)
+        std::uint32_t required_buffer_size = 0;
+        _NSGetExecutablePath(nullptr, &required_buffer_size);
+        if (required_buffer_size == 0) {
+            return {};
+        }
+        std::vector<char> executable_path_buffer(required_buffer_size, '\0');
+        if (_NSGetExecutablePath(executable_path_buffer.data(), &required_buffer_size) != 0) {
+            return {};
+        }
+        std::error_code canonical_error;
+        const std::filesystem::path canonical_executable_path = std::filesystem::canonical(
+            std::filesystem::path(executable_path_buffer.data()),
+            canonical_error
+        );
+        if (!canonical_error && !canonical_executable_path.empty()) {
+            return canonical_executable_path.parent_path();
+        }
+        return std::filesystem::path(executable_path_buffer.data()).lexically_normal().parent_path();
+#elif defined(__linux__)
+        std::error_code symlink_error;
+        const std::filesystem::path executable_path =
+            std::filesystem::read_symlink("/proc/self/exe", symlink_error);
+        if (symlink_error || executable_path.empty()) {
+            return {};
+        }
+        return executable_path.parent_path();
+#else
+        return {};
+#endif
+    }
+
+    std::vector<std::filesystem::path> build_default_log_file_candidates() {
+        constexpr const char* DEFAULT_LOG_FILE_NAME = "docx_to_pdf_execution.log";
+        std::vector<std::filesystem::path> candidates;
+
+        auto append_candidate_directory = [&](const std::filesystem::path& directory_path) {
+            if (directory_path.empty()) {
+                return;
+            }
+            const std::filesystem::path candidate_path =
+                (directory_path / DEFAULT_LOG_FILE_NAME).lexically_normal();
+            if (std::find(candidates.begin(), candidates.end(), candidate_path) == candidates.end()) {
+                candidates.push_back(candidate_path);
+            }
+        };
+
+        append_candidate_directory(get_current_executable_directory_path());
+
+        std::error_code current_path_error;
+        const std::filesystem::path current_working_directory =
+            std::filesystem::current_path(current_path_error);
+        if (!current_path_error) {
+            append_candidate_directory(current_working_directory);
+        }
+
+        std::error_code temporary_directory_error;
+        const std::filesystem::path system_temporary_directory =
+            std::filesystem::temp_directory_path(temporary_directory_error);
+        if (!temporary_directory_error) {
+            append_candidate_directory(system_temporary_directory);
+        }
+
+        if (candidates.empty()) {
+            candidates.emplace_back(DEFAULT_LOG_FILE_NAME);
+        }
+
+        return candidates;
+    }
 
     class TemporaryDirectoryCleanupGuard {
     private:
@@ -253,6 +367,21 @@ namespace {
         return mock_input_data;
     }
 
+    double calculate_elapsed_milliseconds(
+        const std::chrono::steady_clock::time_point& start_time_point,
+        const std::chrono::steady_clock::time_point& end_time_point
+    ) {
+        const std::chrono::duration<double, std::milli> elapsed_duration =
+            end_time_point - start_time_point;
+        return elapsed_duration.count();
+    }
+
+    std::string format_milliseconds_value(double elapsed_milliseconds) {
+        std::ostringstream formatted_stream;
+        formatted_stream << std::fixed << std::setprecision(2) << elapsed_milliseconds << " ms";
+        return formatted_stream.str();
+    }
+
     bool get_boolean_extension_attribute_or(
         const CoreLogic::DynamicAttributeMap& extension_attributes,
         const std::string& attribute_key,
@@ -360,17 +489,13 @@ int main(int argument_count, char* argument_values[]) {
         return 1;
     }
 
-    if (execution_log_file_path.empty()) {
-        std::error_code temporary_directory_error;
-        const std::filesystem::path system_temporary_directory =
-            std::filesystem::temp_directory_path(temporary_directory_error);
-        execution_log_file_path = (!temporary_directory_error && !system_temporary_directory.empty())
-            ? (system_temporary_directory / "docx_to_pdf_execution.log")
-            : (std::filesystem::current_path() / "docx_to_pdf_execution.log");
-    }
+    const std::vector<std::filesystem::path> log_file_candidates = execution_log_file_path.empty()
+        ? build_default_log_file_candidates()
+        : std::vector<std::filesystem::path>{ execution_log_file_path };
 
-    StreamRedirectorGuard stream_redirector_guard(execution_log_file_path);
+    StreamRedirectorGuard stream_redirector_guard(log_file_candidates);
     if (stream_redirector_guard.is_redirected_successfully() == true) {
+        execution_log_file_path = stream_redirector_guard.active_log_file_path();
         console_output_stream << "[Thong tin] Nhat ky tinh toan chi tiet duoc ghi tai: "
                               << execution_log_file_path.u8string() << "\n";
     }
@@ -382,6 +507,9 @@ int main(int argument_count, char* argument_values[]) {
     );
 
     if (is_demo_mode == true) {
+        const std::chrono::steady_clock::time_point total_start_time_point =
+            std::chrono::steady_clock::now();
+
         console_output_stream << "Dang chay che do kiem thu ban demo...\n";
         const std::filesystem::path demo_output_pdf_path = custom_output_pdf_path.empty()
             ? (std::filesystem::current_path() / "demo_output.pdf")
@@ -389,19 +517,42 @@ int main(int argument_count, char* argument_values[]) {
 
         try {
             const CoreLogic::DocumentDataInput mock_document_data = generate_mock_document_data();
+
+            const std::chrono::steady_clock::time_point layout_start_time_point =
+                std::chrono::steady_clock::now();
             CoreLogic::LayoutEngine document_layout_calculator;
             const CoreLogic::DocumentDataOutput final_layout_output =
                 document_layout_calculator.calculate_document_layout(mock_document_data, missing_font_policy);
+            const std::chrono::steady_clock::time_point layout_end_time_point =
+                std::chrono::steady_clock::now();
 
             print_core_diagnostics_summary(console_output_stream, final_layout_output);
 
+            const std::chrono::steady_clock::time_point writer_start_time_point =
+                std::chrono::steady_clock::now();
             DocumentWriters::PdfWriter pdf_writer;
             if (pdf_writer.write(final_layout_output, demo_output_pdf_path) == false) {
                 console_output_stream << "Loi: Khong the ghi tap tin PDF demo xuong dia.\n";
                 return 1;
             }
+            const std::chrono::steady_clock::time_point writer_end_time_point =
+                std::chrono::steady_clock::now();
+
+            const double layout_elapsed_milliseconds =
+                calculate_elapsed_milliseconds(layout_start_time_point, layout_end_time_point);
+            const double writer_elapsed_milliseconds =
+                calculate_elapsed_milliseconds(writer_start_time_point, writer_end_time_point);
+            const double total_elapsed_milliseconds =
+                calculate_elapsed_milliseconds(total_start_time_point, writer_end_time_point);
+
             console_output_stream << "Tap tin PDF demo da duoc luu thanh cong tai: "
                                   << demo_output_pdf_path.u8string() << "\n";
+            console_output_stream << "[Thoi gian] Dan trang Core: "
+                                  << format_milliseconds_value(layout_elapsed_milliseconds)
+                                  << " | Xuat PDF: "
+                                  << format_milliseconds_value(writer_elapsed_milliseconds)
+                                  << " | Tong cong: "
+                                  << format_milliseconds_value(total_elapsed_milliseconds) << "\n";
             return 0;
         } catch (const std::exception& error_exception) {
             console_output_stream << "Loi he thong trong che do demo: " << error_exception.what() << "\n";
@@ -423,12 +574,19 @@ int main(int argument_count, char* argument_values[]) {
     }
 
     try {
+        const std::chrono::steady_clock::time_point total_start_time_point =
+            std::chrono::steady_clock::now();
+
         console_output_stream << "==================================================\n";
         console_output_stream << "GIAI DOAN 1 & 2: DOC TIEP NHAN TAP TIN DOCX\n";
         console_output_stream << "==================================================\n";
 
+        const std::chrono::steady_clock::time_point reader_start_time_point =
+            std::chrono::steady_clock::now();
         DocumentReaders::DocxReader docx_reader;
         const CoreLogic::DocumentDataInput input_document_data = docx_reader.Parse(input_docx_file_path);
+        const std::chrono::steady_clock::time_point reader_end_time_point =
+            std::chrono::steady_clock::now();
 
         const std::string temporary_media_directory_utf8 = get_string_extension_attribute_or(
             input_document_data.extension_attributes,
@@ -462,9 +620,13 @@ int main(int argument_count, char* argument_values[]) {
         console_output_stream << "GIAI DOAN 3: TINH TOAN TOA DO VA DAN TRANG CORE\n";
         console_output_stream << "==================================================\n";
 
+        const std::chrono::steady_clock::time_point layout_start_time_point =
+            std::chrono::steady_clock::now();
         CoreLogic::LayoutEngine document_layout_calculator;
         const CoreLogic::DocumentDataOutput final_layout_output =
             document_layout_calculator.calculate_document_layout(input_document_data, missing_font_policy);
+        const std::chrono::steady_clock::time_point layout_end_time_point =
+            std::chrono::steady_clock::now();
 
         print_core_diagnostics_summary(console_output_stream, final_layout_output);
 
@@ -484,14 +646,35 @@ int main(int argument_count, char* argument_values[]) {
         console_output_stream << "GIAI DOAN 4: KET XUAT TAP TIN PDF (PODOFO)\n";
         console_output_stream << "==================================================\n";
 
+        const std::chrono::steady_clock::time_point writer_start_time_point =
+            std::chrono::steady_clock::now();
         DocumentWriters::PdfWriter pdf_writer;
         if (pdf_writer.write(final_layout_output, final_output_pdf_path) == false) {
             console_output_stream << "Loi Giai Doan 4: Khong the tao tap tin PDF qua backend PoDoFo.\n";
             return 1;
         }
+        const std::chrono::steady_clock::time_point writer_end_time_point =
+            std::chrono::steady_clock::now();
+
+        const double reader_elapsed_milliseconds =
+            calculate_elapsed_milliseconds(reader_start_time_point, reader_end_time_point);
+        const double layout_elapsed_milliseconds =
+            calculate_elapsed_milliseconds(layout_start_time_point, layout_end_time_point);
+        const double writer_elapsed_milliseconds =
+            calculate_elapsed_milliseconds(writer_start_time_point, writer_end_time_point);
+        const double total_elapsed_milliseconds =
+            calculate_elapsed_milliseconds(total_start_time_point, writer_end_time_point);
 
         console_output_stream << "Tap tin PDF da duoc luu thanh cong tai: "
                               << final_output_pdf_path.u8string() << "\n";
+        console_output_stream << "[Thoi gian] Doc DOCX: "
+                              << format_milliseconds_value(reader_elapsed_milliseconds)
+                              << " | Dan trang Core: "
+                              << format_milliseconds_value(layout_elapsed_milliseconds)
+                              << " | Xuat PDF: "
+                              << format_milliseconds_value(writer_elapsed_milliseconds)
+                              << " | Tong cong: "
+                              << format_milliseconds_value(total_elapsed_milliseconds) << "\n";
         return 0;
     } catch (const std::exception& error_exception) {
         console_output_stream << "Loi he thong: " << error_exception.what() << "\n";

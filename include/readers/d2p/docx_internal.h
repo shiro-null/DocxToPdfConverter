@@ -99,6 +99,8 @@ namespace internal {
         std::string based_on;
         pugi::xml_node paragraph_properties_node;
         pugi::xml_node run_properties_node;
+        pugi::xml_node table_properties_node;
+        pugi::xml_node table_cell_properties_node;
     };
 
     class StylesDefinition {
@@ -106,6 +108,8 @@ namespace internal {
         void load(const std::string& styles_xml_content, const std::string& theme_xml_content);
         const ThemeFonts& themeFonts() const;
         std::string resolveEffectiveParagraphStyleId(const std::string& requested_style_id) const;
+        std::string resolveEffectiveTableStyleId(const std::string& requested_style_id) const;
+        std::vector<StyleDefinition> collectTableStyleInheritanceChain(const std::string& requested_style_id) const;
 
         void applyParagraphStyleBase(CoreLogic::ParagraphFormat& format, const std::string& paragraph_style_id) const;
         void applyRunDefaults(CoreLogic::InputTextRun& run, const std::string& paragraph_style_id) const;
@@ -118,6 +122,7 @@ namespace internal {
         ThemeFonts theme_fonts_;
         std::map<std::string, StyleDefinition> styles_;
         std::string default_paragraph_style_id_;
+        std::string default_table_style_id_;
         pugi::xml_node default_run_properties_node_;
         pugi::xml_node default_paragraph_properties_node_;
     };

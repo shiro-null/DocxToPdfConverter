@@ -389,6 +389,9 @@ void ListNumberingCounters::advance(int numbering_id, int level_index, int start
 void StylesDefinition::load(const std::string& styles_xml_content, const std::string& theme_xml_content) {
     theme_fonts_.load(theme_xml_content);
     default_paragraph_style_id_.clear();
+    default_table_style_id_.clear();
+    default_run_properties_node_ = pugi::xml_node();
+    default_paragraph_properties_node_ = pugi::xml_node();
     styles_.clear();
 
     if (styles_xml_content.empty()) {
@@ -422,11 +425,19 @@ void StylesDefinition::load(const std::string& styles_xml_content, const std::st
         }
         definition.paragraph_properties_node = style_node.child("w:pPr");
         definition.run_properties_node = style_node.child("w:rPr");
+        definition.table_properties_node = style_node.child("w:tblPr");
+        definition.table_cell_properties_node = style_node.child("w:tcPr");
 
         if (definition.style_type == "paragraph" &&
             isDefaultStyleAttributeEnabled(style_node.attribute("w:default")) &&
             default_paragraph_style_id_.empty()) {
             default_paragraph_style_id_ = definition.style_id;
+        }
+
+        if (definition.style_type == "table" &&
+            isDefaultStyleAttributeEnabled(style_node.attribute("w:default")) &&
+            default_table_style_id_.empty()) {
+            default_table_style_id_ = definition.style_id;
         }
 
         if (!definition.style_id.empty()) {
@@ -436,6 +447,10 @@ void StylesDefinition::load(const std::string& styles_xml_content, const std::st
 
     if (default_paragraph_style_id_.empty() && styles_.find("Normal") != styles_.end()) {
         default_paragraph_style_id_ = "Normal";
+    }
+
+    if (default_table_style_id_.empty() && styles_.find("TableNormal") != styles_.end()) {
+        default_table_style_id_ = "TableNormal";
     }
 }
 
@@ -448,6 +463,31 @@ std::string StylesDefinition::resolveEffectiveParagraphStyleId(const std::string
         return requested_style_id;
     }
     return default_paragraph_style_id_;
+}
+
+std::string StylesDefinition::resolveEffectiveTableStyleId(const std::string& requested_style_id) const {
+    if (!requested_style_id.empty()) {
+        return requested_style_id;
+    }
+    return default_table_style_id_;
+}
+
+std::vector<StyleDefinition> StylesDefinition::collectTableStyleInheritanceChain(
+    const std::string& requested_style_id
+) const {
+    const std::string effective_table_style_id = resolveEffectiveTableStyleId(requested_style_id);
+    const std::vector<StyleDefinition> derived_to_base_chain = collectStyleChain(effective_table_style_id);
+
+    std::vector<StyleDefinition> base_to_derived_chain;
+    base_to_derived_chain.reserve(derived_to_base_chain.size());
+    for (auto reverse_iterator = derived_to_base_chain.rbegin();
+         reverse_iterator != derived_to_base_chain.rend();
+         ++reverse_iterator) {
+        if (reverse_iterator->style_type.empty() || reverse_iterator->style_type == "table") {
+            base_to_derived_chain.push_back(*reverse_iterator);
+        }
+    }
+    return base_to_derived_chain;
 }
 
 void StylesDefinition::applyParagraphStyleBase(
