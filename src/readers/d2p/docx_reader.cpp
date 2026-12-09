@@ -814,6 +814,10 @@ CoreLogic::DocumentDataInput DocxReader::Parse(const std::filesystem::path& docx
     document_settings.load(settings_xml);
     package_context.default_tab_stop_in_points = document_settings.default_tab_stop_in_points;
     package_context.even_and_odd_headers = document_settings.even_and_odd_headers;
+    package_context.default_math_font_family = document_settings.default_math_font_family;
+    package_context.default_math_justification = document_settings.default_math_justification;
+    package_context.integral_limit_location = document_settings.integral_limit_location;
+    package_context.nary_limit_location = document_settings.nary_limit_location;
     document_data_output.extension_attributes["even_and_odd_headers"] = document_settings.even_and_odd_headers;
     document_data_output.extension_attributes["default_tab_stop_in_points"] =
         document_settings.default_tab_stop_in_points;

@@ -2,6 +2,7 @@
 #include "readers/d2p/docx_internal.h"
 #include "readers/d2p/docx_sections.h"
 #include "readers/d2p/docx_styles.h"
+#include "readers/d2p/docx_math.h"
 #include "readers/d2p/LegacySymbolEncodingTable.h"
 #include "core/d2p/DocumentData.h"
 
@@ -10,6 +11,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <functional>
+#include <optional>
 #include <sstream>
 #include <string>
 #include <utility>
@@ -837,6 +839,7 @@ namespace {
         const std::map<std::string, std::string>& image_relationships,
         const DocxPackageContext& package_context,
         const CoreLogic::PageSetup& current_page_setup,
+        std::optional<CoreLogic::ParagraphFormat::AlignmentType> explicit_paragraph_alignment,
         CoreLogic::DynamicFieldType inherited_field_type,
         const std::string& inherited_field_instruction,
         DynamicFieldState& field_state
@@ -872,6 +875,7 @@ namespace {
                     image_relationships,
                     package_context,
                     current_page_setup,
+                    explicit_paragraph_alignment,
                     effective_simple_type,
                     effective_instruction,
                     field_state
@@ -901,6 +905,33 @@ namespace {
         }
 
         if (node_local_name == "instrText" || node_local_name == "fldChar") {
+            return;
+        }
+
+        if (node_local_name == "oMathPara") {
+            appendOmmlMathParagraphRuns(
+                node,
+                extraction,
+                styles_definition,
+                base_run_style,
+                package_context,
+                explicit_paragraph_alignment,
+                inherited_field_type,
+                inherited_field_instruction
+            );
+            return;
+        }
+
+        if (node_local_name == "oMath") {
+            appendOmmlInlineMathRun(
+                node,
+                extraction,
+                styles_definition,
+                base_run_style,
+                package_context,
+                inherited_field_type,
+                inherited_field_instruction
+            );
             return;
         }
 
@@ -974,6 +1005,7 @@ namespace {
                     image_relationships,
                     package_context,
                     current_page_setup,
+                    explicit_paragraph_alignment,
                     inherited_field_type,
                     inherited_field_instruction,
                     field_state
@@ -993,6 +1025,7 @@ namespace {
                     image_relationships,
                     package_context,
                     current_page_setup,
+                    explicit_paragraph_alignment,
                     inherited_field_type,
                     inherited_field_instruction,
                     field_state
@@ -1163,6 +1196,7 @@ namespace {
                         image_relationships,
                         package_context,
                         current_page_setup,
+                        explicit_paragraph_alignment,
                         inherited_field_type,
                         inherited_field_instruction,
                         field_state
@@ -1197,6 +1231,7 @@ namespace {
                 image_relationships,
                 package_context,
                 current_page_setup,
+                explicit_paragraph_alignment,
                 inherited_field_type,
                 inherited_field_instruction,
                 field_state
@@ -1215,18 +1250,63 @@ void extractRunsRecursive(
     const DocxPackageContext& package_context,
     const CoreLogic::PageSetup& current_page_setup
 ) {
+    std::optional<CoreLogic::ParagraphFormat::AlignmentType> explicit_paragraph_alignment;
+    CoreLogic::InputTextRun effective_base_run_style = base_run_style;
+
+    if (node && getLocalXmlName(node.name()) == "p") {
+        for (pugi::xml_node child_node = node.first_child();
+             child_node;
+             child_node = child_node.next_sibling()) {
+            if (getLocalXmlName(child_node.name()) != "pPr") {
+                continue;
+            }
+            for (pugi::xml_node property_node = child_node.first_child();
+                 property_node;
+                 property_node = property_node.next_sibling()) {
+                const std::string property_name = getLocalXmlName(property_node.name());
+                if (property_name == "jc") {
+                    std::string alignment_value = property_node.attribute("w:val").as_string();
+                    if (alignment_value.empty()) {
+                        alignment_value = property_node.attribute("val").as_string();
+                    }
+                    const std::string lowercase_alignment = toLowercaseAscii(alignment_value);
+                    if (lowercase_alignment == "left" || lowercase_alignment == "start") {
+                        explicit_paragraph_alignment = CoreLogic::ParagraphFormat::AlignmentType::Left;
+                    } else if (lowercase_alignment == "right" || lowercase_alignment == "end") {
+                        explicit_paragraph_alignment = CoreLogic::ParagraphFormat::AlignmentType::Right;
+                    } else if (lowercase_alignment == "center") {
+                        explicit_paragraph_alignment = CoreLogic::ParagraphFormat::AlignmentType::Center;
+                    }
+                } else if (property_name == "rPr") {
+                    parseRunProperties(
+                        property_node,
+                        effective_base_run_style,
+                        styles_definition.themeFonts()
+                    );
+                }
+            }
+        }
+    }
+
     DynamicFieldState field_state;
     extractRunsRecursiveImplementation(
         node,
         extraction,
         styles_definition,
-        base_run_style,
+        effective_base_run_style,
         image_relationships,
         package_context,
         current_page_setup,
+        explicit_paragraph_alignment,
         CoreLogic::DynamicFieldType::None,
         "",
         field_state
+    );
+
+    finalizeOmmlParagraphRuns(
+        extraction,
+        package_context,
+        explicit_paragraph_alignment
     );
 }
 

@@ -1039,6 +1039,26 @@ namespace CoreLogic {
             if (normalized_request == "cambria") {
                 return { "Caladea", "Liberation Serif", "Noto Serif" };
             }
+            if (normalized_request == "cambriamath") {
+                return {
+                    "STIX Two Math",
+                    "XITS Math",
+                    "Latin Modern Math",
+                    "Asana Math",
+                    "DejaVu Math TeX Gyre",
+                    "Noto Sans Math"
+                };
+            }
+            if (normalized_request == "xitsmath" ||
+                normalized_request == "asanamath" ||
+                normalized_request == "latinmodernmath") {
+                return {
+                    "STIX Two Math",
+                    "Cambria Math",
+                    "DejaVu Math TeX Gyre",
+                    "Noto Sans Math"
+                };
+            }
             if (normalized_request == "georgia") {
                 return { "Gelasio", "Liberation Serif", "Noto Serif" };
             }
@@ -1484,6 +1504,7 @@ namespace CoreLogic {
             "Apple Symbols",
             "FreeSans",
             "Symbola",
+            "STIX Two Math",
             "DejaVu Serif",
             "Liberation Sans",
             "Noto Sans"

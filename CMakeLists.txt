@@ -54,6 +54,8 @@ add_executable(DocxToPdfConverter
     src/readers/d2p/docx_internal.cpp
     src/readers/d2p/docx_numbering.cpp
     src/readers/d2p/docx_paragraphs.cpp
+    include/readers/d2p/docx_math.h
+    src/readers/d2p/docx_math.cpp
     src/readers/d2p/docx_sections.cpp
     src/readers/d2p/docx_styles.cpp
     src/readers/d2p/docx_tables.cpp
@@ -73,6 +75,8 @@ add_executable(DocxToPdfConverter
     include/core/d2p/LayoutMeasurer.h
     src/core/d2p/layout_measurer.cpp
     src/core/d2p/paragraph_layout_measurer.cpp
+    include/core/d2p/MathLayoutEngine.h
+    src/core/d2p/math_layout_engine.cpp
     src/core/d2p/table_layout_measurer.cpp
     src/core/d2p/image_layout_measurer.cpp
     include/core/d2p/PaginatedDocument.h
@@ -126,6 +130,7 @@ if(BUILD_TESTING)
         src/core/d2p/freetype_harfbuzz_metrics_provider.cpp
         src/core/d2p/layout_measurer.cpp
         src/core/d2p/paragraph_layout_measurer.cpp
+        src/core/d2p/math_layout_engine.cpp
         src/core/d2p/table_layout_measurer.cpp
         src/core/d2p/image_layout_measurer.cpp
     )
@@ -154,6 +159,7 @@ if(BUILD_TESTING)
         src/core/d2p/freetype_harfbuzz_metrics_provider.cpp
         src/core/d2p/layout_measurer.cpp
         src/core/d2p/paragraph_layout_measurer.cpp
+        src/core/d2p/math_layout_engine.cpp
         src/core/d2p/table_layout_measurer.cpp
         src/core/d2p/image_layout_measurer.cpp
         src/core/d2p/layout_paginator.cpp
@@ -175,6 +181,7 @@ if(BUILD_TESTING)
         src/core/d2p/freetype_harfbuzz_metrics_provider.cpp
         src/core/d2p/layout_measurer.cpp
         src/core/d2p/paragraph_layout_measurer.cpp
+        src/core/d2p/math_layout_engine.cpp
         src/core/d2p/table_layout_measurer.cpp
         src/core/d2p/image_layout_measurer.cpp
         src/core/d2p/layout_paginator.cpp

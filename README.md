@@ -1,8 +1,8 @@
-# DocxToPdfConverter (`tool_pdf`)
+# DocxToPdfConverter (`tool_pdf`) - Beta 0.2
 
 An offline **C++17** command-line converter that transforms Microsoft Word (`.docx`) documents directly into PDF (`.pdf`) by parsing OpenXML (ECMA-376), shaping and measuring text with FreeType/HarfBuzz, computing 2D pagination and layout, and serializing PDF output with PoDoFo—without requiring Microsoft Word or LibreOffice.
 
-> **Prebuilt Releases (Beta 0.1):** [**GitHub Releases (Latest)**](https://github.com/shiro-null/covert_pdf/releases/latest) *(rolling `latest-beta` tag)*
+> **Prebuilt Releases (Beta 0.2):** [**GitHub Releases (Latest)**](https://github.com/shiro-null/covert_pdf/releases/latest) *(rolling `latest-beta` tag)*
 > - **Windows (x64):** `DocxToPdfConverter-windows-x64.zip` (includes `DocxToPdfConverter.exe`, runtime DLLs, and `assets/fonts/`)
 > - **Linux (x64):** `DocxToPdfConverter-linux-x64.tar.gz` (includes `DocxToPdfConverter` and `assets/fonts/`)
 
@@ -143,9 +143,9 @@ flowchart LR
 
 ### Layer 2 — Core Layout Engine (`CoreLogic`, 4 Isolated Phases)
 1. **Normalizer (`DocumentNormalizer`):** Runs 6 standard passes to partition sections, sanitize and audit geometry/style inputs, bind Header/Footer slots, resolve `contextualSpacing`, classify fallback dynamic fields, and emit diagnostics/metrics (`Critical` halts early).
-2. **Measurer (`LayoutMeasurer`):** Shapes UTF-8 text and computes metrics with **FreeType + HarfBuzz**, resolves fonts in 3 tiers with per-codepoint glyph coverage fallback (`split_word_by_primary_glyph_coverage`), wraps oversized tokens, calculates floating box insets, and scales images proportionally.
+2. **Measurer (`LayoutMeasurer`):** Shapes UTF-8 text and computes metrics with **FreeType + HarfBuzz**, resolves fonts in 3 tiers with per-codepoint glyph coverage fallback (`split_word_by_primary_glyph_coverage`), lays out supported OMML formulas as 2D math boxes, wraps oversized tokens, calculates floating box insets, and scales images proportionally.
 3. **Paginator (`LayoutPaginator`):** Paginates per section (supporting mixed Portrait/Landscape), enforces `widow_orphan_control`, `keep_with_next`, `keep_lines`, and `page_break_before`/`after`, repeats `w:tblHeader` rows, keeps/splits `w:vMerge` (`row_span`) clusters, honors `w:cantSplit`, and synchronously splits tall multi-column rows.
-4. **Emitter (`LayoutEmitter`):** Selects `default`/`first`/`even` Headers and Footers, substitutes dynamic fields (`PAGE`, `NUMPAGES`, `SECTIONPAGES`), deduplicates borders, merges contiguous highlights/underlines, and converts coordinates to PDF points.
+4. **Emitter (`LayoutEmitter`):** Selects `default`/`first`/`even` Headers and Footers, substitutes dynamic fields (`PAGE`, `NUMPAGES`, `SECTIONPAGES`), emits math glyphs and vector primitives, deduplicates borders, merges contiguous highlights/underlines, and converts coordinates to PDF points.
 
 ### Layer 3 — Writer (`DocumentWriters`)
 * `WriterFacade` (wrapped by `PdfWriter`) validates the contract (`OutputContractValidator`), plans 4 render layers (`PageRenderPlanner`: background rectangles $\rightarrow$ images $\rightarrow$ lines $\rightarrow$ text), resolves/embeds TrueType fonts (`FontResourceResolver`), composes PDF streams via **PoDoFo** (`ContentStreamComposer`), and writes output atomically via `OutputFileSink` (`MoveFileExW` on Windows with lock detection, `std::filesystem::rename` on POSIX).
@@ -153,10 +153,11 @@ flowchart LR
 ### Dependencies & Bundled Fonts
 
 * **C++ Dependencies (`vcpkg.json`):** `freetype`, `harfbuzz`, `miniz`, `podofo`, `pugixml`.
-* **Bundled Open-Source Fonts in `assets/fonts/` (18 `.ttf` fonts + 3 license files, no cache bundled):**
+* **Bundled Open-Source Fonts in `assets/fonts/` (19 `.ttf` fonts + 4 license files, no cache bundled):**
   * **Noto Sans** (`NotoSans-{Regular,Bold,Italic,BoldItalic}.ttf` — [OFL.txt](assets/fonts/OFL.txt)): full Vietnamese UTF-8 and multi-script fallback.
   * **Liberation Serif / Sans / Mono** (12 `.ttf` files — [LICENSE-Liberation.txt](assets/fonts/LICENSE-Liberation.txt)): metric-compatible substitutes for *Times New Roman*, *Arial*, and *Courier New*.
   * **DejaVu Sans** (`DejaVuSans.ttf`, `DejaVuSans-Bold.ttf` — [LICENSE-DejaVu.txt](assets/fonts/LICENSE-DejaVu.txt)): wide Unicode and symbol coverage.
+  * **STIX Two Math** (`STIXTwoMath-Regular.ttf` — [LICENSE-STIX.txt](assets/fonts/LICENSE-STIX.txt)): default math font when the DOCX does not specify one; OpenType `MATH` metrics are used when available.
 
 ### Project Structure
 
@@ -167,15 +168,15 @@ tool_pdf/
 ├── CMakePresets.json                        # Ninja (Linux) & VS2022 (Windows) vcpkg presets
 ├── vcpkg.json                               # Declares the 5 C++ library dependencies
 ├── main.cpp                                 # CLI entry point (--real / --demo), logging & RAII guards
-├── assets/fonts/                            # Bundled NotoSans, Liberation, DejaVu fonts & licenses
+├── assets/fonts/                            # Bundled NotoSans, Liberation, DejaVu, STIX Two Math & licenses
 ├── include/
-│   ├── core/d2p/                            # Neutral data contracts (DocumentData.h) & 4-phase headers
-│   ├── readers/d2p/                         # Unzipper, OpenXML parsers & legacy symbol mapping headers
+│   ├── core/d2p/                            # Neutral data contracts, 4-phase layout & math engine headers
+│   ├── readers/d2p/                         # Unzipper, OpenXML/OMML parsers & legacy symbol mapping
 │   ├── writers/d2p/                         # Output validation, planning & PDF writer headers
 │   └── {core,readers,writers}/p2d/          # Placeholder directories for future PDF -> DOCX pipeline
 ├── src/
-│   ├── core/d2p/                            # Normalizer, Measurer, Paginator, Emitter & FontCatalogResolver
-│   ├── readers/d2p/                         # DocxReader, ZIP security checks & OpenXML part parsers
+│   ├── core/d2p/                            # Normalizer, Measurer, Paginator, Emitter, math & font resolver
+│   ├── readers/d2p/                         # DocxReader, ZIP security checks & OpenXML/OMML parsers
 │   ├── writers/d2p/                         # PdfWriter, WriterFacade, ContentStreamComposer & OutputFileSink
 │   └── {core,readers,writers}/p2d/          # Placeholder directories for future PDF -> DOCX pipeline
 ├── tests/                                   # 6 CTest suites (Writer, 4 Core phases, VisualHarness & fixtures)
@@ -184,7 +185,7 @@ tool_pdf/
 
 ---
 
-## 4. Feature Support & Known Limitations (Beta 0.1)
+## 4. Feature Support & Known Limitations (Beta 0.2)
 
 ### Well Supported
 * Full Vietnamese UTF-8 typography, style inheritance (`docDefaults`, `basedOn`, theme fonts), indentation, tab stops (`w:tabs`, `w:defaultTabStop`), line/paragraph spacing, `contextualSpacing`, alignments (`Left`, `Center`, `Right`, `Justify`), paragraph borders (`w:pBdr`), shading (`w:shd`), highlights, underlines, strikethrough, superscript/subscript, and `smallCaps`/`allCaps`.
@@ -193,10 +194,11 @@ tool_pdf/
 * Structured document tags (`<w:sdt>`), CustomXML `<w:dataBinding>` value lookup, `<w14:checkbox>` state rendering, placeholder filtering, and hidden text (`<w:vanish>`) skipping.
 * Legacy symbol-to-Unicode remapping for **Symbol**, **Wingdings**, **Wingdings 2**, **Wingdings 3**, and **Webdings** (in `<w:t>`, `<w:sym>`, and list bullets).
 * Inline and floating images (PNG/JPEG with rotation) and **Floating TextBoxes** (`<wp:anchor>` + `<w:txbxContent>`, `<wps:bodyPr>`/`<a:bodyPr>` insets, `<wp:align>`, and VML `<v:textbox>`).
+* **OMML math (`<m:oMath>` / `<m:oMathPara>`)** with 2D layout for fractions, superscripts/subscripts, radicals, n-ary operators and limits, delimiters, matrices/equation arrays, accents, bars, and function applications. Display formulas support paragraph alignment; math font and default limit/justification settings are read from the DOCX, with STIX Two Math as the fallback font.
 * Concurrency-safe execution (isolated temp directories, atomic font cache and PDF writes) with Zip Slip / Zip Bomb / XML entity protections.
 
 ### Known Limitations
-* **OMML Math (`<m:oMath>`):** 2D math structures (fractions, roots, matrices) are not laid out; inner text nodes are extracted sequentially as plain text.
+* **OMML Math:** Support covers the implemented structures listed above, not every OMML element or Word-specific layout detail. Unrecognized structures may be flattened to their contained runs, and some stretchable symbols are approximated with vector geometry rather than font-provided constructions.
 * **Multi-Column Layouts (`<w:cols>` > 1):** Body text currently flows sequentially in a single column across the content width.
 * **Track Changes (`<w:ins>` / `<w:del>`):** Inserted text renders as normal text and deleted runs are skipped (no revision bars or strikethrough annotations).
 * **RTL / BiDi Text (`<w:bidi/>`):** Full Unicode BiDi reordering and contextual shaping for Arabic/Hebrew are not implemented.

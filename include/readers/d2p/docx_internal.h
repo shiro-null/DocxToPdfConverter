@@ -25,6 +25,10 @@ namespace internal {
         std::map<std::string, std::string> xml_cache;
         float default_tab_stop_in_points = 0.0f;
         bool even_and_odd_headers = false;
+        std::string default_math_font_family = "";
+        std::string default_math_justification = "centerGroup";
+        std::string integral_limit_location = "subSup";
+        std::string nary_limit_location = "undOvr";
 
         bool tryFindExactFile(
             const std::string& target_path,

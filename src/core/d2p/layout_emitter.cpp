@@ -1,5 +1,6 @@
 #include "core/d2p/LayoutEmitter.h"
 #include "core/d2p/LayoutLogger.h"
+#include "core/d2p/MathLayoutEngine.h"
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -847,6 +848,20 @@ namespace CoreLogic {
                     const float fragment_left_x = container_left_x
                         + adjusted_geometry.adjusted_relative_coordinate_x
                         + line_alignment_shift_x_in_points;
+
+                    if (text_fragment.extension_attributes.get_boolean_or("is_omml_math", false)) {
+                        flush_pending_merged_text_block();
+                        const float formula_baseline_pdf_y =
+                            line_baseline_pdf_y + text_fragment.baseline_offset_y_in_points;
+                        MathLayoutEngine::emit_rendered_math_primitives(
+                            text_fragment,
+                            fragment_left_x,
+                            formula_baseline_pdf_y,
+                            block_origin,
+                            target_output_page
+                        );
+                        continue;
+                    }
 
                     OutputTextBlock current_output_text;
                     current_output_text.text_content = adjusted_geometry.resolved_text_content;
