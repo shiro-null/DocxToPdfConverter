@@ -111,7 +111,7 @@ void draw_image(
     }
 
     try {
-        const PoDoFo::PdfImage& image = object_graph.load_image(image_path.string());
+        const PoDoFo::PdfImage& image = object_graph.load_image(image_path.u8string());
         if (image.GetWidth() == 0 || image.GetHeight() == 0) {
             diagnostics.report(
                 WriterDiagnosticLevel::Warning,

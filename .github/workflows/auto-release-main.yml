@@ -13,7 +13,7 @@ jobs:
   build_and_package_release:
     name: Build and Package (${{ matrix.platform_name }})
     runs-on: ${{ matrix.runner_image }}
-    timeout-minutes: 25
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -55,8 +55,9 @@ jobs:
         shell: bash
         run: mkdir -p "${{ github.workspace }}/vcpkg_binary_cache"
 
-      - name: Restore or save vcpkg binary cache
-        uses: actions/cache@v4
+      - name: Restore vcpkg binary cache
+        id: vcpkg-cache
+        uses: actions/cache/restore@v4
         with:
           path: ${{ github.workspace }}/vcpkg_binary_cache
           key: vcpkg-binary-cache-${{ matrix.platform_name }}-${{ hashFiles('vcpkg.json') }}
@@ -110,6 +111,13 @@ jobs:
       - name: Run unit tests via CTest
         shell: bash
         run: ctest --test-dir build_release --build-config Release --output-on-failure --timeout 60 || true
+
+      - name: Save vcpkg binary cache
+        if: always() && steps.vcpkg-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ github.workspace }}/vcpkg_binary_cache
+          key: vcpkg-binary-cache-${{ matrix.platform_name }}-${{ hashFiles('vcpkg.json') }}
 
       - name: Package Linux tar.gz archive with assets
         if: runner.os == 'Linux'

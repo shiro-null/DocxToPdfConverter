@@ -6,7 +6,7 @@ namespace DocumentWriters {
 
 void PdfSerializer::serialize(PoDoFo::PdfMemDocument& document,
                               const std::filesystem::path& temporary_path) const {
-    document.Save(temporary_path.string());
+    document.Save(temporary_path.u8string());
 }
 
 } // namespace DocumentWriters

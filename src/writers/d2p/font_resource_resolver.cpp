@@ -101,7 +101,7 @@ PoDoFo::PdfFont* FontResourceResolver::resolve_from_exact_file_path(
     }
 
     try {
-        PoDoFo::PdfFont& loaded_font = document.GetFonts().GetOrCreateFont(font_path.string());
+        PoDoFo::PdfFont& loaded_font = document.GetFonts().GetOrCreateFont(font_path.u8string());
         exact_path_font_cache.emplace(requested_font_file_path, &loaded_font);
         return &loaded_font;
     } catch (const PoDoFo::PdfError& error) {
@@ -153,7 +153,7 @@ PoDoFo::PdfFont* FontResourceResolver::resolve(const RenderTextCommand& command)
     }
 
     try {
-        PoDoFo::PdfFont& fallback_font = document.GetFonts().GetOrCreateFont(fallback_font_path.string());
+        PoDoFo::PdfFont& fallback_font = document.GetFonts().GetOrCreateFont(fallback_font_path.u8string());
         font_cache.emplace(key, &fallback_font);
         return &fallback_font;
     } catch (const PoDoFo::PdfError& error) {
