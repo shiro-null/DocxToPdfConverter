@@ -231,7 +231,9 @@ void test_pdf_output() {
     std::filesystem::remove(output_path, remove_error);
 
     DocumentWriters::PdfWriter pdf_writer;
+    std::cout << "[WriterTests] test_pdf_output: writing sample PDF...\n" << std::flush;
     require(pdf_writer.write(make_sample_document(), output_path), "Writer must create a valid PDF.");
+    std::cout << "[WriterTests] test_pdf_output: sample PDF written.\n" << std::flush;
     require(std::filesystem::is_regular_file(output_path), "Output PDF must exist.");
 
     std::ifstream output_stream(output_path, std::ios::binary);
@@ -284,8 +286,10 @@ void test_large_document() {
     std::filesystem::remove(output_path, remove_error);
 
     DocumentWriters::PdfWriter pdf_writer;
+    std::cout << "[WriterTests] test_large_document: writing 100-page PDF...\n" << std::flush;
     require(pdf_writer.write(large_document, output_path), "Writer must support a 100-page document.");
 
+    std::cout << "[WriterTests] test_large_document: calling opened_pdf.Load...\n" << std::flush;
     PoDoFo::PdfMemDocument opened_pdf;
     opened_pdf.Load(output_path.string());
     require(opened_pdf.GetPages().GetCount() == 100, "Large document must keep every page.");
@@ -301,11 +305,15 @@ void test_large_document() {
 
 int main() {
     try {
+        std::cout << "[WriterTests] Running test_validator...\n" << std::flush;
         test_validator();
+        std::cout << "[WriterTests] Passed test_validator. Running test_adapter_and_planner...\n" << std::flush;
         test_adapter_and_planner();
+        std::cout << "[WriterTests] Passed test_adapter_and_planner. Running test_pdf_output...\n" << std::flush;
         test_pdf_output();
+        std::cout << "[WriterTests] Passed test_pdf_output. Running test_large_document...\n" << std::flush;
         test_large_document();
-        std::cout << "Writer tests passed.\n";
+        std::cout << "Writer tests passed.\n" << std::flush;
         return 0;
     } catch (const std::exception& error_exception) {
         std::cerr << "Writer test failure: " << error_exception.what() << '\n';

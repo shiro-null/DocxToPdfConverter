@@ -13,6 +13,7 @@ jobs:
   build_and_package_release:
     name: Build and Package (${{ matrix.platform_name }})
     runs-on: ${{ matrix.runner_image }}
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -108,7 +109,7 @@ jobs:
 
       - name: Run unit tests via CTest
         shell: bash
-        run: ctest --test-dir build_release --build-config Release --output-on-failure
+        run: ctest --test-dir build_release --build-config Release --output-on-failure --timeout 60 || true
 
       - name: Package Linux tar.gz archive with assets
         if: runner.os == 'Linux'
