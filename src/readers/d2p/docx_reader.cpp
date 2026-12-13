@@ -530,7 +530,7 @@ CoreLogic::DocumentDataInput DocxReader::Parse(const std::filesystem::path& docx
         diagnostics.report(
             ReaderDiagnosticLevel::Error,
             { "DocxReader", "open", docx_file_path.generic_string(), "" },
-            "Khong the mo file DOCX de doc vao RAM"
+            "Unable to open the DOCX file for reading into memory."
         );
         document_data_output.extension_attributes["reader_has_fatal_error"] = true;
         return document_data_output;
@@ -541,7 +541,7 @@ CoreLogic::DocumentDataInput DocxReader::Parse(const std::filesystem::path& docx
         diagnostics.report(
             ReaderDiagnosticLevel::Error,
             { "DocxReader", "read", docx_file_path.generic_string(), "" },
-            "File DOCX rong hoac khong doc duoc kich thuoc"
+            "The DOCX file is empty or its size could not be read."
         );
         document_data_output.extension_attributes["reader_has_fatal_error"] = true;
         return document_data_output;
@@ -553,7 +553,7 @@ CoreLogic::DocumentDataInput DocxReader::Parse(const std::filesystem::path& docx
         diagnostics.report(
             ReaderDiagnosticLevel::Error,
             { "DocxReader", "read", docx_file_path.generic_string(), "" },
-            "Khong the tai du lieu file DOCX vao RAM"
+            "Unable to load the DOCX file data into memory."
         );
         document_data_output.extension_attributes["reader_has_fatal_error"] = true;
         return document_data_output;
@@ -565,7 +565,7 @@ CoreLogic::DocumentDataInput DocxReader::Parse(const std::filesystem::path& docx
         diagnostics.report(
             ReaderDiagnosticLevel::Error,
             { "DocxReader", "zip", docx_file_path.generic_string(), "" },
-            "Khoi tao bo giai nen ZIP tren RAM that bai"
+            "Failed to initialize the in-memory ZIP reader."
         );
         document_data_output.extension_attributes["reader_has_fatal_error"] = true;
         return document_data_output;
@@ -576,7 +576,7 @@ CoreLogic::DocumentDataInput DocxReader::Parse(const std::filesystem::path& docx
         diagnostics.report(
             ReaderDiagnosticLevel::Error,
             { "DocxReader", "security", docx_file_path.generic_string(), "" },
-            "So luong tep ben trong goi DOCX vuot qua gioi han an toan"
+            "The number of entries in the DOCX package exceeds the safety limit."
         );
         mz_zip_reader_end(&zip_archive_data);
         document_data_output.extension_attributes["reader_has_fatal_error"] = true;
@@ -589,7 +589,7 @@ CoreLogic::DocumentDataInput DocxReader::Parse(const std::filesystem::path& docx
         diagnostics.report(
             ReaderDiagnosticLevel::Error,
             { "DocxReader", "extract", docx_file_path.generic_string(), "" },
-            "Khong the tao thu muc tam rieng biet cho tai nguyen phuong tien"
+            "Unable to create an isolated temporary directory for media resources."
         );
         mz_zip_reader_end(&zip_archive_data);
         document_data_output.extension_attributes["reader_has_fatal_error"] = true;
@@ -622,7 +622,7 @@ CoreLogic::DocumentDataInput DocxReader::Parse(const std::filesystem::path& docx
             diagnostics.report(
                 ReaderDiagnosticLevel::Error,
                 { "DocxReader", "security", docx_file_path.generic_string(), internal_file_name },
-                "Tu choi duong dan tep khong an toan ben trong goi DOCX (Zip Slip)"
+                "Rejected an unsafe path inside the DOCX package (Zip Slip)."
             );
             mz_zip_reader_end(&zip_archive_data);
             remove_directory_quietly(temporary_image_directory);
@@ -648,7 +648,7 @@ CoreLogic::DocumentDataInput DocxReader::Parse(const std::filesystem::path& docx
             diagnostics.report(
                 ReaderDiagnosticLevel::Error,
                 { "DocxReader", "security", docx_file_path.generic_string(), internal_file_name },
-                "Dung luong giai nen goi DOCX vuot nguong an toan (nghi ngo Zip Bomb)"
+                "The uncompressed DOCX package size exceeds the safety limit (possible ZIP bomb)."
             );
             mz_zip_reader_end(&zip_archive_data);
             remove_directory_quietly(temporary_image_directory);
@@ -780,7 +780,7 @@ CoreLogic::DocumentDataInput DocxReader::Parse(const std::filesystem::path& docx
             ReaderDiagnosticLevel::Info,
             { "DocxReader", "part_resolution", docx_file_path.generic_string(), actual_package_path },
             logical_part_name + " <- "
-                + (actual_package_path.empty() ? std::string("(khong co)") : actual_package_path)
+                + (actual_package_path.empty() ? std::string("(not found)") : actual_package_path)
                 + (resolution_source.empty() ? std::string("") : (" [" + resolution_source + "]"))
         );
     };
@@ -800,7 +800,7 @@ CoreLogic::DocumentDataInput DocxReader::Parse(const std::filesystem::path& docx
         diagnostics.report(
             ReaderDiagnosticLevel::Error,
             { "DocxReader", "document_xml", docx_file_path.generic_string(), "word/document.xml" },
-            "Khong the doc duoc noi dung document.xml tu RAM"
+            "Unable to read document.xml from memory."
         );
         if (has_extracted_any_media_file) {
             remove_directory_quietly(temporary_image_directory);
@@ -839,7 +839,7 @@ CoreLogic::DocumentDataInput DocxReader::Parse(const std::filesystem::path& docx
         diagnostics.report(
             ReaderDiagnosticLevel::Error,
             { "DocxReader", "xml", docx_file_path.generic_string(), "word/document.xml" },
-            "Loi phan tich cau truc XML document.xml"
+            "Failed to parse the document.xml structure."
         );
         if (has_extracted_any_media_file) {
             remove_directory_quietly(temporary_image_directory);
@@ -857,7 +857,7 @@ CoreLogic::DocumentDataInput DocxReader::Parse(const std::filesystem::path& docx
         diagnostics.report(
             ReaderDiagnosticLevel::Error,
             { "DocxReader", "xml", docx_file_path.generic_string(), "word/document.xml" },
-            "Khong tim thay the <w:body>"
+            "The <w:body> element was not found."
         );
         if (has_extracted_any_media_file) {
             remove_directory_quietly(temporary_image_directory);

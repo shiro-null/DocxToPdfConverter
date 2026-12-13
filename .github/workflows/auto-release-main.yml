@@ -177,9 +177,39 @@ jobs:
           tag_name: latest-beta
           name: DocxToPdfConverter (Latest Beta Build)
           body: |
-            Bản dựng tự động mới nhất từ nhánh `main` (đã vượt qua toàn bộ bộ kiểm thử `CTest`).
+            Automated beta build from the `main` branch — compiled cleanly for Linux & Windows (x64) and verified against all 6 `CTest` suites.
 
-            Mỗi gói nén đã đi kèm sẵn thư mục `assets/fonts/` chứa bộ phông chữ dự phòng mã nguồn mở (`Noto Sans`, `Liberation Serif/Sans/Mono`, `DejaVu Sans`). Giải nén ra là có thể chạy trực tiếp.
+            ## About DocxToPdfConverter
+            An offline **C++17** command-line converter that transforms Microsoft Word (`.docx`) documents directly into PDF (`.pdf`) without requiring Microsoft Word or LibreOffice. It parses OpenXML (`ECMA-376`), shapes text with **FreeType + HarfBuzz**, computes 2D pagination and layout in a 4-phase engine, and renders PDFs using **PoDoFo**.
+
+            ### Key Capabilities
+            - Full UTF-8 & Vietnamese typography, style inheritance, multi-level lists, tab stops, shading/highlights, and legacy symbol font remapping (`Symbol`, `Wingdings` 1–3, `Webdings`)
+            - Multi-page tables (`w:tblHeader` repeated headers, `w:gridSpan`, cross-page `w:vMerge`, `w:cantSplit`, nested tables), mixed Portrait/Landscape sections, and per-section Headers/Footers with `PAGE` / `NUMPAGES` / `SECTIONPAGES`
+            - Embedded PNG/JPEG images, Floating TextBoxes (`<wp:anchor>` + `<w:txbxContent>` / VML), and 2D OMML math formulas (`<m:oMath>` / `<m:oMathPara>`)
+            - Built-in ZIP/XML security protections (Zip Slip, Zip Bomb limits, DTD defense) and concurrency-safe atomic output/cache handling
+
+            ### Package Contents
+            - `DocxToPdfConverter-linux-x64.tar.gz` — Linux binary, `README.md`, and bundled `assets/fonts/`
+            - `DocxToPdfConverter-windows-x64.zip` — Windows `.exe`, runtime DLLs, `README.md`, and bundled `assets/fonts/`
+            - **Bundled Open-Source Fonts (`assets/fonts/`):** `Noto Sans`, `Liberation Serif/Sans/Mono`, `DejaVu Sans`, and `STIX Two Math` (keep `assets/fonts/` next to the executable so it runs out of the box)
+
+            ### Quick Start
+            **Windows (PowerShell):**
+            ```powershell
+            .\DocxToPdfConverter.exe --real "C:\Path\to\document.docx"
+            .\DocxToPdfConverter.exe --real "C:\Path\to\document.docx" -o "C:\Path\to\output.pdf"
+            .\DocxToPdfConverter.exe --demo
+            ```
+
+            **Linux (Terminal):**
+            ```bash
+            tar -xzf DocxToPdfConverter-linux-x64.tar.gz && cd DocxToPdfConverter
+            ./DocxToPdfConverter --real "/path/to/document.docx"
+            ./DocxToPdfConverter --real "/path/to/document.docx" -o "/tmp/output.pdf" --missing-font-policy substitute
+            ./DocxToPdfConverter --demo
+            ```
+
+            Run `--help` for all CLI flags (`-o`/`--output`, `--missing-font-policy <substitute|reserve-blank>`, `--log`) and check `README.md` in the repository for current limitations and build-from-source instructions.
           prerelease: false
           make_latest: true
           files: |

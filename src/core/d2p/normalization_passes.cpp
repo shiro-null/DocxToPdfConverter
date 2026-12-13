@@ -73,8 +73,8 @@ namespace {
             normalization_context.record_diagnostic(
                 DiagnosticSeverityLevel::Warning,
                 "BlockConversionAndAuditNormalizationPass",
-                context_location + ": Gia tri mau '" + raw_color_value + "' o truong " +
-                    field_description + " sai dinh dang (chi chap nhan 'auto' hoac RRGGBB); da lam rong."
+                context_location + ": Color value '" + raw_color_value + "' for " +
+                    field_description + " has an invalid format (expected 'auto' or RRGGBB); cleared."
             );
             return "";
         }
@@ -93,7 +93,7 @@ namespace {
             normalization_context.record_diagnostic(
                 DiagnosticSeverityLevel::Error,
                 "BlockConversionAndAuditNormalizationPass",
-                context_location + ": Gia tri '" + field_name + "' khong huu han (NaN/Inf); da kep ve 0.0f."
+                context_location + ": Value '" + field_name + "' is not finite (NaN/Inf); clamped to 0.0f."
             );
             validity_flag = false;
             return 0.0f;
@@ -111,8 +111,8 @@ namespace {
             normalization_context.record_diagnostic(
                 DiagnosticSeverityLevel::Error,
                 "BlockConversionAndAuditNormalizationPass",
-                context_location + ": Gia tri '" + field_name + "' am (" +
-                    std::to_string(finite_value) + "); da kep ve 0.0f."
+                context_location + ": Value '" + field_name + "' is negative (" +
+                    std::to_string(finite_value) + "); clamped to 0.0f."
             );
             return 0.0f;
         }
@@ -227,14 +227,14 @@ namespace {
             normalization_context.record_diagnostic(
                 DiagnosticSeverityLevel::Warning,
                 "BlockConversionAndAuditNormalizationPass",
-                context_location + ": Thut le trai (indent_left_in_points) nho hon 0.0f."
+                context_location + ": Left indent (indent_left_in_points) is less than 0.0f."
             );
         }
         if (indent_right < 0.0f) {
             normalization_context.record_diagnostic(
                 DiagnosticSeverityLevel::Warning,
                 "BlockConversionAndAuditNormalizationPass",
-                context_location + ": Thut le phai (indent_right_in_points) nho hon 0.0f."
+                context_location + ": Right indent (indent_right_in_points) is less than 0.0f."
             );
         }
 
@@ -243,9 +243,9 @@ namespace {
             normalization_context.record_diagnostic(
                 DiagnosticSeverityLevel::Error,
                 "BlockConversionAndAuditNormalizationPass",
-                context_location + ": Tong thut le trai + phai (" +
+                context_location + ": Combined left and right indents (" +
                     std::to_string(indent_left + indent_right) +
-                    " pt) lon hon hoac bang chieu rong vung chua (" +
+                    " pt) are greater than or equal to the container width (" +
                     std::to_string(available_container_width_in_points) + " pt)."
             );
             paragraph_numbers_valid = false;
@@ -257,7 +257,7 @@ namespace {
                 normalization_context.record_diagnostic(
                     DiagnosticSeverityLevel::Error,
                     "BlockConversionAndAuditNormalizationPass",
-                    context_location + ": Luật dan dong Exact/AtLeast nhung line_spacing_in_points <= 0.0f."
+                    context_location + ": Exact/AtLeast line spacing requires line_spacing_in_points > 0.0f."
                 );
                 paragraph_numbers_valid = false;
             }
@@ -266,7 +266,7 @@ namespace {
                 normalization_context.record_diagnostic(
                     DiagnosticSeverityLevel::Error,
                     "BlockConversionAndAuditNormalizationPass",
-                    context_location + ": line_spacing_multiplier am trong che do Proportional; da kep ve 0.0f."
+                    context_location + ": line_spacing_multiplier is negative in Proportional mode; clamped to 0.0f."
                 );
                 line_spacing_multiplier = 0.0f;
             }
@@ -289,7 +289,7 @@ namespace {
                     DiagnosticSeverityLevel::Error,
                     "BlockConversionAndAuditNormalizationPass",
                     context_location + ": TabStop[" + std::to_string(tab_index) +
-                        "] co position_in_points khong hop le; da loai bo."
+                        "] has an invalid position_in_points value; removed."
                 );
                 continue;
             }
@@ -319,7 +319,7 @@ namespace {
                 normalization_context.record_diagnostic(
                     DiagnosticSeverityLevel::Warning,
                     "BlockConversionAndAuditNormalizationPass",
-                    context_location + ": Doan danh dau is_list_item=true nhung list_prefix_text bi rong."
+                    context_location + ": Paragraph is marked is_list_item=true but list_prefix_text is empty."
                 );
             }
             ParagraphListProperties list_properties;
@@ -437,15 +437,15 @@ namespace {
             if (!run_numbers_valid) {
                 normalized_run.is_run_valid = false;
                 normalized_run.diagnostic_error_message =
-                    "Run chua gia tri so khong huu han (NaN/Inf).";
+                    "Run contains a non-finite numeric value (NaN/Inf).";
             }
 
             if (contains_visible_characters(source_run.text_content)) {
                 if (normalized_run.font_family.empty() || normalized_run.font_size <= 0.0f) {
                     const std::string missing_font_message =
-                        run_location + ": Run co ky tu hien thi nhung thieu font_family ('" +
-                        normalized_run.font_family + "') hoac font_size (" +
-                        std::to_string(normalized_run.font_size) + " <= 0.0f); cam bia phong mac dinh.";
+                        run_location + ": Visible run is missing a font_family ('" +
+                        normalized_run.font_family + "') or has an invalid font_size (" +
+                        std::to_string(normalized_run.font_size) + " <= 0.0f); no default font will be assumed.";
                     normalization_context.record_diagnostic(
                         DiagnosticSeverityLevel::Error,
                         "BlockConversionAndAuditNormalizationPass",
@@ -493,7 +493,7 @@ namespace {
             normalization_context.record_diagnostic(
                 DiagnosticSeverityLevel::Error,
                 "BlockConversionAndAuditNormalizationPass",
-                context_location + ": Doan van chua ky tu '\\t' nhung thieu default_tab_stop_interval_in_points (> 0) va tab_stops rong."
+                context_location + ": Paragraph contains a tab character '\\t' but has no valid default_tab_stop_interval_in_points (> 0) or tab stops."
             );
             paragraph_numbers_valid = false;
         }
@@ -551,7 +551,7 @@ namespace {
         }
 
         if (input_image.image_file_path.empty()) {
-            const std::string message = context_location + ": Duong dan tap tin hinh anh bi rong.";
+            const std::string message = context_location + ": Image file path is empty.";
             normalization_context.record_diagnostic(
                 DiagnosticSeverityLevel::Error,
                 "BlockConversionAndAuditNormalizationPass",
@@ -565,7 +565,7 @@ namespace {
             try {
                 file_exists = std::filesystem::exists(std::filesystem::u8path(input_image.image_file_path));
             } catch (const std::exception& filesystem_error) {
-                const std::string message = context_location + ": Loi kiem tra tap tin hinh anh '" +
+                const std::string message = context_location + ": Error checking image file '" +
                                             input_image.image_file_path + "': " + filesystem_error.what();
                 normalization_context.record_diagnostic(
                     DiagnosticSeverityLevel::Error,
@@ -577,7 +577,7 @@ namespace {
                 normalized_image.diagnostic_error_message = message;
                 file_exists = false;
             } catch (...) {
-                const std::string message = context_location + ": Ngoai le khong xac dinh khi kiem tra tap tin hinh anh '" +
+                const std::string message = context_location + ": Unknown exception while checking image file '" +
                                             input_image.image_file_path + "'.";
                 normalization_context.record_diagnostic(
                     DiagnosticSeverityLevel::Error,
@@ -591,7 +591,7 @@ namespace {
             }
 
             if (normalized_image.is_image_file_valid && !file_exists) {
-                const std::string message = context_location + ": Tap tin hinh anh khong ton tai tren o dia: '" +
+                const std::string message = context_location + ": Image file does not exist on disk: '" +
                                             input_image.image_file_path + "'.";
                 normalization_context.record_diagnostic(
                     DiagnosticSeverityLevel::Error,
@@ -606,7 +606,7 @@ namespace {
 
         if (raw_width <= 0.0f || raw_height <= 0.0f) {
             const std::string dimension_message =
-                context_location + ": Kich thuoc hinh anh khong hop le (width=" +
+                context_location + ": Invalid image dimensions (width=" +
                 std::to_string(raw_width) + ", height=" + std::to_string(raw_height) + ").";
             normalization_context.record_diagnostic(
                 DiagnosticSeverityLevel::Error,
@@ -701,7 +701,7 @@ namespace {
                     normalization_context.record_diagnostic(
                         DiagnosticSeverityLevel::Error,
                         "BlockConversionAndAuditNormalizationPass",
-                        block_location + ": Phat hien InputSectionBreak nam sai vi tri ben trong vung chua long nhau; da bo qua."
+                        block_location + ": InputSectionBreak found in an invalid position inside a nested container; skipped."
                     );
                 }
             }
@@ -828,7 +828,7 @@ namespace {
                     DiagnosticSeverityLevel::Error,
                     "BlockConversionAndAuditNormalizationPass",
                     context_location + "/grid_column_widths[" + std::to_string(col_index) +
-                        "]: Do rong cot luoi khong hop le (" + std::to_string(grid_width) + ")."
+                        "]: Invalid grid column width (" + std::to_string(grid_width) + ")."
                 );
             }
             normalized_table.grid_column_widths.push_back(std::isfinite(grid_width) ? grid_width : 0.0f);
@@ -838,7 +838,7 @@ namespace {
             normalization_context.record_diagnostic(
                 DiagnosticSeverityLevel::Warning,
                 "BlockConversionAndAuditNormalizationPass",
-                context_location + ": Bang bieu khong chua hang nao (table_rows rong)."
+                context_location + ": Table contains no rows (table_rows is empty)."
             );
             normalized_table.is_table_valid = false;
             return normalized_table;
@@ -880,7 +880,7 @@ namespace {
                 normalization_context.record_diagnostic(
                     DiagnosticSeverityLevel::Warning,
                     "BlockConversionAndAuditNormalizationPass",
-                    row_location + ": Hang bang khong chua o nao (table_cells rong)."
+                    row_location + ": Table row contains no cells (table_cells is empty)."
                 );
                 row_valid = false;
             }
@@ -907,7 +907,7 @@ namespace {
                     normalization_context.record_diagnostic(
                         DiagnosticSeverityLevel::Error,
                         "BlockConversionAndAuditNormalizationPass",
-                        cell_location + ": column_span < 1 (" + std::to_string(resolved_column_span) + "); da kep ve 1."
+                        cell_location + ": column_span < 1 (" + std::to_string(resolved_column_span) + "); clamped to 1."
                     );
                     resolved_column_span = 1;
                 }
@@ -918,14 +918,14 @@ namespace {
                     normalization_context.record_diagnostic(
                         DiagnosticSeverityLevel::Error,
                         "BlockConversionAndAuditNormalizationPass",
-                        cell_location + ": row_span < 0 (" + std::to_string(resolved_row_span) + "); da kep ve 1."
+                        cell_location + ": row_span < 0 (" + std::to_string(resolved_row_span) + "); clamped to 1."
                     );
                     resolved_row_span = 1;
                 } else if (resolved_row_span == 0 && row_index == 0) {
                     normalization_context.record_diagnostic(
                         DiagnosticSeverityLevel::Warning,
                         "BlockConversionAndAuditNormalizationPass",
-                        cell_location + ": O gop doc noi tiep (row_span == 0) xuat hien o hang dau tien cua bang; da kep ve 1."
+                        cell_location + ": A vertical merge continuation (row_span == 0) occurs in the first table row; clamped to 1."
                     );
                     resolved_row_span = 1;
                 }
@@ -995,7 +995,7 @@ namespace {
                     normalization_context.record_diagnostic(
                         DiagnosticSeverityLevel::Error,
                         "BlockConversionAndAuditNormalizationPass",
-                        cell_location + ": Khong xac dinh duoc do rong hop le cho o bang (width_in_points, width_percent va grid_column_widths deu khong hop le)."
+                        cell_location + ": Unable to determine a valid table cell width (width_in_points, width_percent, and grid_column_widths are all invalid)."
                     );
                     cell_valid = false;
                     resolved_cell_width = 0.0f;
@@ -1004,7 +1004,7 @@ namespace {
                     normalization_context.record_diagnostic(
                         DiagnosticSeverityLevel::Warning,
                         "BlockConversionAndAuditNormalizationPass",
-                        cell_location + ": Tong padding trai + phai lon hon hoac bang do rong o (" +
+                        cell_location + ": Combined left and right padding is greater than or equal to the cell width (" +
                             std::to_string(resolved_cell_width) + " pt)."
                     );
                 }
@@ -1021,7 +1021,7 @@ namespace {
                         normalization_context.record_diagnostic(
                             DiagnosticSeverityLevel::Warning,
                             "BlockConversionAndAuditNormalizationPass",
-                            cell_location + ": O gop doc noi tiep (row_span == 0) chua noi dung; da bo qua noi dung giu cho."
+                            cell_location + ": Vertical merge continuation cell (row_span == 0) contains content; ignored the continuation content."
                         );
                     }
                 } else {
@@ -1055,7 +1055,7 @@ namespace {
                     normalization_context.record_diagnostic(
                         DiagnosticSeverityLevel::Error,
                         "BlockConversionAndAuditNormalizationPass",
-                        row_location + ": Tong do rong cac o trong hang bang <= 0.0f."
+                        row_location + ": Total table cell width is <= 0.0f."
                     );
                     table_valid = false;
                 } else if (available_container_width_in_points > 0.0f &&
@@ -1063,8 +1063,8 @@ namespace {
                     normalization_context.record_diagnostic(
                         DiagnosticSeverityLevel::Warning,
                         "BlockConversionAndAuditNormalizationPass",
-                        row_location + ": Tong do rong hang (" + std::to_string(row_total_width_in_points) +
-                            " pt) vuot qua vung chua (" + std::to_string(available_container_width_in_points) + " pt)."
+                        row_location + ": Total row width (" + std::to_string(row_total_width_in_points) +
+                            " pt) exceeds the container width (" + std::to_string(available_container_width_in_points) + " pt)."
                     );
                 }
             }
@@ -1138,7 +1138,7 @@ namespace {
                     normalization_context.record_diagnostic(
                         DiagnosticSeverityLevel::Critical,
                         get_pass_name(),
-                        section_label + ": Kich thuoc trang giay khong hop le hoac khong huu han (width=" +
+                        section_label + ": Page dimensions are invalid or non-finite (width=" +
                             std::to_string(page_setup.page_width_in_points) + ", height=" +
                             std::to_string(page_setup.page_height_in_points) + "); cam gan A4 mac dinh."
                     );
@@ -1150,7 +1150,7 @@ namespace {
                         normalization_context.record_diagnostic(
                             DiagnosticSeverityLevel::Error,
                             get_pass_name(),
-                            section_label + ": Truong '" + field_name + "' khong hop le (" +
+                            section_label + ": Field '" + field_name + "' is invalid (" +
                                 std::to_string(value) + " < 0.0f hoac NaN/Inf)."
                         );
                         normalized_section.is_section_valid = false;
@@ -1171,7 +1171,7 @@ namespace {
                     normalization_context.record_diagnostic(
                         DiagnosticSeverityLevel::Error,
                         get_pass_name(),
-                        section_label + ": column_count nho hon 1 (" + std::to_string(page_setup.column_count) + ")."
+                        section_label + ": column_count is less than 1 (" + std::to_string(page_setup.column_count) + ")."
                     );
                     normalized_section.is_section_valid = false;
                 }
@@ -1387,8 +1387,8 @@ namespace {
                                 normalization_context.record_diagnostic(
                                     DiagnosticSeverityLevel::Error,
                                     get_pass_name(),
-                                    section_label + ": Tham chieu " + (expect_footer ? "Footer" : "Header") +
-                                        " voi relationship_id='" + reference.relationship_id + "' bi gay (khong tim thay trong header_footer_parts)."
+                                    section_label + ": " + (expect_footer ? "Footer" : "Header") +
+                                        " reference with relationship_id='" + reference.relationship_id + "' is broken (not found in header_footer_parts)."
                                 );
                                 continue;
                             }
@@ -1440,9 +1440,9 @@ namespace {
                                     normalization_context.record_diagnostic(
                                         DiagnosticSeverityLevel::Warning,
                                         get_pass_name(),
-                                        section_label + ": Co nhieu hon 1 " +
+                                        section_label + ": More than one " +
                                             (expect_footer ? "Footer" : "Header") +
-                                            " trung reference_type va khong co relationship_id phan biet; giu part dau tien."
+                                            " shares the reference_type and has no distinguishing relationship_id; keeping the first part."
                                     );
                                 }
                             }
@@ -1517,7 +1517,7 @@ namespace {
                                 DiagnosticSeverityLevel::Warning,
                                 pass_name,
                                 container_label + "/Block[" + std::to_string(block_position) +
-                                    "]: Doan bat contextual_spacing nhung thieu style_identifier; giu nguyen khoang cach goc."
+                                    "]: Paragraph enables contextual_spacing but has no style_identifier; preserving the original spacing."
                             );
                         }
                     };
@@ -1627,7 +1627,7 @@ namespace {
                                     normalization_context.record_diagnostic(
                                         DiagnosticSeverityLevel::Warning,
                                         pass_name,
-                                        run_location + ": dynamic_field_type mau thuan voi dynamic_field_instruction ('" +
+                                        run_location + ": dynamic_field_type conflicts with dynamic_field_instruction ('" +
                                             run.dynamic_field_instruction + "')."
                                     );
                                 }
@@ -1639,14 +1639,14 @@ namespace {
                                 normalization_context.record_diagnostic(
                                     DiagnosticSeverityLevel::Warning,
                                     pass_name,
-                                    run_location + ": Nhan dien du phong truong dong 'PAGE' do Reader chua gan metadata DynamicFieldType."
+                                    run_location + ": Inferred fallback dynamic field 'PAGE' because the Reader did not assign DynamicFieldType metadata."
                                 );
                             } else if (trimmed_text == "NUMPAGES") {
                                 run.dynamic_field_type = DynamicFieldType::TotalPages;
                                 normalization_context.record_diagnostic(
                                     DiagnosticSeverityLevel::Warning,
                                     pass_name,
-                                    run_location + ": Nhan dien du phong truong dong 'NUMPAGES' do Reader chua gan metadata DynamicFieldType."
+                                    run_location + ": Inferred fallback dynamic field 'NUMPAGES' because the Reader did not assign DynamicFieldType metadata."
                                 );
                             }
                         }

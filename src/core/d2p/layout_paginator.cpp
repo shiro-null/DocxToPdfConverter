@@ -47,6 +47,37 @@ namespace CoreLogic {
             }
         };
 
+        float extract_consumed_space_after_from_placed_block(const PlacedContentBlock& placed_block) {
+            if (const auto* paragraph_fragment = std::get_if<PaginatedParagraphFragment>(&placed_block.block_fragment)) {
+                const float content_plus_before =
+                    paragraph_fragment->applied_space_before_in_points
+                    + paragraph_fragment->fragment_lines_height_in_points;
+                return std::max(0.0f, placed_block.occupied_height_in_points - content_plus_before);
+            }
+            if (const auto* image_block = std::get_if<PaginatedImageBlock>(&placed_block.block_fragment)) {
+                const float content_plus_before =
+                    image_block->applied_space_before_in_points
+                    + image_block->measured_height_in_points;
+                return std::max(0.0f, placed_block.occupied_height_in_points - content_plus_before);
+            }
+            if (const auto* table_fragment = std::get_if<PaginatedTableFragment>(&placed_block.block_fragment)) {
+                const float content_plus_before =
+                    table_fragment->applied_space_before_in_points
+                    + table_fragment->fragment_rows_height_in_points;
+                return std::max(0.0f, placed_block.occupied_height_in_points - content_plus_before);
+            }
+            return 0.0f;
+        }
+
+        bool is_paragraph_visually_empty(const MeasuredParagraph& paragraph) {
+            for (const MeasuredLine& measured_line : paragraph.measured_lines) {
+                if (measured_line.is_empty_line == false) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
         struct SectionPageCursorState {
             const MeasuredSection& source_section;
             std::vector<PaginatedPage> section_pages;
@@ -88,7 +119,23 @@ namespace CoreLogic {
             }
 
             bool should_collapse_space_before_at_top() const {
-                return is_current_page_empty_of_flow_blocks() && current_page_started_by_automatic_overflow;
+                return is_current_page_empty_of_flow_blocks();
+            }
+
+            float get_last_placed_block_space_after_in_points() const {
+                const PaginatedPage& current_page = section_pages.back();
+                if (current_page.placed_blocks.empty() == true) {
+                    return 0.0f;
+                }
+                return extract_consumed_space_after_from_placed_block(current_page.placed_blocks.back());
+            }
+
+            float resolve_effective_space_before_in_points(float requested_space_before_in_points) const {
+                if (should_collapse_space_before_at_top() == true) {
+                    return 0.0f;
+                }
+                const float previous_space_after = get_last_placed_block_space_after_in_points();
+                return std::max(0.0f, requested_space_before_in_points - previous_space_after);
             }
 
             float get_remaining_height_in_points() const {
@@ -304,7 +351,6 @@ namespace CoreLogic {
             return image_block;
         }
 
-        // Khai báo trước để hỗ trợ cắt đệ quy bảng lồng bảng bên trong ô
         BlockListSplitResult split_measured_block_list_for_height(
             const std::vector<MeasuredBlock>& source_blocks,
             float available_height_in_points,
@@ -398,14 +444,18 @@ namespace CoreLogic {
         ) {
             std::vector<PlacedContentBlock> placed_blocks;
             float running_offset_y = 0.0f;
+            float previous_space_after_in_points = 0.0f;
 
             for (const MeasuredBlock& current_block : source_blocks) {
                 if (const auto* paragraph = std::get_if<MeasuredParagraph>(&current_block.block_element)) {
+                    const float effective_space_before = placed_blocks.empty()
+                        ? paragraph->space_before_in_points
+                        : std::max(0.0f, paragraph->space_before_in_points - previous_space_after_in_points);
                     PaginatedParagraphFragment fragment = build_paragraph_fragment(
                         *paragraph,
                         0,
                         paragraph->measured_lines.size(),
-                        paragraph->space_before_in_points,
+                        effective_space_before,
                         paragraph->space_after_in_points,
                         true,
                         true
@@ -413,6 +463,7 @@ namespace CoreLogic {
                     const float occupied_height = fragment.applied_space_before_in_points
                         + fragment.fragment_lines_height_in_points
                         + fragment.applied_space_after_in_points;
+                    previous_space_after_in_points = fragment.applied_space_after_in_points;
 
                     PlacedContentBlock placed;
                     placed.offset_from_container_top_in_points = running_offset_y;
@@ -424,14 +475,18 @@ namespace CoreLogic {
                     if (image->is_floating == true) {
                         continue;
                     }
+                    const float effective_space_before = placed_blocks.empty()
+                        ? image->space_before_in_points
+                        : std::max(0.0f, image->space_before_in_points - previous_space_after_in_points);
                     PaginatedImageBlock image_block = build_paginated_image_block(
                         *image,
-                        image->space_before_in_points,
+                        effective_space_before,
                         image->space_after_in_points
                     );
                     const float occupied_height = image_block.applied_space_before_in_points
                         + image_block.measured_height_in_points
                         + image_block.applied_space_after_in_points;
+                    previous_space_after_in_points = image_block.applied_space_after_in_points;
 
                     PlacedContentBlock placed;
                     placed.offset_from_container_top_in_points = running_offset_y;
@@ -440,14 +495,18 @@ namespace CoreLogic {
                     placed_blocks.push_back(std::move(placed));
                     running_offset_y = running_offset_y + occupied_height;
                 } else if (const auto* table = std::get_if<MeasuredTable>(&current_block.block_element)) {
+                    const float effective_space_before = placed_blocks.empty()
+                        ? table->space_before_in_points
+                        : std::max(0.0f, table->space_before_in_points - previous_space_after_in_points);
                     PaginatedTableFragment table_fragment = convert_unsplit_table_to_fragment(
                         *table,
-                        table->space_before_in_points,
+                        effective_space_before,
                         table->space_after_in_points
                     );
                     const float occupied_height = table_fragment.applied_space_before_in_points
                         + table_fragment.fragment_rows_height_in_points
                         + table_fragment.applied_space_after_in_points;
+                    previous_space_after_in_points = table_fragment.applied_space_after_in_points;
 
                     PlacedContentBlock placed;
                     placed.offset_from_container_top_in_points = running_offset_y;
@@ -466,16 +525,43 @@ namespace CoreLogic {
             const std::vector<MeasuredBlock>& measured_blocks
         ) {
             float accumulated_height = 0.0f;
+            float previous_space_after_in_points = 0.0f;
+            bool has_previous_flow_block = false;
+
             for (const MeasuredBlock& current_block : measured_blocks) {
                 if (const auto* paragraph = std::get_if<MeasuredParagraph>(&current_block.block_element)) {
-                    accumulated_height = accumulated_height + paragraph->total_height_including_spacing_in_points;
-                } else if (const auto* image = std::get_if<MeasuredImage>(&current_block.block_element)) {
-                    accumulated_height = accumulated_height + image->total_flow_height_in_points;
-                } else if (const auto* table = std::get_if<MeasuredTable>(&current_block.block_element)) {
+                    const float effective_before = has_previous_flow_block
+                        ? std::max(0.0f, paragraph->space_before_in_points - previous_space_after_in_points)
+                        : paragraph->space_before_in_points;
                     accumulated_height = accumulated_height
-                        + table->space_before_in_points
+                        + effective_before
+                        + paragraph->total_lines_height_in_points
+                        + paragraph->space_after_in_points;
+                    previous_space_after_in_points = paragraph->space_after_in_points;
+                    has_previous_flow_block = true;
+                } else if (const auto* image = std::get_if<MeasuredImage>(&current_block.block_element)) {
+                    if (image->is_floating == true) {
+                        continue;
+                    }
+                    const float effective_before = has_previous_flow_block
+                        ? std::max(0.0f, image->space_before_in_points - previous_space_after_in_points)
+                        : image->space_before_in_points;
+                    accumulated_height = accumulated_height
+                        + effective_before
+                        + image->measured_height_in_points
+                        + image->space_after_in_points;
+                    previous_space_after_in_points = image->space_after_in_points;
+                    has_previous_flow_block = true;
+                } else if (const auto* table = std::get_if<MeasuredTable>(&current_block.block_element)) {
+                    const float effective_before = has_previous_flow_block
+                        ? std::max(0.0f, table->space_before_in_points - previous_space_after_in_points)
+                        : table->space_before_in_points;
+                    accumulated_height = accumulated_height
+                        + effective_before
                         + table->total_table_height_in_points
                         + table->space_after_in_points;
+                    previous_space_after_in_points = table->space_after_in_points;
+                    has_previous_flow_block = true;
                 }
             }
             return accumulated_height;
@@ -538,7 +624,6 @@ namespace CoreLogic {
                     all_cells_were_empty = false;
                 }
 
-                // Giu nguyen padding_top cho ca manh noi tiep tren trang moi de chu khong dinh sat vien tren
                 const float applied_top_padding = source_cell.padding_top_in_points;
                 const float reserved_bottom_padding = source_cell.padding_bottom_in_points;
                 const float available_cell_content_height = std::max(
@@ -618,7 +703,6 @@ namespace CoreLogic {
                 return split_result;
             }
 
-            // Xu ly hang co chieu cao khai bao (AtLeast/Exact) lon hon khoang trong con lai tren trang
             if (any_cell_has_remaining_blocks == false
                 && source_row.resolved_row_height_in_points > available_row_height_in_points + PAGINATION_HEIGHT_EPSILON_IN_POINTS) {
                 if (force_forward_progress == false) {
@@ -681,6 +765,15 @@ namespace CoreLogic {
             BlockListSplitResult result;
             float running_offset_y = 0.0f;
 
+            auto resolve_cell_block_space_before = [&](float requested_space_before) -> float {
+                if (result.top_placed_blocks.empty() == true) {
+                    return is_first_slice_of_container ? requested_space_before : 0.0f;
+                }
+                const float previous_space_after =
+                    extract_consumed_space_after_from_placed_block(result.top_placed_blocks.back());
+                return std::max(0.0f, requested_space_before - previous_space_after);
+            };
+
             for (std::size_t block_index = 0; block_index < source_blocks.size(); ++block_index) {
                 const MeasuredBlock& current_block = source_blocks[block_index];
                 const bool is_at_top_of_empty_slice = result.top_placed_blocks.empty();
@@ -688,9 +781,7 @@ namespace CoreLogic {
 
                 if (const auto* paragraph = std::get_if<MeasuredParagraph>(&current_block.block_element)) {
                     const float effective_space_before =
-                        (is_at_top_of_empty_slice == true && is_first_slice_of_container == false)
-                            ? 0.0f
-                            : paragraph->space_before_in_points;
+                        resolve_cell_block_space_before(paragraph->space_before_in_points);
 
                     const ParagraphSplitDecision split_decision = decide_paragraph_line_split(
                         *paragraph,
@@ -712,7 +803,7 @@ namespace CoreLogic {
                         execution_context.record_diagnostic(
                             DiagnosticSeverityLevel::Warning,
                             "LayoutPaginator",
-                            "Doan van ben trong o bang vuot qua chieu cao kha dung, da ep cat de dam bao tien trinh."
+                            "A paragraph inside a table cell exceeds the available height; forcing a split to ensure progress."
                         );
                     }
 
@@ -760,9 +851,7 @@ namespace CoreLogic {
                     }
 
                     const float effective_space_before =
-                        (is_at_top_of_empty_slice == true && is_first_slice_of_container == false)
-                            ? 0.0f
-                            : image->space_before_in_points;
+                        resolve_cell_block_space_before(image->space_before_in_points);
                     const float required_content_height = effective_space_before + image->measured_height_in_points;
 
                     if (required_content_height > remaining_height + PAGINATION_HEIGHT_EPSILON_IN_POINTS) {
@@ -770,7 +859,7 @@ namespace CoreLogic {
                             execution_context.record_diagnostic(
                                 DiagnosticSeverityLevel::Warning,
                                 "LayoutPaginator",
-                                "Hinh anh ben trong o bang vuot qua chieu cao kha dung, da ep dat de dam bao tien trinh."
+                                "An image inside a table cell exceeds the available height; forcing placement to ensure progress."
                             );
                         } else {
                             for (std::size_t remainder_index = block_index; remainder_index < source_blocks.size(); ++remainder_index) {
@@ -799,9 +888,7 @@ namespace CoreLogic {
                     running_offset_y = running_offset_y + occupied_height;
                 } else if (const auto* nested_table = std::get_if<MeasuredTable>(&current_block.block_element)) {
                     const float effective_space_before =
-                        (is_at_top_of_empty_slice == true && is_first_slice_of_container == false)
-                            ? 0.0f
-                            : nested_table->space_before_in_points;
+                        resolve_cell_block_space_before(nested_table->space_before_in_points);
 
                     PaginatedTableFragment nested_fragment;
                     nested_fragment.relative_coordinate_x = nested_table->relative_coordinate_x;
@@ -859,7 +946,7 @@ namespace CoreLogic {
                             execution_context.record_diagnostic(
                                 DiagnosticSeverityLevel::Warning,
                                 "LayoutPaginator",
-                                "Hang trong bang long vuot qua chieu cao kha dung, da ep dat de dam bao tien trinh."
+                                "A nested table row exceeds the available height; forcing placement to ensure progress."
                             );
                             nested_fragment.row_fragments.push_back(convert_unsplit_table_row_to_fragment(nested_row, false));
                             nested_rows_height = nested_rows_height + nested_row.resolved_row_height_in_points;
@@ -979,35 +1066,49 @@ namespace CoreLogic {
             }
 
             if (first_body_row_index < table.measured_rows.size()) {
-                const MeasuredTableRow& first_body_row = table.measured_rows[first_body_row_index];
-                if (first_body_row.cannot_split_across_pages == true) {
-                    minimum_height = minimum_height + first_body_row.resolved_row_height_in_points;
+                std::size_t scan_continuation_index = first_body_row_index + 1;
+                if (scan_continuation_index < table.measured_rows.size()
+                    && table.measured_rows[scan_continuation_index].has_active_row_span_continuation == true) {
+                    float spanned_group_total_height =
+                        table.measured_rows[first_body_row_index].resolved_row_height_in_points;
+                    while (scan_continuation_index < table.measured_rows.size()
+                           && table.measured_rows[scan_continuation_index].has_active_row_span_continuation == true) {
+                        spanned_group_total_height = spanned_group_total_height
+                            + table.measured_rows[scan_continuation_index].resolved_row_height_in_points;
+                        scan_continuation_index = scan_continuation_index + 1;
+                    }
+                    minimum_height = minimum_height + spanned_group_total_height;
                 } else {
-                    float minimum_row_first_line = 0.0f;
-                    for (const MeasuredTableCell& cell : first_body_row.measured_cells) {
-                        if (cell.row_span == 0) {
-                            continue;
-                        }
-                        float cell_minimum = cell.padding_top_in_points;
-                        if (cell.measured_blocks.empty() == false) {
-                            if (const auto* cell_paragraph = std::get_if<MeasuredParagraph>(&cell.measured_blocks.front().block_element)) {
-                                cell_minimum = cell_minimum
-                                    + calculate_minimum_first_slice_height_for_paragraph(*cell_paragraph, cell_paragraph->space_before_in_points);
-                            } else if (const auto* cell_image = std::get_if<MeasuredImage>(&cell.measured_blocks.front().block_element)) {
-                                if (cell_image->is_floating == false) {
-                                    cell_minimum = cell_minimum + cell_image->space_before_in_points + cell_image->measured_height_in_points;
+                    const MeasuredTableRow& first_body_row = table.measured_rows[first_body_row_index];
+                    if (first_body_row.cannot_split_across_pages == true) {
+                        minimum_height = minimum_height + first_body_row.resolved_row_height_in_points;
+                    } else {
+                        float minimum_row_first_line = 0.0f;
+                        for (const MeasuredTableCell& cell : first_body_row.measured_cells) {
+                            if (cell.row_span == 0) {
+                                continue;
+                            }
+                            float cell_minimum = cell.padding_top_in_points + cell.padding_bottom_in_points;
+                            if (cell.measured_blocks.empty() == false) {
+                                if (const auto* cell_paragraph = std::get_if<MeasuredParagraph>(&cell.measured_blocks.front().block_element)) {
+                                    cell_minimum = cell_minimum
+                                        + calculate_minimum_first_slice_height_for_paragraph(*cell_paragraph, cell_paragraph->space_before_in_points);
+                                } else if (const auto* cell_image = std::get_if<MeasuredImage>(&cell.measured_blocks.front().block_element)) {
+                                    if (cell_image->is_floating == false) {
+                                        cell_minimum = cell_minimum + cell_image->space_before_in_points + cell_image->measured_height_in_points;
+                                    }
                                 }
                             }
+                            if (cell_minimum > minimum_row_first_line) {
+                                minimum_row_first_line = cell_minimum;
+                            }
                         }
-                        if (cell_minimum > minimum_row_first_line) {
-                            minimum_row_first_line = cell_minimum;
+                        if (minimum_row_first_line <= 0.0f) {
+                            minimum_row_first_line = first_body_row.resolved_row_height_in_points;
                         }
+                        minimum_height = minimum_height
+                            + std::min(first_body_row.resolved_row_height_in_points, minimum_row_first_line);
                     }
-                    if (minimum_row_first_line <= 0.0f) {
-                        minimum_row_first_line = first_body_row.resolved_row_height_in_points;
-                    }
-                    minimum_height = minimum_height
-                        + std::min(first_body_row.resolved_row_height_in_points, minimum_row_first_line);
                 }
             }
             return minimum_height;
@@ -1022,41 +1123,58 @@ namespace CoreLogic {
                 return false;
             }
 
-            const auto* start_paragraph = std::get_if<MeasuredParagraph>(&body_blocks[start_block_index].block_element);
-            if (start_paragraph == nullptr
-                || start_paragraph->pagination_rules.has_value() == false
-                || start_paragraph->pagination_rules->keep_with_next == false) {
-                return false;
-            }
-
             const float remaining_height = cursor_state.get_remaining_height_in_points();
-            const float start_effective_space_before = cursor_state.should_collapse_space_before_at_top()
-                ? 0.0f
-                : start_paragraph->space_before_in_points;
+            const float page_last_space_after = cursor_state.get_last_placed_block_space_after_in_points();
 
-            // Nếu bản thân đoạn đầu không vừa trọn trang hiện tại và có thể cắt, phần cuối sẽ tự đi cùng khối kế tiếp
-            const float start_full_content_height =
-                start_effective_space_before + start_paragraph->total_lines_height_in_points;
-            if (start_full_content_height > remaining_height + PAGINATION_HEIGHT_EPSILON_IN_POINTS) {
+            const auto* start_paragraph = std::get_if<MeasuredParagraph>(&body_blocks[start_block_index].block_element);
+            const auto* start_image = std::get_if<MeasuredImage>(&body_blocks[start_block_index].block_element);
+
+            if (start_paragraph != nullptr) {
+                if (start_paragraph->pagination_rules.has_value() == false
+                    || start_paragraph->pagination_rules->keep_with_next == false
+                    || start_paragraph->pagination_rules->page_break_before == true) {
+                    return false;
+                }
+                const float start_effective_before =
+                    std::max(0.0f, start_paragraph->space_before_in_points - page_last_space_after);
+                const float start_full_content_height =
+                    start_effective_before + start_paragraph->total_lines_height_in_points;
+                if (start_full_content_height > remaining_height + PAGINATION_HEIGHT_EPSILON_IN_POINTS) {
+                    return false;
+                }
+            } else if (start_image != nullptr) {
+                if (start_image->is_floating == true
+                    || start_image->extension_attributes.get_boolean_or("keep_with_next", false) == false
+                    || start_image->extension_attributes.get_boolean_or("page_break_before", false) == true) {
+                    return false;
+                }
+                const float start_effective_before =
+                    std::max(0.0f, start_image->space_before_in_points - page_last_space_after);
+                const float start_full_content_height =
+                    start_effective_before + start_image->measured_height_in_points;
+                if (start_full_content_height > remaining_height + PAGINATION_HEIGHT_EPSILON_IN_POINTS) {
+                    return false;
+                }
+            } else {
                 return false;
             }
 
             float chain_required_height = 0.0f;
+            float previous_space_after_in_chain = page_last_space_after;
             bool found_following_anchor = false;
 
             for (std::size_t candidate_index = start_block_index; candidate_index < body_blocks.size(); ++candidate_index) {
                 const MeasuredBlock& candidate_block = body_blocks[candidate_index];
 
                 if (const auto* candidate_paragraph = std::get_if<MeasuredParagraph>(&candidate_block.block_element)) {
-                    const float effective_before = (candidate_index == start_block_index)
-                        ? start_effective_space_before
-                        : candidate_paragraph->space_before_in_points;
-
                     if (candidate_index > start_block_index
                         && candidate_paragraph->pagination_rules.has_value()
                         && candidate_paragraph->pagination_rules->page_break_before == true) {
                         break;
                     }
+
+                    const float effective_before =
+                        std::max(0.0f, candidate_paragraph->space_before_in_points - previous_space_after_in_chain);
 
                     const bool continues_chain = candidate_paragraph->pagination_rules.has_value()
                         && candidate_paragraph->pagination_rules->keep_with_next == true
@@ -1068,6 +1186,7 @@ namespace CoreLogic {
                             + effective_before
                             + candidate_paragraph->total_lines_height_in_points
                             + candidate_paragraph->space_after_in_points;
+                        previous_space_after_in_chain = candidate_paragraph->space_after_in_points;
                     } else {
                         chain_required_height = chain_required_height
                             + calculate_minimum_first_slice_height_for_paragraph(*candidate_paragraph, effective_before);
@@ -1078,14 +1197,37 @@ namespace CoreLogic {
                     if (candidate_image->is_floating == true) {
                         continue;
                     }
-                    chain_required_height = chain_required_height
-                        + candidate_image->space_before_in_points
-                        + candidate_image->measured_height_in_points;
-                    found_following_anchor = true;
-                    break;
+                    if (candidate_index > start_block_index
+                        && candidate_image->extension_attributes.get_boolean_or("page_break_before", false) == true) {
+                        break;
+                    }
+
+                    const float effective_before =
+                        std::max(0.0f, candidate_image->space_before_in_points - previous_space_after_in_chain);
+
+                    const bool continues_chain =
+                        candidate_image->extension_attributes.get_boolean_or("keep_with_next", false) == true
+                        && candidate_image->extension_attributes.get_boolean_or("page_break_after", false) == false
+                        && (candidate_index + 1 < body_blocks.size());
+
+                    if (continues_chain == true) {
+                        chain_required_height = chain_required_height
+                            + effective_before
+                            + candidate_image->measured_height_in_points
+                            + candidate_image->space_after_in_points;
+                        previous_space_after_in_chain = candidate_image->space_after_in_points;
+                    } else {
+                        chain_required_height = chain_required_height
+                            + effective_before
+                            + candidate_image->measured_height_in_points;
+                        found_following_anchor = true;
+                        break;
+                    }
                 } else if (const auto* candidate_table = std::get_if<MeasuredTable>(&candidate_block.block_element)) {
+                    const float effective_before =
+                        std::max(0.0f, candidate_table->space_before_in_points - previous_space_after_in_chain);
                     chain_required_height = chain_required_height
-                        + calculate_minimum_first_slice_height_for_table(*candidate_table, candidate_table->space_before_in_points);
+                        + calculate_minimum_first_slice_height_for_table(*candidate_table, effective_before);
                     found_following_anchor = true;
                     break;
                 }
@@ -1155,6 +1297,18 @@ namespace CoreLogic {
                 return;
             }
 
+            const bool has_page_break_after = source_paragraph.pagination_rules.has_value()
+                && source_paragraph.pagination_rules->page_break_after == true;
+            const bool paragraph_is_visually_empty = is_paragraph_visually_empty(source_paragraph);
+
+            // Tránh sinh trang trắng khi một đoạn trống chỉ chứa ngắt trang vừa tràn sang đầu trang mới
+            if (paragraph_is_visually_empty == true
+                && has_page_break_after == true
+                && cursor_state.is_current_page_empty_of_flow_blocks() == true
+                && cursor_state.current_page_started_by_automatic_overflow == true) {
+                return;
+            }
+
             MeasuredParagraph working_paragraph = source_paragraph;
             bool is_first_fragment = true;
 
@@ -1165,9 +1319,9 @@ namespace CoreLogic {
                 const bool is_empty_page = cursor_state.is_current_page_empty_of_flow_blocks();
                 const float remaining_height = cursor_state.get_remaining_height_in_points();
                 const float effective_space_before =
-                    (is_first_fragment == false || cursor_state.should_collapse_space_before_at_top() == true)
+                    (is_first_fragment == false)
                         ? 0.0f
-                        : working_paragraph.space_before_in_points;
+                        : cursor_state.resolve_effective_space_before_in_points(working_paragraph.space_before_in_points);
 
                 if (working_paragraph.measured_lines.empty() == true) {
                     PaginatedParagraphFragment empty_fragment = build_paragraph_fragment(
@@ -1204,6 +1358,9 @@ namespace CoreLogic {
 
                 if (split_decision.move_whole_paragraph_to_next_page == true) {
                     cursor_state.start_new_page(true);
+                    if (paragraph_is_visually_empty == true && has_page_break_after == true) {
+                        return;
+                    }
                     continue;
                 }
 
@@ -1211,7 +1368,7 @@ namespace CoreLogic {
                     execution_context.record_diagnostic(
                         DiagnosticSeverityLevel::Warning,
                         "LayoutPaginator",
-                        "Doan van co dong hoac quy tac giu dong vuot chieu cao trang giay, da ep cat de tranh vong lap vo han."
+                        "A paragraph line or keep-together group exceeds the page height; forcing a split to prevent an infinite loop."
                     );
                 }
 
@@ -1253,8 +1410,6 @@ namespace CoreLogic {
                 cursor_state.start_new_page(true);
             }
 
-            const bool has_page_break_after = source_paragraph.pagination_rules.has_value()
-                && source_paragraph.pagination_rules->page_break_after == true;
             if (has_page_break_after == true) {
                 cursor_state.pending_page_break_before_next_block = true;
             }
@@ -1266,6 +1421,15 @@ namespace CoreLogic {
             PaginationExecutionContext& execution_context
         ) {
             cursor_state.flush_pending_page_break_if_needed();
+
+            const bool has_page_break_before =
+                source_image.extension_attributes.get_boolean_or("page_break_before", false);
+            if (has_page_break_before == true
+                && source_image.is_floating == false
+                && cursor_state.is_current_page_empty_of_flow_blocks() == false) {
+                cursor_state.start_new_page(false);
+            }
+
             execution_context.current_page_number_hint =
                 execution_context.paginated_document.pages.size() + cursor_state.section_pages.size();
 
@@ -1288,9 +1452,8 @@ namespace CoreLogic {
                 return;
             }
 
-            float effective_space_before = cursor_state.should_collapse_space_before_at_top()
-                ? 0.0f
-                : source_image.space_before_in_points;
+            float effective_space_before =
+                cursor_state.resolve_effective_space_before_in_points(source_image.space_before_in_points);
             float remaining_height = cursor_state.get_remaining_height_in_points();
             float required_content_height = effective_space_before + source_image.measured_height_in_points;
 
@@ -1305,7 +1468,7 @@ namespace CoreLogic {
                     execution_context.record_diagnostic(
                         DiagnosticSeverityLevel::Warning,
                         "LayoutPaginator",
-                        "Hinh anh vuot qua chieu cao vung noi dung cua trang giay, da ep dat tai dau trang moi."
+                        "An image exceeds the page content height; forcing placement at the top of a new page."
                     );
                 }
             }
@@ -1327,6 +1490,10 @@ namespace CoreLogic {
             cursor_state.get_current_page().placed_blocks.push_back(std::move(placed));
             cursor_state.get_current_page().used_content_height_in_points =
                 cursor_state.get_current_page().used_content_height_in_points + occupied_height;
+
+            if (source_image.extension_attributes.get_boolean_or("page_break_after", false) == true) {
+                cursor_state.pending_page_break_before_next_block = true;
+            }
         }
 
         PaginatedTableFragment create_empty_table_fragment_shell(
@@ -1394,7 +1561,6 @@ namespace CoreLogic {
 
             const float full_page_content_height = cursor_state.source_section.content_area_height_in_points;
 
-            // Xác định nhóm hàng tiêu đề liên tiếp ở đầu bảng
             std::size_t header_row_count = 0;
             float header_rows_total_height = 0.0f;
             while (header_row_count < source_table.measured_rows.size()
@@ -1404,7 +1570,6 @@ namespace CoreLogic {
                 header_row_count = header_row_count + 1;
             }
 
-            // Kiểm tra nếu hàng dữ liệu ngay sau tiêu đề có dính row_span từ hàng tiêu đề thì tắt lặp tiêu đề
             bool repeat_header_rows_on_continuation = (header_row_count > 0)
                 && (header_row_count < source_table.measured_rows.size());
             if (repeat_header_rows_on_continuation == true
@@ -1413,7 +1578,7 @@ namespace CoreLogic {
                 execution_context.record_diagnostic(
                     DiagnosticSeverityLevel::Warning,
                     "LayoutPaginator",
-                    "Hang tieu de bang bi gop doc (row_span) sang hang du lieu, da tat lap tieu de o trang ke tiep."
+                    "A table header row is vertically merged (row_span) with a data row; disabling header repetition on subsequent pages."
                 );
             }
             if (repeat_header_rows_on_continuation == true
@@ -1422,14 +1587,12 @@ namespace CoreLogic {
                 execution_context.record_diagnostic(
                     DiagnosticSeverityLevel::Warning,
                     "LayoutPaginator",
-                    "Nhom hang tieu de bang vuot qua 75% chieu cao trang giay, da tat lap tieu de de dam bao khong gian du lieu."
+                    "The table header group exceeds 75% of the page height; disabling header repetition to preserve space for data."
                 );
             }
 
-            // Chống mồ côi tiêu đề bảng ở cuối trang hiện tại
-            float initial_space_before = cursor_state.should_collapse_space_before_at_top()
-                ? 0.0f
-                : source_table.space_before_in_points;
+            float initial_space_before =
+                cursor_state.resolve_effective_space_before_in_points(source_table.space_before_in_points);
             if (cursor_state.is_current_page_empty_of_flow_blocks() == false) {
                 const float minimum_table_start_height =
                     calculate_minimum_first_slice_height_for_table(source_table, initial_space_before);
@@ -1439,7 +1602,6 @@ namespace CoreLogic {
                 }
             }
 
-            // Gom toàn bộ hàng thành các cụm row_span
             std::vector<TableRowGroup> row_groups;
             std::size_t scan_row_index = 0;
             while (scan_row_index < source_table.measured_rows.size()) {
@@ -1531,7 +1693,6 @@ namespace CoreLogic {
                         break;
                     }
 
-                    // Hàng không lọt hoàn toàn: xử lý luật cannot_split_across_pages
                     if (working_row.cannot_split_across_pages == true) {
                         if (is_fresh_page_for_table == false) {
                             advance_to_next_page_for_table(!is_part_of_initial_header_block);
@@ -1540,11 +1701,10 @@ namespace CoreLogic {
                         execution_context.record_diagnostic(
                             DiagnosticSeverityLevel::Warning,
                             "LayoutPaginator",
-                            "Hang bang co thuoc tinh cannot_split_across_pages vuot chieu cao trang giay, da ep cat dong bo de dam bao tien trinh."
+                            "A table row marked cannot_split_across_pages exceeds the page height; forcing a synchronized split to ensure progress."
                         );
                     }
 
-                    // Thử cắt đồng bộ toàn bộ các ô trong hàng
                     SynchronousRowSplitResult row_split = split_table_row_synchronously(
                         working_row,
                         available_row_height,
@@ -1558,11 +1718,10 @@ namespace CoreLogic {
                             advance_to_next_page_for_table(!is_part_of_initial_header_block);
                             continue;
                         }
-                        // Chốt chặn cuối cùng: hàng trống hoặc không thể cắt nhỏ hơn trên trang trống
                         execution_context.record_diagnostic(
                             DiagnosticSeverityLevel::Warning,
                             "LayoutPaginator",
-                            "Hang bang khong the cat nho hon tren trang trong, da ep dat nguyen hang."
+                            "A table row cannot be split further on an empty page; forcing the entire row to be placed."
                         );
                         PaginatedTableRowFragment forced_fragment = convert_unsplit_table_row_to_fragment(working_row, false);
                         forced_fragment.is_first_fragment_of_row = is_first_fragment_of_row;
@@ -1615,7 +1774,6 @@ namespace CoreLogic {
                     continue;
                 }
 
-                // Cụm nhiều hàng dính row_span: ưu tiên giữ nguyên cả cụm nếu vừa 1 trang
                 const float available_for_group = get_available_height_in_active_fragment();
                 if (current_group.total_group_height_in_points <= available_for_group + PAGINATION_HEIGHT_EPSILON_IN_POINTS) {
                     for (std::size_t row_index : current_group.row_indices) {
@@ -1651,11 +1809,10 @@ namespace CoreLogic {
                     continue;
                 }
 
-                // Cụm row_span cao hơn cả một trang trống: ép tách theo từng hàng và cảnh báo
                 execution_context.record_diagnostic(
                     DiagnosticSeverityLevel::Warning,
                     "LayoutPaginator",
-                    "Cum hang gop doc (row_span) cao hon ca mot trang giay trong, da ep tach qua trang va danh dau ranh gioi."
+                    "A vertically merged row group (row_span) exceeds an entire page; forcing a cross-page split and marking the boundary."
                 );
 
                 for (std::size_t position_in_group = 0; position_in_group < current_group.row_indices.size(); ++position_in_group) {
@@ -1710,7 +1867,7 @@ namespace CoreLogic {
             execution_context.record_diagnostic(
                 DiagnosticSeverityLevel::Warning,
                 "LayoutPaginator",
-                "Bo qua phan trang vi tai lieu da co loi nghiem trong tu cac pha truoc."
+                "Skipping pagination because an earlier phase reported a critical document error."
             );
             return paginated_document;
         }
@@ -1722,7 +1879,7 @@ namespace CoreLogic {
                 execution_context.record_diagnostic(
                     DiagnosticSeverityLevel::Critical,
                     "LayoutPaginator",
-                    "Section khong hop le hoac kich thuoc vung noi dung <= 0.0f, khong the phan trang."
+                    "The section is invalid or its content area is <= 0.0f; pagination is not possible."
                 );
                 continue;
             }
@@ -1731,6 +1888,8 @@ namespace CoreLogic {
             const std::vector<MeasuredBlock>& body_blocks = current_section.measured_body_blocks;
 
             for (std::size_t block_index = 0; block_index < body_blocks.size(); ++block_index) {
+                cursor_state.flush_pending_page_break_if_needed();
+
                 if (should_push_keep_with_next_chain_to_new_page(body_blocks, block_index, cursor_state) == true) {
                     cursor_state.start_new_page(true);
                 }

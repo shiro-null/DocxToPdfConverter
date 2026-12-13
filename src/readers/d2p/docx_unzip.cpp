@@ -128,7 +128,7 @@ bool DocxUnzipper::extract_docx(
         diagnostics.report(
             ReaderDiagnosticLevel::Error,
             { "DocxUnzipper", "open", docx_file_path.generic_string(), "" },
-            "Khong the mo file docx de doc"
+            "Unable to open the DOCX file for reading."
         );
         return false;
     }
@@ -138,7 +138,7 @@ bool DocxUnzipper::extract_docx(
         diagnostics.report(
             ReaderDiagnosticLevel::Error,
             { "DocxUnzipper", "read", docx_file_path.generic_string(), "" },
-            "File docx rong hoac khong xac dinh duoc kich thuoc"
+            "The DOCX file is empty or its size could not be determined."
         );
         return false;
     }
@@ -149,7 +149,7 @@ bool DocxUnzipper::extract_docx(
         diagnostics.report(
             ReaderDiagnosticLevel::Error,
             { "DocxUnzipper", "read", docx_file_path.generic_string(), "" },
-            "Doc file docx that bai"
+            "Failed to read the DOCX file."
         );
         return false;
     }
@@ -166,7 +166,7 @@ bool DocxUnzipper::extract_docx(
         diagnostics.report(
             ReaderDiagnosticLevel::Error,
             { "DocxUnzipper", "zip", docx_file_path.generic_string(), "" },
-            "Khoi tao bo giai nen zip that bai"
+            "Failed to initialize the ZIP reader."
         );
         return false;
     }
@@ -176,7 +176,7 @@ bool DocxUnzipper::extract_docx(
         diagnostics.report(
             ReaderDiagnosticLevel::Error,
             { "DocxUnzipper", "security", docx_file_path.generic_string(), "" },
-            "So luong tep ben trong goi ZIP vuot qua gioi han an toan"
+            "The number of entries in the ZIP archive exceeds the safety limit."
         );
         mz_zip_reader_end(&zip_archive_data);
         return false;
@@ -188,7 +188,7 @@ bool DocxUnzipper::extract_docx(
         diagnostics.report(
             ReaderDiagnosticLevel::Error,
             { "DocxUnzipper", "extract", docx_file_path.generic_string(), output_directory_path.generic_string() },
-            "Khong the tao thu muc dich de giai nen"
+            "Unable to create the extraction destination directory."
         );
         mz_zip_reader_end(&zip_archive_data);
         return false;
@@ -215,7 +215,7 @@ bool DocxUnzipper::extract_docx(
             diagnostics.report(
                 ReaderDiagnosticLevel::Error,
                 { "DocxUnzipper", "security", docx_file_path.generic_string(), current_file_name },
-                "Tu choi duong dan tep khong an toan ben trong goi ZIP (Zip Slip)"
+                "Rejected an unsafe path inside the ZIP archive (Zip Slip)."
             );
             mz_zip_reader_end(&zip_archive_data);
             return false;
@@ -239,7 +239,7 @@ bool DocxUnzipper::extract_docx(
             diagnostics.report(
                 ReaderDiagnosticLevel::Error,
                 { "DocxUnzipper", "security", docx_file_path.generic_string(), current_file_name },
-                "Dung luong giai nen vuot nguong an toan (nghi ngo Zip Bomb)"
+                "The uncompressed archive size exceeds the safety limit (possible ZIP bomb)."
             );
             mz_zip_reader_end(&zip_archive_data);
             return false;
@@ -266,7 +266,7 @@ bool DocxUnzipper::extract_docx(
                 diagnostics.report(
                     ReaderDiagnosticLevel::Warning,
                     { "DocxUnzipper", "extract", docx_file_path.generic_string(), current_file_name },
-                    "Khong the tao file con"
+                    "Unable to create the output file."
                 );
             }
             mz_free(extracted_data_buffer);

@@ -15,6 +15,15 @@ namespace internal {
 
 namespace {
 
+    std::string extractXmlLocalName(const char* qualified_name) {
+        if (qualified_name == nullptr) {
+            return "";
+        }
+        const std::string raw_name(qualified_name);
+        const std::size_t colon_position = raw_name.find(':');
+        return (colon_position == std::string::npos) ? raw_name : raw_name.substr(colon_position + 1);
+    }
+
     bool isDefaultStyleAttributeEnabled(pugi::xml_attribute default_attribute) {
         if (!default_attribute) {
             return false;
@@ -675,6 +684,27 @@ void StylesDefinition::load(const std::string& styles_xml_content, const std::st
         definition.style_id = style_node.attribute("w:styleId").as_string();
         definition.style_type = style_node.attribute("w:type").as_string();
 
+        pugi::xml_node style_name_node = style_node.child("w:name");
+        if (!style_name_node) {
+            for (pugi::xml_node child_node = style_node.first_child();
+                 child_node;
+                 child_node = child_node.next_sibling()) {
+                if (extractXmlLocalName(child_node.name()) == "name") {
+                    style_name_node = child_node;
+                    break;
+                }
+            }
+        }
+        if (style_name_node) {
+            pugi::xml_attribute style_name_value_attribute = style_name_node.attribute("w:val");
+            if (!style_name_value_attribute) {
+                style_name_value_attribute = style_name_node.attribute("val");
+            }
+            if (style_name_value_attribute) {
+                definition.style_name = style_name_value_attribute.as_string();
+            }
+        }
+
         pugi::xml_node based_on_node = style_node.child("w:basedOn");
         if (based_on_node) {
             definition.based_on = based_on_node.attribute("w:val").as_string();
@@ -728,6 +758,60 @@ std::string StylesDefinition::resolveEffectiveTableStyleId(const std::string& re
     return default_table_style_id_;
 }
 
+bool StylesDefinition::isCharacterStyleOrAncestorNamed(
+    const std::string& style_id,
+    const std::string& target_lowercase_name
+) const {
+    if (style_id.empty()) {
+        return false;
+    }
+
+    std::string current_style_id = style_id;
+    std::set<std::string> visited_styles;
+    while (!current_style_id.empty()) {
+        if (!visited_styles.insert(current_style_id).second) {
+            break;
+        }
+        if (convertAsciiToLowercase(current_style_id) == target_lowercase_name) {
+            return true;
+        }
+        const auto style_iterator = styles_.find(current_style_id);
+        if (style_iterator == styles_.end()) {
+            break;
+        }
+        if (convertAsciiToLowercase(style_iterator->second.style_name) == target_lowercase_name) {
+            return true;
+        }
+        current_style_id = style_iterator->second.based_on;
+    }
+    return false;
+}
+
+bool StylesDefinition::isParagraphStyleOrAncestorToc(const std::string& style_id) const {
+    std::string current_style_id = resolveEffectiveParagraphStyleId(style_id);
+    std::set<std::string> visited_styles;
+    while (!current_style_id.empty()) {
+        if (!visited_styles.insert(current_style_id).second) {
+            break;
+        }
+        const std::string lowercase_style_id = convertAsciiToLowercase(current_style_id);
+        if (lowercase_style_id.rfind("toc", 0) == 0) {
+            return true;
+        }
+        const auto style_iterator = styles_.find(current_style_id);
+        if (style_iterator == styles_.end()) {
+            break;
+        }
+        const std::string lowercase_style_name =
+            convertAsciiToLowercase(style_iterator->second.style_name);
+        if (lowercase_style_name == "toc" || lowercase_style_name.rfind("toc ", 0) == 0) {
+            return true;
+        }
+        current_style_id = style_iterator->second.based_on;
+    }
+    return false;
+}
+
 std::vector<StyleDefinition> StylesDefinition::collectTableStyleInheritanceChain(
     const std::string& requested_style_id
 ) const {
@@ -736,13 +820,43 @@ std::vector<StyleDefinition> StylesDefinition::collectTableStyleInheritanceChain
 
     std::vector<StyleDefinition> base_to_derived_chain;
     base_to_derived_chain.reserve(derived_to_base_chain.size());
+    bool is_default_table_style_included = false;
+    std::set<std::string> included_style_identifiers;
     for (auto reverse_iterator = derived_to_base_chain.rbegin();
          reverse_iterator != derived_to_base_chain.rend();
          ++reverse_iterator) {
         if (reverse_iterator->style_type.empty() || reverse_iterator->style_type == "table") {
+            if (!default_table_style_id_.empty() &&
+                reverse_iterator->style_id == default_table_style_id_) {
+                is_default_table_style_included = true;
+            }
+            included_style_identifiers.insert(reverse_iterator->style_id);
             base_to_derived_chain.push_back(*reverse_iterator);
         }
     }
+
+    if (!default_table_style_id_.empty() && !is_default_table_style_included) {
+        const std::vector<StyleDefinition> default_derived_to_base_chain =
+            collectStyleChain(default_table_style_id_);
+        std::vector<StyleDefinition> default_root_chain;
+        default_root_chain.reserve(default_derived_to_base_chain.size());
+        for (auto reverse_iterator = default_derived_to_base_chain.rbegin();
+             reverse_iterator != default_derived_to_base_chain.rend();
+             ++reverse_iterator) {
+            if ((reverse_iterator->style_type.empty() || reverse_iterator->style_type == "table") &&
+                included_style_identifiers.find(reverse_iterator->style_id) == included_style_identifiers.end()) {
+                default_root_chain.push_back(*reverse_iterator);
+            }
+        }
+        if (!default_root_chain.empty()) {
+            base_to_derived_chain.insert(
+                base_to_derived_chain.begin(),
+                default_root_chain.begin(),
+                default_root_chain.end()
+            );
+        }
+    }
+
     return base_to_derived_chain;
 }
 

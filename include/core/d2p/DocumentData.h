@@ -34,6 +34,35 @@ namespace CoreLogic {
     using DynamicAttributeValue = std::variant<bool, int, float, std::string>;
     using DynamicAttributeMap = std::unordered_map<std::string, DynamicAttributeValue>;
 
+    struct PageBorderEdge {
+        bool has_border = false;
+        bool is_double_line = false;
+        float thickness_in_points = 0.0f;
+        float space_in_points = 0.0f;
+        std::string color = "";
+    };
+
+    struct PageBorders {
+        enum class OffsetFrom {
+            Text,
+            Page
+        };
+
+        enum class DisplayMode {
+            AllPages,
+            FirstPage,
+            NotFirstPage
+        };
+
+        OffsetFrom offset_from = OffsetFrom::Text;
+        DisplayMode display_mode = DisplayMode::AllPages;
+        bool z_order_back = false;
+        PageBorderEdge top;
+        PageBorderEdge bottom;
+        PageBorderEdge left;
+        PageBorderEdge right;
+    };
+
     struct PageSetup {
         enum class PageOrientation { 
             Portrait, 
@@ -55,6 +84,7 @@ namespace CoreLogic {
         float header_distance_in_points = 0.0f;
         float footer_distance_in_points = 0.0f;
         int column_count = 1;
+        PageBorders borders;
         DynamicAttributeMap extension_attributes;
     };
 

@@ -65,8 +65,18 @@ namespace {
         const NormalizedTable& normalized_table,
         float available_width_in_points,
         float available_height_in_points,
-        MeasurementDiagnosticTracker& diagnostic_tracker
+        MeasurementDiagnosticTracker& diagnostic_tracker,
+        const LayoutViewportSandbox& viewport_sandbox
     ) const {
+        float effective_available_width_in_points = available_width_in_points;
+        if (viewport_sandbox.is_table_cell_viewport &&
+            viewport_sandbox.maximum_available_width_in_points > 0.0f) {
+            effective_available_width_in_points = std::min(
+                effective_available_width_in_points,
+                viewport_sandbox.maximum_available_width_in_points
+            );
+        }
+
         MeasuredTable measured_table;
         measured_table.space_before_in_points = normalized_table.resolved_space_before_in_points;
         measured_table.space_after_in_points = normalized_table.resolved_space_after_in_points;
@@ -113,15 +123,15 @@ namespace {
 
         if (normalized_table.table_alignment == ParagraphFormat::AlignmentType::Center) {
             measured_table.relative_coordinate_x =
-                (available_width_in_points - measured_table.total_table_width_in_points) * 0.5f;
+                (effective_available_width_in_points - measured_table.total_table_width_in_points) * 0.5f;
         } else if (normalized_table.table_alignment == ParagraphFormat::AlignmentType::Right) {
             measured_table.relative_coordinate_x =
-                available_width_in_points - measured_table.total_table_width_in_points;
+                effective_available_width_in_points - measured_table.total_table_width_in_points;
         } else {
             measured_table.relative_coordinate_x = normalized_table.table_indent_in_points;
         }
 
-        // Đo nội dung từng ô đúng 1 lần duy nhất
+        // Đo nội dung từng ô đúng 1 lần duy nhất trong sandbox cục bộ của chính ô đó
         measured_table.measured_rows.reserve(normalized_table.table_rows.size());
         for (std::size_t row_index = 0; row_index < normalized_table.table_rows.size(); ++row_index) {
             const NormalizedTableRow& source_row = normalized_table.table_rows[row_index];
@@ -175,7 +185,7 @@ namespace {
                             DiagnosticSeverityLevel::Warning,
                             "TableLayoutMeasurer",
                             "Row[" + std::to_string(row_index) + "]/Cell[" + std::to_string(cell_index) +
-                            "]: Do rong kha dung trong o <= 0.0f (" + std::to_string(available_cell_text_width) + " pt)."
+                            "]: Available cell width is <= 0.0f (" + std::to_string(available_cell_text_width) + " pt)."
                         );
                         measured_cell.is_cell_valid = false;
                         measured_cell.measured_content_height_in_points = 0.0f;
@@ -187,11 +197,18 @@ namespace {
                                                      measured_cell.padding_bottom_in_points)
                                 : 0.0f;
 
+                        LayoutViewportSandbox cell_viewport_sandbox;
+                        cell_viewport_sandbox.is_table_cell_viewport = true;
+                        cell_viewport_sandbox.maximum_available_width_in_points = available_cell_text_width;
+                        cell_viewport_sandbox.maximum_available_height_in_points = inner_available_height;
+                        cell_viewport_sandbox.clamp_negative_horizontal_indents = true;
+
                         measured_cell.measured_blocks = measure_blocks_internal(
                             source_cell.cell_blocks,
                             available_cell_text_width,
                             inner_available_height,
-                            diagnostic_tracker
+                            diagnostic_tracker,
+                            cell_viewport_sandbox
                         );
                         measured_cell.measured_content_height_in_points =
                             compute_measured_blocks_total_height(measured_cell.measured_blocks);

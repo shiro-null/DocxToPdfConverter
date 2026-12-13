@@ -280,6 +280,56 @@ namespace {
         require(std::fabs(frags[2].relative_coordinate_x - 130.0f) < 0.01f, "Decimal tab fragment must align dot at 140pt.");
         require(std::fabs(frags[3].relative_coordinate_x - 180.0f) < 0.01f, "Right tab fragment must end at 190pt.");
 
+        CoreLogic::NormalizedParagraph leader_paragraph;
+        leader_paragraph.has_valid_default_tab_stop = true;
+        leader_paragraph.default_tab_stop_interval_in_points = 36.0f;
+        leader_paragraph.sorted_tab_stops.push_back({
+            50.0f,
+            CoreLogic::TabStop::AlignmentType::Left,
+            CoreLogic::TabStop::LeaderType::Dot
+        });
+        leader_paragraph.text_runs.push_back(make_normalized_run("A\tB"));
+        std::vector<CoreLogic::LayoutDiagnosticRecord> leader_diagnostics;
+        const CoreLogic::MeasuredParagraph measured_leader =
+            measurer.measure_paragraph(leader_paragraph, 100.0f, leader_diagnostics);
+        const auto& leader_fragments = measured_leader.measured_lines.front().text_fragments;
+        require(leader_fragments.size() == 3, "Dotted tab leader must appear as a distinct measured fragment.");
+        require(leader_fragments[1].rendered_text_content == "........." &&
+                leader_fragments[1].extension_attributes.get_boolean_or("is_tab_leader_fragment", false),
+                "Dotted tab leader must fill the gap and be marked as a separate fragment.");
+        require(std::fabs(leader_fragments[1].relative_coordinate_x - 5.0f) < 0.01f,
+                "Dotted tab leader must begin immediately after the preceding text.");
+
+        for (const std::string& toc_style_id : { std::string("TOC1"), std::string("toc1") }) {
+            CoreLogic::NormalizedParagraph toc_paragraph;
+            toc_paragraph.style_identifier = toc_style_id;
+            toc_paragraph.sorted_tab_stops.push_back({
+                35.45f,
+                CoreLogic::TabStop::AlignmentType::Left,
+                CoreLogic::TabStop::LeaderType::None
+            });
+            toc_paragraph.sorted_tab_stops.push_back({
+                200.0f,
+                CoreLogic::TabStop::AlignmentType::Right,
+                CoreLogic::TabStop::LeaderType::Dot
+            });
+            toc_paragraph.text_runs.push_back(make_normalized_run("\t22"));
+
+            std::vector<CoreLogic::LayoutDiagnosticRecord> toc_diagnostics;
+            const CoreLogic::MeasuredParagraph measured_toc =
+                measurer.measure_paragraph(toc_paragraph, 220.0f, toc_diagnostics);
+            require(measured_toc.measured_lines.size() == 1,
+                    "TOC page number and leader must remain on one line.");
+            const auto& toc_fragments = measured_toc.measured_lines.front().text_fragments;
+            require(toc_fragments.size() == 2 &&
+                    toc_fragments.front().extension_attributes.get_boolean_or("is_tab_leader_fragment", false),
+                    "TOC tab must skip the empty left stop and create a leader to the right-aligned page number.");
+            require(std::fabs(toc_fragments.front().relative_coordinate_x) < 0.01f &&
+                    toc_fragments.back().rendered_text_content == "22" &&
+                    std::fabs(toc_fragments.back().relative_coordinate_x - 190.0f) < 0.01f,
+                    "TOC leader must fill from the line start and leave page number 22 right-aligned.");
+        }
+
         // Fallback tab 36.0f + Error diagnostic khi thieu default_tab_stop va sorted_tab_stops
         CoreLogic::NormalizedParagraph no_tab_default_para;
         no_tab_default_para.has_valid_default_tab_stop = false;
@@ -295,7 +345,7 @@ namespace {
         require(!tab_errors.empty() && tab_errors[0].severity_level == CoreLogic::DiagnosticSeverityLevel::Error,
                 "Missing default_tab_stop must record Error diagnostic.");
 
-        // Cum sau Tab Right bi tran le phai rot xuong dong moi phai bat dau tai x = 0.0f, khong nhay vao Tab Left
+        // A retained Tab Right is resolved again from the continuation line's cursor.
         CoreLogic::NormalizedParagraph wrapping_right_tab_para;
         wrapping_right_tab_para.has_valid_default_tab_stop = true;
         wrapping_right_tab_para.default_tab_stop_interval_in_points = 36.0f;
@@ -307,8 +357,8 @@ namespace {
             measurer.measure_paragraph(wrapping_right_tab_para, 185.0f, wrap_tab_diags);
         require(wrapped_tab_para.measured_lines.size() >= 2,
                 "Oversized Right-tab segment must wrap to the next line.");
-        require(std::fabs(wrapped_tab_para.measured_lines[1].text_fragments.front().relative_coordinate_x - 0.0f) < 0.01f,
-                "Wrapped segment after consumed Right-tab must start at continuation left margin (0.0f), not re-trigger Left tab.");
+        require(std::fabs(wrapped_tab_para.measured_lines[1].text_fragments.front().relative_coordinate_x - 60.0f) < 0.01f,
+                "Retained tab must resolve to the next configured stop on the continuation line.");
     }
 
     // Ca 4: Chinh sach SubstituteWithWarning (khong lap Warning)
@@ -671,6 +721,54 @@ namespace {
                 vertical_result.descent_in_points <= 0.0f &&
                 vertical_result.line_spacing_in_points > 0.0f,
                 "FreeType vertical metrics must produce positive ascent/line_spacing and non-positive descent.");
+
+        const CoreLogic::FontResolutionResult liberation_serif_result = resolver.resolve_font_with_fallback(
+            "Liberation Serif",
+            false,
+            false,
+            false
+        );
+        require(liberation_serif_result.resolution_status == CoreLogic::FontResolutionStatus::ExactMatch &&
+                liberation_serif_result.face_descriptor.font_file_path.filename().string() ==
+                    "LiberationSerif-Regular.ttf",
+                "Bundled Liberation Serif must resolve to LiberationSerif-Regular.ttf.");
+        const CoreLogic::FontVerticalMetrics liberation_serif_metrics = real_provider.get_font_vertical_metrics(
+            "Liberation Serif",
+            12.0f,
+            false,
+            false,
+            CoreLogic::MissingFontPolicy::SubstituteWithWarning
+        );
+        require(liberation_serif_metrics.is_valid &&
+                std::fabs(liberation_serif_metrics.ascent_in_points - (1825.0f * 12.0f / 2048.0f)) < 0.02f &&
+                std::fabs(liberation_serif_metrics.descent_in_points - (-443.0f * 12.0f / 2048.0f)) < 0.02f &&
+                std::fabs(liberation_serif_metrics.line_spacing_in_points -
+                          ((1825.0f + 443.0f) * 12.0f / 2048.0f)) < 0.02f,
+                "Liberation Serif vertical metrics must use OS/2 Windows metrics.");
+
+        const CoreLogic::FontResolutionResult stix_math_result = resolver.resolve_font_with_fallback(
+            "STIX Two Math",
+            false,
+            false,
+            false
+        );
+        require(stix_math_result.resolution_status == CoreLogic::FontResolutionStatus::ExactMatch &&
+                stix_math_result.face_descriptor.font_file_path.filename().string() ==
+                    "STIXTwoMath-Regular.ttf",
+                "Bundled STIX Two Math must resolve to STIXTwoMath-Regular.ttf.");
+        const CoreLogic::FontVerticalMetrics stix_math_metrics = real_provider.get_font_vertical_metrics(
+            "STIX Two Math",
+            12.0f,
+            false,
+            false,
+            CoreLogic::MissingFontPolicy::SubstituteWithWarning
+        );
+        require(stix_math_metrics.is_valid &&
+                std::fabs(stix_math_metrics.ascent_in_points - (762.0f * 12.0f / 1000.0f)) < 0.02f &&
+                std::fabs(stix_math_metrics.descent_in_points - (-238.0f * 12.0f / 1000.0f)) < 0.02f &&
+                std::fabs(stix_math_metrics.line_spacing_in_points -
+                          ((762.0f + 238.0f + 250.0f) * 12.0f / 1000.0f)) < 0.02f,
+                "STIX Two Math vertical metrics must use OS/2 typographic metrics.");
 
         // Kiểm tra đo qua LayoutMeasurer với provider thật
         CoreLogic::LayoutMeasurer real_measurer(real_provider, CoreLogic::MissingFontPolicy::SubstituteWithWarning);

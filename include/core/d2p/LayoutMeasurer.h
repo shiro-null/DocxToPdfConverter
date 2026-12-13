@@ -11,6 +11,13 @@
 
 namespace CoreLogic {
 
+    struct LayoutViewportSandbox {
+        bool is_table_cell_viewport = false;
+        float maximum_available_width_in_points = 0.0f;
+        float maximum_available_height_in_points = 0.0f;
+        bool clamp_negative_horizontal_indents = false;
+    };
+
     class LayoutMeasurer {
     private:
         IFontMetricsProvider& font_metrics_provider_reference;
@@ -44,20 +51,23 @@ namespace CoreLogic {
             const std::vector<NormalizedBlock>& normalized_blocks,
             float available_width_in_points,
             float available_height_in_points,
-            MeasurementDiagnosticTracker& diagnostic_tracker
+            MeasurementDiagnosticTracker& diagnostic_tracker,
+            const LayoutViewportSandbox& viewport_sandbox = LayoutViewportSandbox{}
         ) const;
 
         MeasuredParagraph measure_paragraph_internal(
             const NormalizedParagraph& normalized_paragraph,
             float available_width_in_points,
-            MeasurementDiagnosticTracker& diagnostic_tracker
+            MeasurementDiagnosticTracker& diagnostic_tracker,
+            const LayoutViewportSandbox& viewport_sandbox = LayoutViewportSandbox{}
         ) const;
 
         MeasuredTable measure_table_internal(
             const NormalizedTable& normalized_table,
             float available_width_in_points,
             float available_height_in_points,
-            MeasurementDiagnosticTracker& diagnostic_tracker
+            MeasurementDiagnosticTracker& diagnostic_tracker,
+            const LayoutViewportSandbox& viewport_sandbox = LayoutViewportSandbox{}
         ) const;
 
         MeasuredImage measure_image_internal(

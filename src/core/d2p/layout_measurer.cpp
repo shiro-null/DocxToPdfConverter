@@ -67,16 +67,36 @@ namespace CoreLogic {
         const std::vector<NormalizedBlock>& normalized_blocks,
         float available_width_in_points,
         float available_height_in_points,
-        MeasurementDiagnosticTracker& diagnostic_tracker
+        MeasurementDiagnosticTracker& diagnostic_tracker,
+        const LayoutViewportSandbox& viewport_sandbox
     ) const {
         std::vector<MeasuredBlock> measured_blocks;
         measured_blocks.reserve(normalized_blocks.size());
+
+        float effective_available_width_in_points = available_width_in_points;
+        float effective_available_height_in_points = available_height_in_points;
+
+        if (viewport_sandbox.is_table_cell_viewport &&
+            viewport_sandbox.maximum_available_width_in_points > 0.0f) {
+            effective_available_width_in_points = std::min(
+                effective_available_width_in_points,
+                viewport_sandbox.maximum_available_width_in_points
+            );
+        }
+        if (viewport_sandbox.is_table_cell_viewport &&
+            viewport_sandbox.maximum_available_height_in_points > 0.0f &&
+            effective_available_height_in_points > 0.0f) {
+            effective_available_height_in_points = std::min(
+                effective_available_height_in_points,
+                viewport_sandbox.maximum_available_height_in_points
+            );
+        }
 
         for (const NormalizedBlock& current_block : normalized_blocks) {
             if (const auto* paragraph_pointer = std::get_if<NormalizedParagraph>(&current_block.block_element)) {
                 const bool is_floating_textbox =
                     paragraph_pointer->extension_attributes.get_boolean_or("is_floating_textbox", false);
-                float paragraph_available_width_in_points = available_width_in_points;
+                float paragraph_available_width_in_points = effective_available_width_in_points;
                 if (is_floating_textbox == true) {
                     const float floating_box_width_in_points =
                         paragraph_pointer->extension_attributes.get_float_or("floating_width_in_points", 0.0f);
@@ -91,6 +111,13 @@ namespace CoreLogic {
                                 - floating_inset_left_in_points
                                 - floating_inset_right_in_points
                         );
+                        if (viewport_sandbox.is_table_cell_viewport &&
+                            effective_available_width_in_points > 0.0f) {
+                            paragraph_available_width_in_points = std::min(
+                                paragraph_available_width_in_points,
+                                effective_available_width_in_points
+                            );
+                        }
                     }
                 }
 
@@ -98,15 +125,16 @@ namespace CoreLogic {
                 measured_block.block_element = measure_paragraph_internal(
                     *paragraph_pointer,
                     paragraph_available_width_in_points,
-                    diagnostic_tracker
+                    diagnostic_tracker,
+                    viewport_sandbox
                 );
                 measured_blocks.push_back(std::move(measured_block));
             } else if (const auto* image_pointer = std::get_if<NormalizedImage>(&current_block.block_element)) {
                 MeasuredBlock measured_block;
                 measured_block.block_element = measure_image_internal(
                     *image_pointer,
-                    available_width_in_points,
-                    available_height_in_points,
+                    effective_available_width_in_points,
+                    effective_available_height_in_points,
                     diagnostic_tracker
                 );
                 measured_blocks.push_back(std::move(measured_block));
@@ -114,9 +142,10 @@ namespace CoreLogic {
                 MeasuredBlock measured_block;
                 measured_block.block_element = measure_table_internal(
                     *table_pointer,
-                    available_width_in_points,
-                    available_height_in_points,
-                    diagnostic_tracker
+                    effective_available_width_in_points,
+                    effective_available_height_in_points,
+                    diagnostic_tracker,
+                    viewport_sandbox
                 );
                 measured_blocks.push_back(std::move(measured_block));
             }

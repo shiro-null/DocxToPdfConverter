@@ -40,7 +40,7 @@ namespace VisualHarness {
                     page_index,
                     element_type,
                     element_index,
-                    "Truong '" + field_name + "' chua gia tri khong huu han (NaN/Inf)."
+                    "Field '" + field_name + "' contains a non-finite value (NaN/Inf)."
                 );
             }
         }
@@ -67,7 +67,7 @@ namespace VisualHarness {
                         record.page_index,
                         "DiagnosticRecord",
                         diagnostic_index,
-                        "Phat sinh loi Critical ngoai du kien tu [" + record.component_name + "]: " +
+                        "Unexpected Critical diagnostic from [" + record.component_name + "]: " +
                             record.error_message
                     );
                 }
@@ -79,7 +79,7 @@ namespace VisualHarness {
                     0,
                     "Document",
                     0,
-                    "Kich ban hop le nhung khong sinh ra trang dau ra nao (output_pages rong)."
+                    "Valid scenario produced no output pages (output_pages is empty)."
                 );
             }
         }
@@ -141,7 +141,7 @@ namespace VisualHarness {
                             human_page_number,
                             "OutputRectangle",
                             rect_index,
-                            "Hinh chu nhat vuot kho giay (x=" + std::to_string(rectangle.coordinate_x) +
+                            "Rectangle exceeds page bounds (x=" + std::to_string(rectangle.coordinate_x) +
                                 ", y=" + std::to_string(rectangle.coordinate_y) +
                                 ", w=" + std::to_string(rectangle.width_in_points) +
                                 ", h=" + std::to_string(rectangle.height_in_points) +
@@ -183,7 +183,7 @@ namespace VisualHarness {
                             human_page_number,
                             "OutputImage",
                             image_index,
-                            "Hinh anh vuot kho giay (x=" + std::to_string(image.coordinate_x) +
+                            "Image exceeds page bounds (x=" + std::to_string(image.coordinate_x) +
                                 ", y=" + std::to_string(image.coordinate_y) +
                                 ", w=" + std::to_string(image.width_in_points) +
                                 ", h=" + std::to_string(image.height_in_points) +
@@ -224,7 +224,7 @@ namespace VisualHarness {
                             human_page_number,
                             "OutputLine",
                             line_index,
-                            "Duong ke vuot kho giay (start=(" + std::to_string(line.start_coordinate_x) + ", " +
+                            "Line exceeds page bounds (start=(" + std::to_string(line.start_coordinate_x) + ", " +
                                 std::to_string(line.start_coordinate_y) + "), end=(" +
                                 std::to_string(line.end_coordinate_x) + ", " +
                                 std::to_string(line.end_coordinate_y) + "), page=" +
@@ -283,7 +283,7 @@ namespace VisualHarness {
                             human_page_number,
                             "OutputTextBlock",
                             text_index,
-                            "Khoi chu vuot kho giay (x=" + std::to_string(text_block.coordinate_x) +
+                            "Text block exceeds page bounds (x=" + std::to_string(text_block.coordinate_x) +
                                 ", y=" + std::to_string(text_block.coordinate_y) +
                                 ", w=" + std::to_string(text_block.layout_width_in_points) +
                                 ", h=" + std::to_string(text_block.layout_height_in_points) +

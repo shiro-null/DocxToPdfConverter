@@ -68,12 +68,12 @@ namespace CoreLogic {
                 log_file_stream.open(log_file_path, std::ios::out | std::ios::app);
                 if (log_file_stream.is_open() == true) {
                     log_file_stream << "\n=======================================================\n"
-                                    << "[" << get_current_timestamp_string() << "] === PHIÊN LÀM VIỆC DÀN TRANG MỚI ===\n"
+                                    << "[" << get_current_timestamp_string() << "] === NEW LAYOUT SESSION ===\n"
                                     << "=======================================================\n";
                     log_file_stream.flush();
                 }
             } catch (const std::exception& exception_instance) {
-                std::cerr << "[LayoutLogger Error] Khong the khoi tao thu muc hoac tap tin log: " 
+                std::cerr << "[LayoutLogger Error] Failed to initialize the log directory or file: "
                           << exception_instance.what() << "\n";
             }
         }
@@ -140,4 +140,4 @@ namespace CoreLogic {
         write_log_entry(LogLevel::Info, metric_category, structured_payload);
     }
 
-} // Kết thúc không gian tên CoreLogic
+} // namespace CoreLogic

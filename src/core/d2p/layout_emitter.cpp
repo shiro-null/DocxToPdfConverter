@@ -102,11 +102,27 @@ namespace CoreLogic {
             }
         }
 
+        bool is_different_first_page_enabled(const PaginatedPage& paginated_page) {
+            const auto iterator =
+                paginated_page.page_setup.extension_attributes.find("different_first_page_header_footer");
+            if (iterator == paginated_page.page_setup.extension_attributes.end()) {
+                return false;
+            }
+            if (const bool* flag_pointer = std::get_if<bool>(&iterator->second)) {
+                return *flag_pointer;
+            }
+            return false;
+        }
+
         const NormalizedHeaderFooterBand* select_header_band_for_page(
             const NormalizedHeaderFooterSlots& slots,
             bool is_first_page_of_section,
-            bool is_even_page
+            bool is_even_page,
+            bool different_first_page
         ) {
+            if (different_first_page == true && is_first_page_of_section == true) {
+                return slots.first_page_header.has_value() ? &(*slots.first_page_header) : nullptr;
+            }
             if (is_first_page_of_section == true && slots.first_page_header.has_value() == true) {
                 return &(*slots.first_page_header);
             }
@@ -122,8 +138,12 @@ namespace CoreLogic {
         const NormalizedHeaderFooterBand* select_footer_band_for_page(
             const NormalizedHeaderFooterSlots& slots,
             bool is_first_page_of_section,
-            bool is_even_page
+            bool is_even_page,
+            bool different_first_page
         ) {
+            if (different_first_page == true && is_first_page_of_section == true) {
+                return slots.first_page_footer.has_value() ? &(*slots.first_page_footer) : nullptr;
+            }
             if (is_first_page_of_section == true && slots.first_page_footer.has_value() == true) {
                 return &(*slots.first_page_footer);
             }
@@ -186,6 +206,171 @@ namespace CoreLogic {
             output_line.end_coordinate_y = normalized_end_y;
             output_line.line_thickness = line_thickness;
             output_page.line_blocks.push_back(output_line);
+        }
+
+        void emit_page_borders_to_output_page(
+            const PaginatedPage& paginated_page,
+            OutputPage& target_output_page
+        ) {
+            const PageBorders& borders = paginated_page.page_setup.borders;
+            if (!borders.top.has_border && !borders.bottom.has_border &&
+                !borders.left.has_border && !borders.right.has_border) {
+                return;
+            }
+
+            if (borders.display_mode == PageBorders::DisplayMode::FirstPage &&
+                paginated_page.is_first_page_of_section == false) {
+                return;
+            }
+            if (borders.display_mode == PageBorders::DisplayMode::NotFirstPage &&
+                paginated_page.is_first_page_of_section == true) {
+                return;
+            }
+
+            const float page_width = paginated_page.page_setup.page_width_in_points;
+            const float page_height = paginated_page.page_setup.page_height_in_points;
+            if (page_width <= 0.0f || page_height <= 0.0f) {
+                return;
+            }
+
+            float left_x = 0.0f;
+            float right_x = page_width;
+            float top_y = page_height;
+            float bottom_y = 0.0f;
+
+            if (borders.offset_from == PageBorders::OffsetFrom::Page) {
+                left_x = std::max(0.0f, borders.left.space_in_points);
+                right_x = std::min(page_width, page_width - std::max(0.0f, borders.right.space_in_points));
+                top_y = std::min(page_height, page_height - std::max(0.0f, borders.top.space_in_points));
+                bottom_y = std::max(0.0f, borders.bottom.space_in_points);
+            } else {
+                left_x = std::max(
+                    0.0f,
+                    paginated_page.page_setup.margin_left_in_points - borders.left.space_in_points
+                );
+                right_x = std::min(
+                    page_width,
+                    (page_width - paginated_page.page_setup.margin_right_in_points) + borders.right.space_in_points
+                );
+                top_y = std::min(
+                    page_height,
+                    (page_height - paginated_page.page_setup.margin_top_in_points) + borders.top.space_in_points
+                );
+                bottom_y = std::max(
+                    0.0f,
+                    paginated_page.page_setup.margin_bottom_in_points - borders.bottom.space_in_points
+                );
+            }
+
+            if (right_x <= left_x || top_y <= bottom_y) {
+                return;
+            }
+
+            const float top_inset = borders.top.is_double_line
+                ? std::max(2.0f, borders.top.thickness_in_points * 1.15f)
+                : 0.0f;
+            const float bottom_inset = borders.bottom.is_double_line
+                ? std::max(2.0f, borders.bottom.thickness_in_points * 1.15f)
+                : 0.0f;
+            const float left_inset = borders.left.is_double_line
+                ? std::max(2.0f, borders.left.thickness_in_points * 1.15f)
+                : 0.0f;
+            const float right_inset = borders.right.is_double_line
+                ? std::max(2.0f, borders.right.thickness_in_points * 1.15f)
+                : 0.0f;
+
+            const auto emit_edge = [&](const PageBorderEdge& edge,
+                                       float start_x,
+                                       float start_y,
+                                       float end_x,
+                                       float end_y,
+                                       float inner_start_x,
+                                       float inner_start_y,
+                                       float inner_end_x,
+                                       float inner_end_y) {
+                if (!edge.has_border || edge.thickness_in_points <= 0.0f) {
+                    return;
+                }
+
+                if (!edge.is_double_line) {
+                    append_deduplicated_line(
+                        target_output_page,
+                        start_x,
+                        start_y,
+                        end_x,
+                        end_y,
+                        edge.thickness_in_points
+                    );
+                    return;
+                }
+
+                append_deduplicated_line(
+                    target_output_page,
+                    start_x,
+                    start_y,
+                    end_x,
+                    end_y,
+                    std::max(0.5f, edge.thickness_in_points * 0.65f)
+                );
+                append_deduplicated_line(
+                    target_output_page,
+                    inner_start_x,
+                    inner_start_y,
+                    inner_end_x,
+                    inner_end_y,
+                    std::max(0.4f, edge.thickness_in_points * 0.35f)
+                );
+            };
+
+            const float top_inner_y = top_y - top_inset;
+            const float bottom_inner_y = bottom_y + bottom_inset;
+            const float left_inner_x = left_x + left_inset;
+            const float right_inner_x = right_x - right_inset;
+
+            emit_edge(
+                borders.top,
+                left_x,
+                top_y,
+                right_x,
+                top_y,
+                left_inner_x,
+                top_inner_y,
+                right_inner_x,
+                top_inner_y
+            );
+            emit_edge(
+                borders.bottom,
+                left_x,
+                bottom_y,
+                right_x,
+                bottom_y,
+                left_inner_x,
+                bottom_inner_y,
+                right_inner_x,
+                bottom_inner_y
+            );
+            emit_edge(
+                borders.left,
+                left_x,
+                bottom_y,
+                left_x,
+                top_y,
+                left_inner_x,
+                bottom_inner_y,
+                left_inner_x,
+                top_inner_y
+            );
+            emit_edge(
+                borders.right,
+                right_x,
+                bottom_y,
+                right_x,
+                top_y,
+                right_inner_x,
+                bottom_inner_y,
+                right_inner_x,
+                top_inner_y
+            );
         }
 
         void append_filled_rectangle(
@@ -542,6 +727,7 @@ namespace CoreLogic {
             ContentBlockOrigin block_origin,
             const DynamicFieldResolutionContext& field_context,
             const LayoutMeasurer& layout_measurer,
+            EmitterExecutionContext& execution_context,
             OutputPage& target_output_page
         );
 
@@ -891,6 +1077,8 @@ namespace CoreLogic {
                         && current_output_text.is_layout_valid == true
                         && pending_last_source_fragment.is_list_marker_fragment == false
                         && text_fragment.is_list_marker_fragment == false
+                        && pending_last_source_fragment.extension_attributes.get_boolean_or("is_tab_leader_fragment", false) == false
+                        && text_fragment.extension_attributes.get_boolean_or("is_tab_leader_fragment", false) == false
                         && pending_last_source_fragment.dynamic_field_type == DynamicFieldType::None
                         && text_fragment.dynamic_field_type == DynamicFieldType::None
                         && pending_merged_text_block.font_file_path == current_output_text.font_file_path
@@ -943,6 +1131,8 @@ namespace CoreLogic {
                         && current_output_text.is_layout_valid == true
                         && pending_last_source_fragment.is_list_marker_fragment == false
                         && text_fragment.is_list_marker_fragment == false
+                        && pending_last_source_fragment.extension_attributes.get_boolean_or("is_tab_leader_fragment", false) == false
+                        && text_fragment.extension_attributes.get_boolean_or("is_tab_leader_fragment", false) == false
                         && std::abs(pending_last_source_fragment.baseline_offset_y_in_points - text_fragment.baseline_offset_y_in_points) <= 0.01f) {
                         const float gap_start_x =
                             pending_merged_text_block.coordinate_x + pending_merged_text_block.layout_width_in_points;
@@ -1045,6 +1235,7 @@ namespace CoreLogic {
             ContentBlockOrigin block_origin,
             const DynamicFieldResolutionContext& field_context,
             const LayoutMeasurer& layout_measurer,
+            EmitterExecutionContext& execution_context,
             OutputPage& target_output_page
         ) {
             const std::size_t row_count = table_fragment.row_fragments.size();
@@ -1249,7 +1440,7 @@ namespace CoreLogic {
                 }
             }
 
-            // Luot 2: Xuat noi dung ben trong tung o sau khi toan bo nen o da nam dung lop duoi cung
+            // Emit cell contents only after all cell backgrounds have been drawn.
             for (std::size_t row_index = 0; row_index < row_count; ++row_index) {
                 const PaginatedTableRowFragment& row_fragment = table_fragment.row_fragments[row_index];
                 const float cell_top_pdf_y = row_top_pdf_y_positions[row_index];
@@ -1259,11 +1450,16 @@ namespace CoreLogic {
                         continue;
                     }
 
+                    const float cell_left_x = table_left_x + cell_fragment.relative_coordinate_x;
+                    const float cell_right_x = cell_left_x + cell_fragment.resolved_width_in_points;
                     const float cell_content_left_x =
-                        table_left_x + cell_fragment.relative_coordinate_x + cell_fragment.applied_padding_left_in_points;
+                        cell_left_x + cell_fragment.applied_padding_left_in_points;
                     const float cell_content_top_pdf_y = cell_top_pdf_y
                         - cell_fragment.applied_padding_top_in_points
                         - cell_fragment.content_vertical_offset_y_in_points;
+
+                    const std::size_t text_blocks_start_index = target_output_page.text_blocks.size();
+                    const std::size_t line_blocks_start_index = target_output_page.line_blocks.size();
 
                     emit_placed_blocks_to_output_page(
                         cell_fragment.placed_blocks,
@@ -1272,8 +1468,43 @@ namespace CoreLogic {
                         block_origin,
                         field_context,
                         layout_measurer,
+                        execution_context,
                         target_output_page
                     );
+
+                    float maximum_emitted_right_x = cell_right_x;
+                    for (std::size_t index = text_blocks_start_index;
+                         index < target_output_page.text_blocks.size();
+                         ++index) {
+                        const OutputTextBlock& emitted_text = target_output_page.text_blocks[index];
+                        maximum_emitted_right_x = std::max(
+                            maximum_emitted_right_x,
+                            emitted_text.coordinate_x + emitted_text.layout_width_in_points
+                        );
+                    }
+                    for (std::size_t index = line_blocks_start_index;
+                         index < target_output_page.line_blocks.size();
+                         ++index) {
+                        const OutputLine& emitted_line = target_output_page.line_blocks[index];
+                        maximum_emitted_right_x = std::max(
+                            maximum_emitted_right_x,
+                            std::max(emitted_line.start_coordinate_x, emitted_line.end_coordinate_x)
+                        );
+                    }
+
+                    if (maximum_emitted_right_x > cell_right_x + COORDINATE_COMPARISON_EPSILON) {
+                        execution_context.record_diagnostic(
+                            DiagnosticSeverityLevel::Warning,
+                            "LayoutEmitter",
+                            "Table cell content overflowed right cell boundary (" +
+                            std::to_string(maximum_emitted_right_x) + " pt > " +
+                            std::to_string(cell_right_x) + " pt) at row " +
+                            std::to_string(row_fragment.original_row_index) + ", column " +
+                            std::to_string(cell_fragment.grid_column_start_index) + ".",
+                            maximum_emitted_right_x,
+                            cell_top_pdf_y
+                        );
+                    }
                 }
             }
         }
@@ -1285,6 +1516,7 @@ namespace CoreLogic {
             ContentBlockOrigin block_origin,
             const DynamicFieldResolutionContext& field_context,
             const LayoutMeasurer& layout_measurer,
+            EmitterExecutionContext& execution_context,
             OutputPage& target_output_page
         ) {
             for (const PlacedContentBlock& placed_block : placed_blocks) {
@@ -1315,6 +1547,7 @@ namespace CoreLogic {
                         block_origin,
                         field_context,
                         layout_measurer,
+                        execution_context,
                         target_output_page
                     );
                 }
@@ -1451,7 +1684,7 @@ namespace CoreLogic {
             execution_context.record_diagnostic(
                 DiagnosticSeverityLevel::Warning,
                 "LayoutEmitter",
-                "Bo qua ket xuat toa do PDF vi tai lieu co loi nghiem trong tu cac pha truoc."
+                "Skipping PDF-coordinate emission because an earlier phase reported a critical document error."
             );
             return output;
         }
@@ -1483,8 +1716,11 @@ namespace CoreLogic {
                 ContentBlockOrigin::DocumentBody,
                 field_context,
                 layout_measurer_reference,
+                execution_context,
                 output_page
             );
+
+            emit_page_borders_to_output_page(paginated_page, output_page);
 
             for (const PaginatedFloatingImage& floating_image : paginated_page.floating_images) {
                 emit_floating_image(
@@ -1531,10 +1767,12 @@ namespace CoreLogic {
             }
 
             // 2. Chọn khe, điền số trang, đo lại và kết xuất dải Đầu trang (HeaderBand)
+            const bool different_first_page = is_different_first_page_enabled(paginated_page);
             const NormalizedHeaderFooterBand* selected_header = select_header_band_for_page(
                 paginated_page.section_header_footer_slots,
                 paginated_page.is_first_page_of_section,
-                paginated_page.is_even_page
+                paginated_page.is_even_page,
+                different_first_page
             );
             if (selected_header != nullptr && selected_header->content_blocks.empty() == false) {
                 std::vector<NormalizedBlock> header_blocks_copy = selected_header->content_blocks;
@@ -1580,6 +1818,7 @@ namespace CoreLogic {
                     ContentBlockOrigin::HeaderBand,
                     field_context,
                     layout_measurer_reference,
+                    execution_context,
                     output_page
                 );
 
@@ -1592,7 +1831,8 @@ namespace CoreLogic {
             const NormalizedHeaderFooterBand* selected_footer = select_footer_band_for_page(
                 paginated_page.section_header_footer_slots,
                 paginated_page.is_first_page_of_section,
-                paginated_page.is_even_page
+                paginated_page.is_even_page,
+                different_first_page
             );
             if (selected_footer != nullptr && selected_footer->content_blocks.empty() == false) {
                 std::vector<NormalizedBlock> footer_blocks_copy = selected_footer->content_blocks;
@@ -1639,6 +1879,7 @@ namespace CoreLogic {
                     ContentBlockOrigin::FooterBand,
                     field_context,
                     layout_measurer_reference,
+                    execution_context,
                     output_page
                 );
 

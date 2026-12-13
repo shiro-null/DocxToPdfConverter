@@ -24,3 +24,12 @@ assets/fonts/font_catalog_cache.txt
 test/**/*.html
 tests/**/*.html
 test_data/**/*.html
+generate_benchmark_docx.py
+# Local test outputs & reference docs
+test_binary_output*.pdf
+test_binary_output*.png
+test_data/benchmark_5000_pages.docx
+test_data/visual_reports/visual_harness.log
+test_data/*MS-OE376*.docx
+script-project/spytm_1000_pages.docx
+script-project/fix_*.md

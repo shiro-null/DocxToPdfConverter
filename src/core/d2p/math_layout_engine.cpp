@@ -796,7 +796,7 @@ namespace {
                     "MATH_MISSING_FONT|" + effective_font_family,
                     DiagnosticSeverityLevel::Error,
                     "MathLayoutEngine",
-                    "Khong tim thay phong toan '" + effective_font_family + "': " +
+                    "Math font '" + effective_font_family + "' was not found: " +
                         width_measurement.diagnostic_error_message
                 );
             }
@@ -1854,19 +1854,82 @@ namespace {
         }
     }
 
+    void scale_math_box_uniformly(MathBoxLayout& target_box, float scale_factor) {
+        if (scale_factor <= 0.0f || std::abs(scale_factor - 1.0f) <= 1e-4f) {
+            return;
+        }
+
+        target_box.width_in_points *= scale_factor;
+        target_box.ascent_in_points *= scale_factor;
+        target_box.descent_in_points *= scale_factor;
+
+        for (PositionedMathTextGlyph& glyph : target_box.text_glyphs) {
+            glyph.font_size_in_points *= scale_factor;
+            glyph.relative_coordinate_x *= scale_factor;
+            glyph.relative_baseline_y *= scale_factor;
+            glyph.width_in_points *= scale_factor;
+            glyph.height_in_points *= scale_factor;
+        }
+
+        for (PositionedMathVectorLine& vector_line : target_box.vector_lines) {
+            vector_line.start_relative_x *= scale_factor;
+            vector_line.start_relative_y *= scale_factor;
+            vector_line.end_relative_x *= scale_factor;
+            vector_line.end_relative_y *= scale_factor;
+            vector_line.thickness_in_points =
+                std::max(0.25f, vector_line.thickness_in_points * scale_factor);
+        }
+    }
+
+    bool is_breakable_top_level_operator_node(const ParsedOmmlNode& node) {
+        return node.category == ParsedOmmlCategory::Run &&
+               is_relational_or_binary_operator_text(node.text_content);
+    }
+
+    std::vector<std::vector<ParsedOmmlNode>> split_sequence_children_into_operator_chunks(
+        const std::vector<ParsedOmmlNode>& sequence_children
+    ) {
+        std::vector<std::vector<ParsedOmmlNode>> chunks;
+        if (sequence_children.empty()) {
+            return chunks;
+        }
+
+        std::vector<ParsedOmmlNode> current_chunk;
+        for (std::size_t index = 0; index < sequence_children.size(); ++index) {
+            const ParsedOmmlNode& current_node = sequence_children[index];
+            const bool is_break_candidate =
+                index > 0 &&
+                is_breakable_top_level_operator_node(current_node) &&
+                !is_breakable_top_level_operator_node(sequence_children[index - 1]);
+
+            if (is_break_candidate && !current_chunk.empty()) {
+                chunks.push_back(std::move(current_chunk));
+                current_chunk.clear();
+            }
+            current_chunk.push_back(current_node);
+        }
+
+        if (!current_chunk.empty()) {
+            chunks.push_back(std::move(current_chunk));
+        }
+        return chunks;
+    }
+
 } // namespace
 
-MathBoxMeasurementResult MathLayoutEngine::measure_and_serialize_math_box(
+ConstrainedMathMeasurementResult MathLayoutEngine::measure_and_serialize_constrained_math_box(
     const std::string& serialized_syntax_ast,
     const std::string& fallback_font_family,
     float base_font_size_in_points,
     const std::string& default_text_color,
     bool is_display_math_mode,
+    float maximum_available_width_in_points,
+    bool enforce_strict_width_constraint,
     IFontMetricsProvider& font_metrics_provider,
     MissingFontPolicy missing_font_policy,
     LayoutMeasurer::MeasurementDiagnosticTracker& diagnostic_tracker
 ) {
-    MathBoxMeasurementResult measurement_result;
+    ConstrainedMathMeasurementResult constrained_result;
 
     ParsedOmmlNode root_node;
     std::size_t cursor_position = 0;
@@ -1875,13 +1938,16 @@ MathBoxMeasurementResult MathLayoutEngine::measure_and_serialize_math_box(
         diagnostic_tracker.record_always(
             DiagnosticSeverityLevel::Error,
             "MathLayoutEngine",
-            "Du lieu cay bieu thuc OMML khong hop le hoac bi cat cut."
+            "The serialized OMML expression tree is invalid or truncated."
         );
-        measurement_result.is_layout_valid = false;
-        measurement_result.width_in_points = 12.0f;
-        measurement_result.ascent_in_points = 10.0f;
-        measurement_result.descent_in_points = 3.0f;
-        return measurement_result;
+        MathBoxMeasurementResult fallback_segment;
+        fallback_segment.is_layout_valid = false;
+        fallback_segment.width_in_points = 12.0f;
+        fallback_segment.ascent_in_points = 10.0f;
+        fallback_segment.descent_in_points = 3.0f;
+        constrained_result.is_layout_valid = false;
+        constrained_result.line_segments.push_back(std::move(fallback_segment));
+        return constrained_result;
     }
 
     const float effective_base_size = (base_font_size_in_points > 0.0f) ? base_font_size_in_points : 12.0f;
@@ -1907,13 +1973,132 @@ MathBoxMeasurementResult MathLayoutEngine::measure_and_serialize_math_box(
         diagnostic_tracker
     };
 
-    const MathBoxLayout solved_box = layout_omml_node(root_node, environment);
-    measurement_result.width_in_points = solved_box.width_in_points;
-    measurement_result.ascent_in_points = solved_box.ascent_in_points;
-    measurement_result.descent_in_points = solved_box.descent_in_points;
-    measurement_result.is_layout_valid = solved_box.is_layout_valid;
-    measurement_result.serialized_rendered_layout = serialize_rendered_math_box(solved_box);
-    return measurement_result;
+    MathBoxLayout full_natural_box = layout_omml_node(root_node, environment);
+    const bool has_width_limit = maximum_available_width_in_points > 0.0f;
+    const bool exceeds_width_limit =
+        has_width_limit &&
+        full_natural_box.width_in_points > maximum_available_width_in_points + 0.01f;
+
+    if (!exceeds_width_limit || !enforce_strict_width_constraint) {
+        MathBoxMeasurementResult single_segment;
+        single_segment.width_in_points = full_natural_box.width_in_points;
+        single_segment.ascent_in_points = full_natural_box.ascent_in_points;
+        single_segment.descent_in_points = full_natural_box.descent_in_points;
+        single_segment.is_layout_valid = full_natural_box.is_layout_valid;
+        single_segment.serialized_rendered_layout = serialize_rendered_math_box(full_natural_box);
+        constrained_result.is_layout_valid = full_natural_box.is_layout_valid;
+        constrained_result.line_segments.push_back(std::move(single_segment));
+        return constrained_result;
+    }
+
+    std::vector<MathBoxLayout> candidate_line_boxes;
+    if (root_node.category == ParsedOmmlCategory::Sequence && root_node.children.size() > 1) {
+        const std::vector<std::vector<ParsedOmmlNode>> operator_chunks =
+            split_sequence_children_into_operator_chunks(root_node.children);
+
+        if (operator_chunks.size() > 1) {
+            ParsedOmmlNode active_sequence_node;
+            active_sequence_node.category = ParsedOmmlCategory::Sequence;
+            active_sequence_node.children = operator_chunks.front();
+            MathBoxLayout active_line_box = layout_sequence_node(active_sequence_node, environment);
+
+            for (std::size_t chunk_index = 1; chunk_index < operator_chunks.size(); ++chunk_index) {
+                ParsedOmmlNode merged_sequence_node = active_sequence_node;
+                merged_sequence_node.children.insert(
+                    merged_sequence_node.children.end(),
+                    operator_chunks[chunk_index].begin(),
+                    operator_chunks[chunk_index].end()
+                );
+
+                MathBoxLayout merged_line_box = layout_sequence_node(merged_sequence_node, environment);
+                if (merged_line_box.width_in_points <= maximum_available_width_in_points + 0.01f) {
+                    active_sequence_node = std::move(merged_sequence_node);
+                    active_line_box = std::move(merged_line_box);
+                } else {
+                    candidate_line_boxes.push_back(std::move(active_line_box));
+                    active_sequence_node = ParsedOmmlNode{};
+                    active_sequence_node.category = ParsedOmmlCategory::Sequence;
+                    active_sequence_node.children = operator_chunks[chunk_index];
+                    active_line_box = layout_sequence_node(active_sequence_node, environment);
+                }
+            }
+
+            candidate_line_boxes.push_back(std::move(active_line_box));
+        }
+    }
+
+    if (candidate_line_boxes.empty()) {
+        candidate_line_boxes.push_back(std::move(full_natural_box));
+    }
+
+    if (candidate_line_boxes.size() > 1) {
+        constrained_result.was_wrapped_across_lines = true;
+    }
+
+    const float safe_target_width = std::max(1.0f, maximum_available_width_in_points);
+    float minimum_applied_scale = 1.0f;
+
+    for (MathBoxLayout& line_box : candidate_line_boxes) {
+        if (line_box.width_in_points > safe_target_width + 0.01f) {
+            const float original_segment_width = line_box.width_in_points;
+            const float scale_factor = std::max(0.05f, safe_target_width / original_segment_width);
+            scale_math_box_uniformly(line_box, scale_factor);
+            constrained_result.was_scaled_down_to_fit = true;
+            minimum_applied_scale = std::min(minimum_applied_scale, scale_factor);
+
+            diagnostic_tracker.record_once(
+                "MATH_CELL_SCALE|" + std::to_string(static_cast<int>(original_segment_width)) +
+                "|" + std::to_string(static_cast<int>(safe_target_width)),
+                DiagnosticSeverityLevel::Warning,
+                "MathLayoutEngine",
+                "OMML math box width (" + std::to_string(original_segment_width) +
+                " pt) exceeded constrained container width (" + std::to_string(safe_target_width) +
+                " pt); uniformly scaled by " + std::to_string(scale_factor) + " to prevent column overflow."
+            );
+        }
+
+        MathBoxMeasurementResult segment_result;
+        segment_result.width_in_points = line_box.width_in_points;
+        segment_result.ascent_in_points = line_box.ascent_in_points;
+        segment_result.descent_in_points = line_box.descent_in_points;
+        segment_result.is_layout_valid = line_box.is_layout_valid;
+        segment_result.serialized_rendered_layout = serialize_rendered_math_box(line_box);
+        if (!segment_result.is_layout_valid) {
+            constrained_result.is_layout_valid = false;
+        }
+        constrained_result.line_segments.push_back(std::move(segment_result));
+    }
+
+    constrained_result.applied_scale_factor = minimum_applied_scale;
+    return constrained_result;
+}
+
+MathBoxMeasurementResult MathLayoutEngine::measure_and_serialize_math_box(
+    const std::string& serialized_syntax_ast,
+    const std::string& fallback_font_family,
+    float base_font_size_in_points,
+    const std::string& default_text_color,
+    bool is_display_math_mode,
+    IFontMetricsProvider& font_metrics_provider,
+    MissingFontPolicy missing_font_policy,
+    LayoutMeasurer::MeasurementDiagnosticTracker& diagnostic_tracker
+) {
+    ConstrainedMathMeasurementResult result = measure_and_serialize_constrained_math_box(
+        serialized_syntax_ast,
+        fallback_font_family,
+        base_font_size_in_points,
+        default_text_color,
+        is_display_math_mode,
+        0.0f,
+        false,
+        font_metrics_provider,
+        missing_font_policy,
+        diagnostic_tracker
+    );
+    if (!result.line_segments.empty()) {
+        return std::move(result.line_segments.front());
+    }
+    return MathBoxMeasurementResult{};
 }
 
 void MathLayoutEngine::emit_rendered_math_primitives(

@@ -286,7 +286,7 @@ namespace CoreLogic {
                 } catch (const std::exception& exception_instance) {
                     LayoutLogger::get_global_logger_instance().log_warning(
                         "FontCatalogResolver",
-                        "Khong the kiem tra duong dan ung vien '" + candidate_path.string() +
+                        "Unable to inspect candidate path '" + candidate_path.string() +
                         "': " + exception_instance.what()
                     );
                 }
@@ -538,7 +538,7 @@ namespace CoreLogic {
             if (!read_font_file_bytes(font_file_path, font_file_bytes)) {
                 LayoutLogger::get_global_logger_instance().log_warning(
                     "FontCatalogResolver",
-                    "Khong the doc noi dung tap tin phong chu: '" + font_file_path.string() + "'."
+                    "Unable to read font file contents: '" + font_file_path.string() + "'."
                 );
                 return;
             }
@@ -555,8 +555,8 @@ namespace CoreLogic {
             if (initial_face_error != 0 || initial_face == nullptr) {
                 LayoutLogger::get_global_logger_instance().log_warning(
                     "FontCatalogResolver",
-                    "FreeType khong the khoi tao Face cho tap tin: '" + font_file_path.string() +
-                    "'. Ma loi: " + std::to_string(initial_face_error)
+                    "FreeType could not create a face for file '" + font_file_path.string() +
+                    "'. Error code: " + std::to_string(initial_face_error)
                 );
                 return;
             }
@@ -631,7 +631,7 @@ namespace CoreLogic {
                     !std::filesystem::is_directory(directory_path)) {
                     LayoutLogger::get_global_logger_instance().log_info(
                         "FontCatalogResolver",
-                        "Thu muc phong chu khong ton tai tren he thong: '" + directory_path.string() + "'. Bo qua."
+                        "Font directory does not exist on the system: '" + directory_path.string() + "'. Skipping."
                     );
                     return;
                 }
@@ -654,14 +654,14 @@ namespace CoreLogic {
                     } catch (const std::exception& inner_exception) {
                         LayoutLogger::get_global_logger_instance().log_warning(
                             "FontCatalogResolver",
-                            "Bo qua tap tin loi khi dang duyet: " + std::string(inner_exception.what())
+                            "Skipping a file that caused an error during scanning: " + std::string(inner_exception.what())
                         );
                     }
                 }
             } catch (const std::exception& exception_instance) {
                 LayoutLogger::get_global_logger_instance().log_error(
                     "FontCatalogResolver",
-                    "Ngoai le nghiem trong khi quet thu muc phong chu '" +
+                    "Critical exception while scanning font directory '" +
                     directory_path.string() + "': " + exception_instance.what()
                 );
             }
@@ -682,7 +682,7 @@ namespace CoreLogic {
             if (open_result != ERROR_SUCCESS) {
                 LayoutLogger::get_global_logger_instance().log_warning(
                     "FontCatalogResolver",
-                    "Khong the mo khoa Registry Windows de quet phong chu. Ma loi: " + std::to_string(open_result)
+                    "Unable to open the Windows font registry key. Error code: " + std::to_string(open_result)
                 );
                 return;
             }
@@ -743,7 +743,7 @@ namespace CoreLogic {
                             if (operating_system_font_catalog.size() == before_count && !cleaned_registry_name.empty()) {
                                 LayoutLogger::get_global_logger_instance().log_debug(
                                     "FontCatalogResolver",
-                                    "Muc Registry '" + cleaned_registry_name + "' khong bo sung face moi tu '" +
+                                    "Registry entry '" + cleaned_registry_name + "' did not add a new face from '" +
                                     font_file_path.string() + "'."
                                 );
                             }
@@ -751,7 +751,7 @@ namespace CoreLogic {
                     } catch (const std::exception& exception_instance) {
                         LayoutLogger::get_global_logger_instance().log_warning(
                             "FontCatalogResolver",
-                            "Loi khi kiem tra tap tin phong tu Registry '" + font_file_path.string() +
+                            "Error inspecting font file from registry entry '" + font_file_path.string() +
                             "': " + exception_instance.what()
                         );
                     }
@@ -788,7 +788,7 @@ namespace CoreLogic {
             } catch (const std::exception& exception_instance) {
                 LayoutLogger::get_global_logger_instance().log_warning(
                     "FontCatalogResolver",
-                    "Khong the kiem tra thoi gian sua doi trong assets/fonts: " +
+                    "Unable to inspect modification times in assets/fonts: " +
                     std::string(exception_instance.what())
                 );
             }
@@ -804,8 +804,8 @@ namespace CoreLogic {
                 if (!std::filesystem::exists(cache_file_path)) {
                     LayoutLogger::get_global_logger_instance().log_info(
                         "FontCatalogResolver",
-                        "Chua ton tai tap tin bo nho dem: '" + cache_file_path.string() +
-                        "'. Se tien hanh quet he thong lan dau."
+                        "Font catalog cache does not exist yet: '" + cache_file_path.string() +
+                        "'. Performing the initial system scan."
                     );
                     return false;
                 }
@@ -816,7 +816,7 @@ namespace CoreLogic {
                     has_newer_font_in_assets_directory(assets_fonts_directory, cache_last_write_time)) {
                     LayoutLogger::get_global_logger_instance().log_info(
                         "FontCatalogResolver",
-                        "Phat hien tap tin phong moi hon cache trong assets/fonts; huy bo cache cu de quet lai."
+                        "Found a font in assets/fonts newer than the cache; invalidating the cache and rescanning."
                     );
                     return false;
                 }
@@ -825,7 +825,7 @@ namespace CoreLogic {
                 if (!cache_input_stream.is_open()) {
                     LayoutLogger::get_global_logger_instance().log_error(
                         "FontCatalogResolver",
-                        "Khong the mo tap tin bo nho dem tren dia: '" + cache_file_path.string() + "' de doc."
+                        "Unable to open font catalog cache file for reading: '" + cache_file_path.string() + "'."
                     );
                     return false;
                 }
@@ -836,7 +836,7 @@ namespace CoreLogic {
                     !std::getline(cache_input_stream, version_header_line)) {
                     LayoutLogger::get_global_logger_instance().log_info(
                         "FontCatalogResolver",
-                        "Tap tin cache thieu dong tieu de nen tang/phien ban; se quet lai he thong."
+                        "Cache file is missing its platform/version headers; rescanning the system."
                     );
                     return false;
                 }
@@ -904,14 +904,14 @@ namespace CoreLogic {
 
                 LayoutLogger::get_global_logger_instance().log_info(
                     "FontCatalogResolver",
-                    "Da nap thanh cong " + std::to_string(loaded_entries_count) +
-                    " muc phong chu tu tap tin cache phien ban 3."
+                    "Loaded " + std::to_string(loaded_entries_count) +
+                    " font entries from version 3 cache."
                 );
                 return (loaded_entries_count > 0);
             } catch (const std::exception& exception_instance) {
                 LayoutLogger::get_global_logger_instance().log_error(
                     "FontCatalogResolver",
-                    "Ngoai le khi nap bo nho dem phong chu tu dia: " + std::string(exception_instance.what())
+                    "Exception while loading the font catalog cache from disk: " + std::string(exception_instance.what())
                 );
                 return false;
             }
@@ -947,7 +947,7 @@ namespace CoreLogic {
                     if (!cache_output_stream.is_open()) {
                         LayoutLogger::get_global_logger_instance().log_error(
                             "FontCatalogResolver",
-                            "Khong the khoi tao tap tin cache tam de ghi tai: '" +
+                            "Unable to create temporary cache file for writing: '" +
                             temporary_cache_file_path.string() + "'"
                         );
                         return;
@@ -973,7 +973,7 @@ namespace CoreLogic {
                         std::filesystem::remove(temporary_cache_file_path, remove_error);
                         LayoutLogger::get_global_logger_instance().log_error(
                             "FontCatalogResolver",
-                            "Ghi du lieu vao tep cache tam that bai tai: '" +
+                            "Failed to write data to temporary cache file: '" +
                             temporary_cache_file_path.string() + "'"
                         );
                         return;
@@ -995,16 +995,16 @@ namespace CoreLogic {
                     std::filesystem::remove(temporary_cache_file_path, remove_error);
                     LayoutLogger::get_global_logger_instance().log_error(
                         "FontCatalogResolver",
-                        "Khong the doi ten nguyen tu tep cache '" + temporary_cache_file_path.string() +
-                        "' sang '" + cache_file_path.string() + "': " + rename_error.message()
+                        "Unable to atomically rename cache file '" + temporary_cache_file_path.string() +
+                        "' to '" + cache_file_path.string() + "': " + rename_error.message()
                     );
                     return;
                 }
 
                 LayoutLogger::get_global_logger_instance().log_info(
                     "FontCatalogResolver",
-                    "Da luu thanh cong " + std::to_string(operating_system_font_catalog.size()) +
-                    " muc phong chu xuong cache tai: " + cache_file_path.string()
+                    "Saved " + std::to_string(operating_system_font_catalog.size()) +
+                    " font entries to cache: " + cache_file_path.string()
                 );
             } catch (const std::exception& exception_instance) {
                 if (!temporary_cache_file_path.empty()) {
@@ -1013,7 +1013,7 @@ namespace CoreLogic {
                 }
                 LayoutLogger::get_global_logger_instance().log_error(
                     "FontCatalogResolver",
-                    "Ngoai le khi ghi bo nho dem phong chu xuong dia: " + std::string(exception_instance.what())
+                    "Exception while writing the font catalog cache to disk: " + std::string(exception_instance.what())
                 );
             }
         }
@@ -1109,12 +1109,12 @@ namespace CoreLogic {
         if (!assets_fonts_directory.empty()) {
             LayoutLogger::get_global_logger_instance().log_info(
                 "FontCatalogResolver",
-                "Da xac dinh thu muc tai nguyen phong chu tai: '" + assets_fonts_directory.string() + "'."
+                "Resolved bundled font assets directory: '" + assets_fonts_directory.string() + "'."
             );
         } else {
             LayoutLogger::get_global_logger_instance().log_info(
                 "FontCatalogResolver",
-                "Khong tim thay thu muc assets/fonts; chi quet phong chu tu he dieu hanh."
+                "assets/fonts directory not found; scanning system fonts only."
             );
         }
 
@@ -1133,7 +1133,7 @@ namespace CoreLogic {
         operating_system_font_catalog.clear();
         LayoutLogger::get_global_logger_instance().log_info(
             "FontCatalogResolver",
-            "Bat dau quet he thong de lap chi muc phong chu toan dien..."
+            "Starting system scan to build the font catalog..."
         );
 
         FT_Library freetype_library_instance = nullptr;
@@ -1178,7 +1178,7 @@ namespace CoreLogic {
             } else {
                 LayoutLogger::get_global_logger_instance().log_error(
                     "FontCatalogResolver",
-                    "Bien moi truong WINDIR khong ton tai tren Windows."
+                    "The WINDIR environment variable is not set on Windows."
                 );
             }
 
@@ -1269,7 +1269,7 @@ namespace CoreLogic {
         } else {
             LayoutLogger::get_global_logger_instance().log_error(
                 "FontCatalogResolver",
-                "Khong the khoi tao thu vien FreeType. Ma loi: " + std::to_string(freetype_init_error)
+                "Unable to initialize the FreeType library. Error code: " + std::to_string(freetype_init_error)
             );
         }
 
@@ -1321,7 +1321,7 @@ namespace CoreLogic {
 
         if (font_family_name.empty()) {
             result.resolution_status = FontResolutionStatus::NotFound;
-            result.diagnostic_message = "Ten phong chu yeu cau bi rong.";
+            result.diagnostic_message = "The requested font family name is empty.";
             LayoutLogger::get_global_logger_instance().log_error(
                 "FontCatalogResolver",
                 result.diagnostic_message
@@ -1340,8 +1340,8 @@ namespace CoreLogic {
         if (!has_refreshed_from_operating_system_in_current_process) {
             LayoutLogger::get_global_logger_instance().log_info(
                 "FontCatalogResolver",
-                "Khong tim thay phong goc '" + font_family_name +
-                "' trong cache hien tai; tu dong quet lai phong chu he thong mot lan."
+                "Font family '" + font_family_name +
+                "' was not found in the current cache; rescanning system fonts once."
             );
             initialize_catalog_if_needed_locked(true);
             if (try_find_exact_or_regular_locked(font_family_name, is_bold, is_italic, result.face_descriptor)) {
@@ -1353,9 +1353,9 @@ namespace CoreLogic {
         if (!allow_substitution) {
             result.resolution_status = FontResolutionStatus::NotFound;
             result.diagnostic_message =
-                "Khong tim thay phong chu goc '" + font_family_name +
-                "' (Bold: " + (is_bold ? "Co" : "Khong") +
-                ", Italic: " + (is_italic ? "Co" : "Khong") + ").";
+                "Original font family '" + font_family_name +
+                "' was not found (Bold: " + (is_bold ? "Yes" : "No") +
+                ", Italic: " + (is_italic ? "Yes" : "No") + ").";
             return result;
         }
 
@@ -1366,7 +1366,7 @@ namespace CoreLogic {
             if (try_find_exact_or_regular_locked(candidate_family, is_bold, is_italic, result.face_descriptor)) {
                 result.resolution_status = FontResolutionStatus::MetricCompatibleSubstitute;
                 result.diagnostic_message =
-                    "Thay the phong '" + font_family_name + "' bang phong dong kich thuoc '" +
+                    "Substituted font '" + font_family_name + "' with metric-compatible font '" +
                     result.face_descriptor.resolved_family_name + "'.";
                 return result;
             }
@@ -1380,7 +1380,7 @@ namespace CoreLogic {
             if (try_find_exact_or_regular_locked(fallback_family, is_bold, is_italic, result.face_descriptor)) {
                 result.resolution_status = FontResolutionStatus::FallbackDefault;
                 result.diagnostic_message =
-                    "Thay the phong '" + font_family_name + "' bang phong du phong mac dinh '" +
+                    "Substituted font '" + font_family_name + "' with default fallback font '" +
                     result.face_descriptor.resolved_family_name + "'.";
                 return result;
             }
@@ -1393,7 +1393,7 @@ namespace CoreLogic {
                 result.face_descriptor = candidate_descriptor;
                 result.resolution_status = FontResolutionStatus::FallbackDefault;
                 result.diagnostic_message =
-                    "Thay the phong '" + font_family_name + "' bang phong du phong san co '" +
+                    "Substituted font '" + font_family_name + "' with available fallback font '" +
                     result.face_descriptor.resolved_family_name + "'.";
                 return result;
             }
@@ -1405,7 +1405,7 @@ namespace CoreLogic {
                 result.face_descriptor = candidate_descriptor;
                 result.resolution_status = FontResolutionStatus::FallbackDefault;
                 result.diagnostic_message =
-                    "Thay the phong '" + font_family_name + "' bang phong du phong san co '" +
+                    "Substituted font '" + font_family_name + "' with available fallback font '" +
                     result.face_descriptor.resolved_family_name + "'.";
                 return result;
             }
@@ -1414,8 +1414,8 @@ namespace CoreLogic {
         // Nấc 4: Không còn phông khả dụng nào
         result.resolution_status = FontResolutionStatus::NotFound;
         result.diagnostic_message =
-            "Khong tim thay phong chu '" + font_family_name +
-            "' va khong co bat ky phong thay the nao trong he thong hoac assets/fonts.";
+            "Font family '" + font_family_name +
+            "' was not found, and no substitute is available in the system or assets/fonts.";
         return result;
     }
 
@@ -1444,10 +1444,10 @@ namespace CoreLogic {
         if (result.resolution_status == FontResolutionStatus::NotFound) {
             LayoutLogger::get_global_logger_instance().log_warning(
                 "FontCatalogResolver",
-                "Khong tim thay tap tin phong chu cho: '" + font_family_name +
-                "' (Bold: " + (is_bold ? "Co" : "Khong") +
-                ", Italic: " + (is_italic ? "Co" : "Khong") +
-                ") trong danh ba he thong va assets/fonts."
+                "No font file found for '" + font_family_name +
+                "' (Bold: " + (is_bold ? "Yes" : "No") +
+                ", Italic: " + (is_italic ? "Yes" : "No") +
+                ") in the system catalog or assets/fonts."
             );
             return {};
         }

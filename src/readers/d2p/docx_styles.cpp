@@ -46,6 +46,45 @@ namespace {
         return true;
     }
 
+    void resolveParagraphSpacingEdge(
+        pugi::xml_node spacing_node,
+        const char* explicit_distance_attribute_name,
+        const char* autospacing_attribute_name,
+        float& target_spacing_in_points
+    ) {
+        constexpr float HTML_PARAGRAPH_AUTOSPACING_IN_POINTS = 14.0f;
+        const pugi::xml_attribute autospacing_attribute =
+            spacing_node.attribute(autospacing_attribute_name);
+        const pugi::xml_attribute explicit_distance_attribute =
+            spacing_node.attribute(explicit_distance_attribute_name);
+
+        if (autospacing_attribute) {
+            const std::string autospacing_value =
+                toLowercaseAscii(autospacing_attribute.as_string());
+            if (autospacing_value.empty() ||
+                autospacing_value == "1" ||
+                autospacing_value == "true" ||
+                autospacing_value == "on") {
+                target_spacing_in_points = HTML_PARAGRAPH_AUTOSPACING_IN_POINTS;
+                return;
+            }
+            if (explicit_distance_attribute) {
+                target_spacing_in_points = explicit_distance_attribute.as_int() / 20.0f;
+                return;
+            }
+            if (autospacing_value == "0" ||
+                autospacing_value == "false" ||
+                autospacing_value == "off") {
+                target_spacing_in_points = 0.0f;
+            }
+            return;
+        }
+
+        if (explicit_distance_attribute) {
+            target_spacing_in_points = explicit_distance_attribute.as_int() / 20.0f;
+        }
+    }
+
     std::string normalizeOptionalHexColor(const std::string& raw_color_value) {
         if (raw_color_value.empty()) {
             return "";
@@ -318,22 +357,18 @@ void parseParagraphPropertiesInto(pugi::xml_node paragraph_properties, CoreLogic
 
     pugi::xml_node spacing_node = paragraph_properties.child("w:spacing");
     if (spacing_node) {
-        if (spacing_node.attribute("w:before")) {
-            format.space_before_in_points = spacing_node.attribute("w:before").as_int() / 20.0f;
-        } else if (spacing_node.attribute("w:beforeAutospacing")) {
-            const std::string auto_before = toLowercaseAscii(spacing_node.attribute("w:beforeAutospacing").as_string());
-            if (auto_before == "0" || auto_before == "false" || auto_before == "off") {
-                format.space_before_in_points = 0.0f;
-            }
-        }
-        if (spacing_node.attribute("w:after")) {
-            format.space_after_in_points = spacing_node.attribute("w:after").as_int() / 20.0f;
-        } else if (spacing_node.attribute("w:afterAutospacing")) {
-            const std::string auto_after = toLowercaseAscii(spacing_node.attribute("w:afterAutospacing").as_string());
-            if (auto_after == "0" || auto_after == "false" || auto_after == "off") {
-                format.space_after_in_points = 0.0f;
-            }
-        }
+        resolveParagraphSpacingEdge(
+            spacing_node,
+            "w:before",
+            "w:beforeAutospacing",
+            format.space_before_in_points
+        );
+        resolveParagraphSpacingEdge(
+            spacing_node,
+            "w:after",
+            "w:afterAutospacing",
+            format.space_after_in_points
+        );
 
         const pugi::xml_attribute line_rule_attribute = spacing_node.attribute("w:lineRule");
         const pugi::xml_attribute line_value_attribute = spacing_node.attribute("w:line");

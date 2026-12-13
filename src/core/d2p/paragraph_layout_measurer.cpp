@@ -147,6 +147,95 @@ namespace {
         return false;
     }
 
+    bool is_opening_bracket_or_quote_codepoint(char32_t codepoint) {
+        switch (codepoint) {
+            case U'(':
+            case U'[':
+            case U'{':
+            case 0x00AB: // «
+            case 0x2039: // ‹
+            case 0x201C: // “
+            case 0x2018: // ‘
+            case 0xFF08: // （
+            case 0xFF3B: // ［
+            case 0xFF5B: // ｛
+            case 0x300C: // 「
+            case 0x300E: // 『
+            case 0x3010: // 【
+            case 0x3014: // 〔
+            case 0x3008: // 〈
+            case 0x300A: // 《
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    bool is_pure_opening_punctuation_token(const std::string& utf8_text) {
+        if (utf8_text.empty()) {
+            return false;
+        }
+        std::size_t byte_index = 0;
+        while (byte_index < utf8_text.size()) {
+            std::size_t sequence_length = 1;
+            const char32_t codepoint = decode_utf8_codepoint(utf8_text, byte_index, sequence_length);
+            if (!is_opening_bracket_or_quote_codepoint(codepoint)) {
+                return false;
+            }
+            byte_index += std::min(sequence_length, utf8_text.size() - byte_index);
+        }
+        return true;
+    }
+
+    bool is_closing_or_trailing_punctuation_codepoint(char32_t codepoint) {
+        switch (codepoint) {
+            case U')':
+            case U']':
+            case U'}':
+            case U'.':
+            case U',':
+            case U';':
+            case U':':
+            case U'!':
+            case U'?':
+            case U'%':
+            case 0x00BB: // »
+            case 0x203A: // ›
+            case 0x201D: // ”
+            case 0x2019: // ’
+            case 0x2026: // …
+            case 0x2030: // ‰
+            case 0xFF09: // ）
+            case 0xFF3D: // ］
+            case 0xFF5D: // ｝
+            case 0x300D: // 」
+            case 0x300F: // 』
+            case 0x3011: // 】
+            case 0x3015: // 〕
+            case 0x3009: // 〉
+            case 0x300B: // 》
+            case 0x3002: // 。
+            case 0x3001: // 、
+            case 0xFF0C: // ，
+            case 0xFF1B: // ；
+            case 0xFF1A: // ：
+            case 0xFF01: // ！
+            case 0xFF1F: // ？
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    bool starts_with_closing_punctuation_token(const std::string& utf8_text) {
+        if (utf8_text.empty()) {
+            return false;
+        }
+        std::size_t sequence_length = 1;
+        const char32_t first_codepoint = decode_utf8_codepoint(utf8_text, 0, sequence_length);
+        return is_closing_or_trailing_punctuation_codepoint(first_codepoint);
+    }
+
     enum class TokenKind {
         Word,
         Space,
@@ -187,6 +276,7 @@ namespace {
         std::string font_file_path = "";
         bool was_font_substituted = false;
         bool can_break_line_before = true;
+        bool is_chopped_oversized_continuation = false;
         float effective_font_size = 0.0f;
         bool is_bold = false;
         bool is_italic = false;
@@ -429,7 +519,7 @@ namespace {
             token.width_in_points = fallback_width;
             token.resolved_font_family = piece.requested_font_family;
             token.diagnostic_error_message = piece.run_diagnostic_error_message.empty()
-                ? "Thieu phong chu hoac co chu hop le de do."
+                ? "A valid font family and font size are required for text measurement."
                 : piece.run_diagnostic_error_message;
             return token;
         }
@@ -458,8 +548,8 @@ namespace {
                 dedup_key,
                 DiagnosticSeverityLevel::Error,
                 "ParagraphLayoutMeasurer",
-                "Khong tim thay phong '" + piece.requested_font_family + "': " +
-                    measurement.diagnostic_error_message + " (giu khoang trong du phong)."
+                "Font '" + piece.requested_font_family + "' was not found: " +
+                    measurement.diagnostic_error_message + " (reserving fallback space)."
             );
             return token;
         }
@@ -479,7 +569,7 @@ namespace {
                 dedup_key,
                 DiagnosticSeverityLevel::Warning,
                 "ParagraphLayoutMeasurer",
-                "Phong '" + piece.requested_font_family + "' duoc thay the tam bang '" +
+                "Font '" + piece.requested_font_family + "' was temporarily substituted with '" +
                     measurement.resolved_font_family + "'."
             );
         }
@@ -563,6 +653,32 @@ namespace {
         float current_chunk_width = 0.0f;
         std::size_t byte_index = 0;
 
+        auto push_chopped_chunk = [&](const std::string& chunk_text) {
+            MeasuredToken piece_token = oversized_token;
+            piece_token.rendered_text = chunk_text;
+            piece_token.can_break_line_before =
+                chopped_tokens.empty() ? oversized_token.can_break_line_before : true;
+            piece_token.is_chopped_oversized_continuation = !chopped_tokens.empty();
+
+            if (oversized_token.is_layout_valid) {
+                const MeasuredToken remeasured = measure_single_token(
+                    TokenKind::Word,
+                    chunk_text,
+                    piece,
+                    font_metrics_provider,
+                    missing_font_policy,
+                    diagnostic_tracker
+                );
+                piece_token.width_in_points = remeasured.width_in_points;
+                piece_token.is_layout_valid = remeasured.is_layout_valid;
+            } else {
+                piece_token.width_in_points =
+                    piece.effective_font_size * 0.5f * static_cast<float>(count_utf8_codepoints(chunk_text));
+                piece_token.is_layout_valid = false;
+            }
+            chopped_tokens.push_back(std::move(piece_token));
+        };
+
         while (byte_index < full_text.size()) {
             const std::size_t sequence_length = std::min(
                 utf8_sequence_length(static_cast<unsigned char>(full_text[byte_index])),
@@ -591,26 +707,7 @@ namespace {
             }
 
             if (!current_chunk.empty() && current_chunk_width + single_char_width > effective_limit) {
-                MeasuredToken piece_token = oversized_token;
-                piece_token.rendered_text = current_chunk;
-                if (oversized_token.is_layout_valid) {
-                    const MeasuredToken remeasured = measure_single_token(
-                        TokenKind::Word,
-                        current_chunk,
-                        piece,
-                        font_metrics_provider,
-                        missing_font_policy,
-                        diagnostic_tracker
-                    );
-                    piece_token.width_in_points = remeasured.width_in_points;
-                    piece_token.is_layout_valid = remeasured.is_layout_valid;
-                } else {
-                    piece_token.width_in_points =
-                        piece.effective_font_size * 0.5f * static_cast<float>(count_utf8_codepoints(current_chunk));
-                    piece_token.is_layout_valid = false;
-                }
-                chopped_tokens.push_back(std::move(piece_token));
-
+                push_chopped_chunk(current_chunk);
                 current_chunk = single_char_utf8;
                 current_chunk_width = single_char_width;
             } else {
@@ -620,25 +717,7 @@ namespace {
         }
 
         if (!current_chunk.empty()) {
-            MeasuredToken piece_token = oversized_token;
-            piece_token.rendered_text = current_chunk;
-            if (oversized_token.is_layout_valid) {
-                const MeasuredToken remeasured = measure_single_token(
-                    TokenKind::Word,
-                    current_chunk,
-                    piece,
-                    font_metrics_provider,
-                    missing_font_policy,
-                    diagnostic_tracker
-                );
-                piece_token.width_in_points = remeasured.width_in_points;
-                piece_token.is_layout_valid = remeasured.is_layout_valid;
-            } else {
-                piece_token.width_in_points =
-                    piece.effective_font_size * 0.5f * static_cast<float>(count_utf8_codepoints(current_chunk));
-                piece_token.is_layout_valid = false;
-            }
-            chopped_tokens.push_back(std::move(piece_token));
+            push_chopped_chunk(current_chunk);
         }
 
         return chopped_tokens;
@@ -742,7 +821,6 @@ namespace {
         MissingFontPolicy missing_font_policy,
         std::vector<MeasuredLine>& output_lines
     ) {
-        // Cắt bỏ khoảng trắng dư ở cuối dòng (không cắt list marker)
         while (!pending_line.placed_tokens.empty() &&
                !pending_line.placed_tokens.back().is_list_marker_fragment &&
                pending_line.placed_tokens.back().token_kind == TokenKind::Space) {
@@ -764,7 +842,6 @@ namespace {
         }
         measured_line.is_empty_line = !has_any_visible_non_space;
 
-        // Tính chiều rộng nội dung thực tế từ mép bắt đầu dòng tới mép phải xa nhất
         float max_right_edge = pending_line.line_start_x;
         float first_non_marker_x = pending_line.line_start_x;
         bool found_non_marker = false;
@@ -786,7 +863,6 @@ namespace {
         measured_line.line_content_width_in_points =
             found_non_marker ? std::max(0.0f, max_right_edge - first_non_marker_x) : 0.0f;
 
-        // Căn lề dòng (khi không có tab)
         const float available_line_width = std::max(0.0f, right_margin_limit_x - pending_line.line_start_x);
         const float extra_space = available_line_width - measured_line.line_content_width_in_points;
 
@@ -830,7 +906,6 @@ namespace {
             }
         }
 
-        // Chuyển các token (trừ khoảng trắng thuần không cần vẽ? Giữ nguyên word/marker, bỏ space token để fragment gọn hoặc giữ nếu cần -> giữ tất cả non-space token, và giữ space nếu cần hay không? Thông thường fragment để vẽ gồm word và marker; tuy nhiên để kiểm tra tọa độ word trong Justify/Center/Right chính xác và sạch, không sinh fragment khoảng trắng rỗng trừ khi dòng trống? Khoan: nếu giữ lại tất cả non-space fragment và bỏ token Space thuần thì rất sạch giống TextLayoutCalculator cũ!)
         measured_line.text_fragments.reserve(pending_line.placed_tokens.size());
         for (std::size_t index = 0; index < pending_line.placed_tokens.size(); ++index) {
             const MeasuredToken& token = pending_line.placed_tokens[index];
@@ -842,7 +917,6 @@ namespace {
             );
         }
 
-        // Đo vertical metrics từ các token trên dòng (kể cả token tham chiếu cho dòng trống)
         float max_ascent = 0.0f;
         float min_descent = 0.0f;
         float max_natural_line_spacing = 0.0f;
@@ -959,8 +1033,6 @@ namespace {
                 max_font_size_in_line = 12.0f;
             }
 
-            // Khi run bi loi phong (ReserveBlankSpace), muon metric chieu doc tu phong du phong
-            // chi de bao toan nhip cao dong, khong doi trang thai is_line_valid thanh hop le.
             bool loaded_substitute_vertical_metrics = false;
             const std::string probe_font_family = fallback_reference_font_family.empty()
                 ? std::string("Noto Sans")
@@ -1031,15 +1103,114 @@ namespace {
         output_lines.push_back(std::move(measured_line));
     }
 
+    std::string get_tab_leader_unit_utf8(TabStop::LeaderType leader_type) {
+        switch (leader_type) {
+            case TabStop::LeaderType::Dot:
+                return ".";
+            case TabStop::LeaderType::MiddleDot:
+                return "\xC2\xB7";
+            case TabStop::LeaderType::Hyphen:
+                return "-";
+            case TabStop::LeaderType::Underscore:
+                return "_";
+            case TabStop::LeaderType::None:
+                return "";
+        }
+        return "";
+    }
+
+    void append_tab_leader_if_needed(
+        PendingLineState& current_line,
+        TabStop::LeaderType leader_type,
+        float leader_start_x,
+        float leader_end_x,
+        const MeasuredToken& reference_style_token,
+        IFontMetricsProvider& font_metrics_provider,
+        MissingFontPolicy missing_font_policy,
+        LayoutMeasurer::MeasurementDiagnosticTracker& diagnostic_tracker
+    ) {
+        const std::string leader_unit_utf8 = get_tab_leader_unit_utf8(leader_type);
+        const float available_leader_span = leader_end_x - leader_start_x;
+        if (leader_unit_utf8.empty() || available_leader_span <= 1.0f) {
+            return;
+        }
+
+        PreparedTextRunPiece leader_piece;
+        leader_piece.text_content = leader_unit_utf8;
+        leader_piece.requested_font_family = reference_style_token.original_requested_font_family;
+        leader_piece.effective_font_size = reference_style_token.effective_font_size;
+        leader_piece.baseline_offset_y_in_points = reference_style_token.baseline_offset_y_in_points;
+        leader_piece.is_bold = false;
+        leader_piece.is_italic = false;
+        leader_piece.is_underline = false;
+        leader_piece.is_strikethrough = false;
+        leader_piece.underline_style = UnderlineStyle::None;
+        leader_piece.text_color = reference_style_token.text_color;
+        leader_piece.character_spacing_in_points = 0.0f;
+        leader_piece.is_run_valid = reference_style_token.is_layout_valid;
+
+        const MeasuredToken unit_measurement = measure_single_token(
+            TokenKind::Word,
+            leader_unit_utf8,
+            leader_piece,
+            font_metrics_provider,
+            missing_font_policy,
+            diagnostic_tracker
+        );
+        if (unit_measurement.width_in_points <= 0.05f) {
+            return;
+        }
+
+        const int repeat_count =
+            static_cast<int>(std::floor(available_leader_span / unit_measurement.width_in_points));
+        if (repeat_count <= 0) {
+            return;
+        }
+
+        std::string repeated_leader_text;
+        repeated_leader_text.reserve(leader_unit_utf8.size() * static_cast<std::size_t>(repeat_count));
+        for (int index = 0; index < repeat_count; ++index) {
+            repeated_leader_text += leader_unit_utf8;
+        }
+
+        MeasuredToken leader_token = measure_single_token(
+            TokenKind::Word,
+            repeated_leader_text,
+            leader_piece,
+            font_metrics_provider,
+            missing_font_policy,
+            diagnostic_tracker
+        );
+        leader_token.can_break_line_before = false;
+        leader_token.extension_attributes.set_attribute("is_tab_leader_fragment", true);
+
+        const float placed_leader_x = std::max(
+            leader_start_x,
+            leader_end_x - leader_token.width_in_points
+        );
+        current_line.placed_tokens.push_back(std::move(leader_token));
+        current_line.placed_x_positions.push_back(placed_leader_x);
+    }
+
 } // namespace
 
     MeasuredParagraph LayoutMeasurer::measure_paragraph_internal(
         const NormalizedParagraph& normalized_paragraph,
         float available_width_in_points,
-        MeasurementDiagnosticTracker& diagnostic_tracker
+        MeasurementDiagnosticTracker& diagnostic_tracker,
+        const LayoutViewportSandbox& viewport_sandbox
     ) const {
+        float effective_available_width_in_points = available_width_in_points;
+        if (viewport_sandbox.is_table_cell_viewport &&
+            viewport_sandbox.maximum_available_width_in_points > 0.0f) {
+            effective_available_width_in_points = std::min(
+                effective_available_width_in_points,
+                viewport_sandbox.maximum_available_width_in_points
+            );
+        }
+
         MeasuredParagraph measured_paragraph;
-        measured_paragraph.container_width_in_points = std::max(0.0f, available_width_in_points);
+        measured_paragraph.container_width_in_points = std::max(0.0f, effective_available_width_in_points);
         measured_paragraph.space_before_in_points = normalized_paragraph.resolved_space_before_in_points;
         measured_paragraph.space_after_in_points = normalized_paragraph.resolved_space_after_in_points;
         measured_paragraph.alignment_type = normalized_paragraph.alignment_type;
@@ -1049,8 +1220,12 @@ namespace {
         measured_paragraph.is_paragraph_valid = normalized_paragraph.is_paragraph_valid;
         measured_paragraph.extension_attributes = normalized_paragraph.extension_attributes;
 
-        const float indent_left = normalized_paragraph.indent_left_in_points;
-        const float indent_right = normalized_paragraph.indent_right_in_points;
+        const float indent_left = viewport_sandbox.clamp_negative_horizontal_indents
+            ? std::max(0.0f, normalized_paragraph.indent_left_in_points)
+            : normalized_paragraph.indent_left_in_points;
+        const float indent_right = viewport_sandbox.clamp_negative_horizontal_indents
+            ? std::max(0.0f, normalized_paragraph.indent_right_in_points)
+            : normalized_paragraph.indent_right_in_points;
 
         auto compute_paragraph_edge_padding = [](
             const std::optional<ParagraphBorders>& borders,
@@ -1088,7 +1263,7 @@ namespace {
             has_paragraph_shading
         );
 
-        if (available_width_in_points <= border_padding_left + border_padding_right + 4.0f) {
+        if (effective_available_width_in_points <= border_padding_left + border_padding_right + 4.0f) {
             border_padding_left = 0.0f;
             border_padding_right = 0.0f;
         }
@@ -1096,16 +1271,17 @@ namespace {
         const float effective_indent_left = indent_left + border_padding_left;
         const float right_margin_limit_x = std::max(
             effective_indent_left,
-            available_width_in_points - indent_right - border_padding_right
+            effective_available_width_in_points - indent_right - border_padding_right
         );
         const float continuation_line_start_x = std::max(0.0f, effective_indent_left);
 
         bool has_list_marker = false;
         MeasuredToken list_marker_token;
         float list_marker_x = 0.0f;
-        float first_line_start_x = std::max(
+        float first_line_start_x = std::clamp(
+            effective_indent_left + normalized_paragraph.indent_first_line_in_points,
             border_padding_left,
-            effective_indent_left + normalized_paragraph.indent_first_line_in_points
+            right_margin_limit_x
         );
 
         if (normalized_paragraph.list_properties.has_value() &&
@@ -1143,52 +1319,58 @@ namespace {
                 border_padding_left,
                 effective_indent_left - normalized_paragraph.list_properties->hanging_indent_in_points
             );
-            first_line_start_x = std::max(
+            first_line_start_x = std::clamp(
+                list_marker_x + list_marker_token.width_in_points + marker_space.width_in_points,
                 effective_indent_left,
-                list_marker_x + list_marker_token.width_in_points + marker_space.width_in_points
+                right_margin_limit_x
             );
         }
 
         const float max_line_content_width = std::max(1.0f, right_margin_limit_x - continuation_line_start_x);
 
-        // Chuẩn bị toàn bộ token đã đo (kèm cắt từ quá rộng theo ranh giới UTF-8)
         std::vector<MeasuredToken> all_tokens;
         for (const NormalizedTextRun& source_run : normalized_paragraph.text_runs) {
             const std::vector<PreparedTextRunPiece> pieces = prepare_run_pieces(source_run);
             for (const PreparedTextRunPiece& piece : pieces) {
                 if (piece.is_omml_math) {
-                    const MathBoxMeasurementResult math_box = MathLayoutEngine::measure_and_serialize_math_box(
-                        piece.omml_serialized_ast,
-                        piece.requested_font_family,
-                        piece.effective_font_size,
-                        piece.text_color,
-                        piece.is_omml_display_math,
-                        font_metrics_provider_reference,
-                        missing_font_policy,
-                        diagnostic_tracker
-                    );
+                    const ConstrainedMathMeasurementResult constrained_math =
+                        MathLayoutEngine::measure_and_serialize_constrained_math_box(
+                            piece.omml_serialized_ast,
+                            piece.requested_font_family,
+                            piece.effective_font_size,
+                            piece.text_color,
+                            piece.is_omml_display_math,
+                            max_line_content_width,
+                            viewport_sandbox.is_table_cell_viewport,
+                            font_metrics_provider_reference,
+                            missing_font_policy,
+                            diagnostic_tracker
+                        );
 
-                    MeasuredToken math_token;
-                    math_token.token_kind = TokenKind::Word;
-                    math_token.rendered_text = piece.text_content;
-                    math_token.original_requested_font_family = piece.requested_font_family;
-                    math_token.resolved_font_family = piece.requested_font_family;
-                    math_token.effective_font_size = piece.effective_font_size;
-                    math_token.text_color = piece.text_color;
-                    math_token.baseline_offset_y_in_points = piece.baseline_offset_y_in_points;
-                    math_token.width_in_points = math_box.width_in_points;
-                    math_token.is_omml_math = true;
-                    math_token.is_omml_display_math = piece.is_omml_display_math;
-                    math_token.omml_display_alignment = piece.omml_display_alignment;
-                    math_token.math_ascent_in_points = math_box.ascent_in_points;
-                    math_token.math_descent_in_points = -math_box.descent_in_points;
-                    math_token.is_layout_valid = piece.is_run_valid && math_box.is_layout_valid;
-                    math_token.extension_attributes = piece.extension_attributes;
-                    math_token.extension_attributes.set_attribute("is_omml_math", true);
-                    math_token.extension_attributes.set_attribute(
-                        "omml_rendered_layout",
-                        math_box.serialized_rendered_layout
-                    );
+                    auto build_math_token_from_segment = [&](const MathBoxMeasurementResult& segment) {
+                        MeasuredToken math_token;
+                        math_token.token_kind = TokenKind::Word;
+                        math_token.rendered_text = piece.text_content;
+                        math_token.original_requested_font_family = piece.requested_font_family;
+                        math_token.resolved_font_family = piece.requested_font_family;
+                        math_token.effective_font_size = piece.effective_font_size;
+                        math_token.text_color = piece.text_color;
+                        math_token.baseline_offset_y_in_points = piece.baseline_offset_y_in_points;
+                        math_token.width_in_points = segment.width_in_points;
+                        math_token.is_omml_math = true;
+                        math_token.is_omml_display_math = piece.is_omml_display_math;
+                        math_token.omml_display_alignment = piece.omml_display_alignment;
+                        math_token.math_ascent_in_points = segment.ascent_in_points;
+                        math_token.math_descent_in_points = -segment.descent_in_points;
+                        math_token.is_layout_valid = piece.is_run_valid && segment.is_layout_valid;
+                        math_token.extension_attributes = piece.extension_attributes;
+                        math_token.extension_attributes.set_attribute("is_omml_math", true);
+                        math_token.extension_attributes.set_attribute(
+                            "omml_rendered_layout",
+                            segment.serialized_rendered_layout
+                        );
+                        return math_token;
+                    };
 
                     if (piece.is_omml_display_math) {
                         std::size_t line_segment_start_index = all_tokens.size();
@@ -1210,21 +1392,47 @@ namespace {
                             leading_break.rendered_text = "\n";
                             all_tokens.push_back(std::move(leading_break));
                         } else {
-                            // Cat bo cac khoang trang vo nghia truoc cong thuc khoi tren cung dong
                             while (all_tokens.size() > line_segment_start_index &&
                                    all_tokens.back().token_kind == TokenKind::Space) {
                                 all_tokens.pop_back();
                             }
                         }
 
-                        all_tokens.push_back(std::move(math_token));
+                        for (std::size_t segment_index = 0;
+                             segment_index < constrained_math.line_segments.size();
+                             ++segment_index) {
+                            if (segment_index > 0) {
+                                MeasuredToken internal_math_break;
+                                internal_math_break.token_kind = TokenKind::HardLineBreak;
+                                internal_math_break.rendered_text = "\n";
+                                internal_math_break.extension_attributes.set_attribute("is_omml_auto_break", true);
+                                all_tokens.push_back(std::move(internal_math_break));
+                            }
+                            all_tokens.push_back(
+                                build_math_token_from_segment(constrained_math.line_segments[segment_index])
+                            );
+                        }
+
                         MeasuredToken trailing_break;
                         trailing_break.token_kind = TokenKind::HardLineBreak;
                         trailing_break.rendered_text = "\n";
                         trailing_break.extension_attributes.set_attribute("is_omml_auto_break", true);
                         all_tokens.push_back(std::move(trailing_break));
                     } else {
-                        all_tokens.push_back(std::move(math_token));
+                        for (std::size_t segment_index = 0;
+                             segment_index < constrained_math.line_segments.size();
+                             ++segment_index) {
+                            if (segment_index > 0) {
+                                MeasuredToken internal_math_break;
+                                internal_math_break.token_kind = TokenKind::HardLineBreak;
+                                internal_math_break.rendered_text = "\n";
+                                internal_math_break.extension_attributes.set_attribute("is_omml_auto_break", true);
+                                all_tokens.push_back(std::move(internal_math_break));
+                            }
+                            all_tokens.push_back(
+                                build_math_token_from_segment(constrained_math.line_segments[segment_index])
+                            );
+                        }
                     }
                     continue;
                 }
@@ -1245,37 +1453,10 @@ namespace {
 
                 const auto raw_tokens = split_piece_into_raw_tokens(piece.text_content);
                 for (const auto& [token_kind, token_text] : raw_tokens) {
-                    MeasuredToken measured_token;
+                    std::vector<MeasuredToken> candidate_tokens;
                     if (token_kind == TokenKind::Word &&
                         missing_font_policy == MissingFontPolicy::SubstituteWithWarning) {
-                        std::vector<MeasuredToken> glyph_fragments = split_word_by_primary_glyph_coverage(
-                            token_text,
-                            piece,
-                            font_metrics_provider_reference,
-                            missing_font_policy,
-                            diagnostic_tracker
-                        );
-                        if (glyph_fragments.size() > 1) {
-                            for (MeasuredToken& fragment : glyph_fragments) {
-                                all_tokens.push_back(std::move(fragment));
-                            }
-                            continue;
-                        }
-                        if (!glyph_fragments.empty()) {
-                            measured_token = std::move(glyph_fragments.front());
-                        } else {
-                            measured_token = measure_single_token(
-                                token_kind,
-                                token_text,
-                                piece,
-                                font_metrics_provider_reference,
-                                missing_font_policy,
-                                diagnostic_tracker
-                            );
-                        }
-                    } else {
-                        measured_token = measure_single_token(
-                            token_kind,
+                        candidate_tokens = split_word_by_primary_glyph_coverage(
                             token_text,
                             piece,
                             font_metrics_provider_reference,
@@ -1283,22 +1464,57 @@ namespace {
                             diagnostic_tracker
                         );
                     }
-
-                    if (token_kind == TokenKind::Word &&
-                        measured_token.width_in_points > max_line_content_width) {
-                        auto chopped_pieces = split_oversized_word_preserving_validity(
-                            measured_token,
+                    if (candidate_tokens.empty()) {
+                        candidate_tokens.push_back(measure_single_token(
+                            token_kind,
+                            token_text,
                             piece,
-                            max_line_content_width,
                             font_metrics_provider_reference,
                             missing_font_policy,
                             diagnostic_tracker
-                        );
-                        for (MeasuredToken& chopped : chopped_pieces) {
-                            all_tokens.push_back(std::move(chopped));
+                        ));
+                    }
+
+                    std::vector<MeasuredToken> sized_tokens;
+                    sized_tokens.reserve(candidate_tokens.size());
+                    for (MeasuredToken& candidate_token : candidate_tokens) {
+                        if (candidate_token.token_kind == TokenKind::Word &&
+                            candidate_token.width_in_points > max_line_content_width) {
+                            std::vector<MeasuredToken> chopped_pieces =
+                                split_oversized_word_preserving_validity(
+                                    candidate_token,
+                                    piece,
+                                    max_line_content_width,
+                                    font_metrics_provider_reference,
+                                    missing_font_policy,
+                                    diagnostic_tracker
+                                );
+                            for (MeasuredToken& chopped_piece : chopped_pieces) {
+                                sized_tokens.push_back(std::move(chopped_piece));
+                            }
+                        } else {
+                            sized_tokens.push_back(std::move(candidate_token));
                         }
-                    } else {
-                        all_tokens.push_back(std::move(measured_token));
+                    }
+
+                    // Nếu tổng bề rộng một nhóm mảnh liền nhau vượt khổ dòng thì cho phép ngắt giữa các mảnh
+                    if (sized_tokens.size() > 1 && token_kind == TokenKind::Word) {
+                        float accumulated_group_width = 0.0f;
+                        for (std::size_t sized_index = 0; sized_index < sized_tokens.size(); ++sized_index) {
+                            MeasuredToken& sized_token = sized_tokens[sized_index];
+                            if (sized_index == 0 || sized_token.can_break_line_before) {
+                                accumulated_group_width = sized_token.width_in_points;
+                            } else if (accumulated_group_width + sized_token.width_in_points > max_line_content_width) {
+                                sized_token.can_break_line_before = true;
+                                accumulated_group_width = sized_token.width_in_points;
+                            } else {
+                                accumulated_group_width += sized_token.width_in_points;
+                            }
+                        }
+                    }
+
+                    for (MeasuredToken& sized_token : sized_tokens) {
+                        all_tokens.push_back(std::move(sized_token));
                     }
                 }
             }
@@ -1334,6 +1550,68 @@ namespace {
             all_tokens = std::move(filtered_tokens);
         }
 
+        // Giữ liền dấu ngoặc/nháy mở với từ liền sau và dấu đóng/chấm câu với từ liền trước xuyên ranh giới run
+        auto compute_connected_group_width_ending_at = [&](std::size_t end_index) -> float {
+            if (end_index >= all_tokens.size() || all_tokens[end_index].token_kind != TokenKind::Word) {
+                return 0.0f;
+            }
+            float connected_group_width_in_points = 0.0f;
+            std::size_t cursor_index = end_index;
+            while (all_tokens[cursor_index].token_kind == TokenKind::Word) {
+                connected_group_width_in_points += all_tokens[cursor_index].width_in_points;
+                if (all_tokens[cursor_index].can_break_line_before || cursor_index == 0) {
+                    break;
+                }
+                --cursor_index;
+            }
+            return connected_group_width_in_points;
+        };
+
+        auto compute_connected_group_width_starting_at = [&](std::size_t start_index) -> float {
+            if (start_index >= all_tokens.size() || all_tokens[start_index].token_kind != TokenKind::Word) {
+                return 0.0f;
+            }
+            float connected_group_width_in_points = all_tokens[start_index].width_in_points;
+            std::size_t cursor_index = start_index + 1;
+            while (cursor_index < all_tokens.size() &&
+                   all_tokens[cursor_index].token_kind == TokenKind::Word &&
+                   !all_tokens[cursor_index].can_break_line_before) {
+                connected_group_width_in_points += all_tokens[cursor_index].width_in_points;
+                ++cursor_index;
+            }
+            return connected_group_width_in_points;
+        };
+
+        for (std::size_t index = 0; index < all_tokens.size(); ++index) {
+            if (all_tokens[index].token_kind != TokenKind::Word) {
+                continue;
+            }
+            if (index + 1 < all_tokens.size() &&
+                all_tokens[index + 1].token_kind == TokenKind::Word &&
+                !all_tokens[index + 1].is_chopped_oversized_continuation &&
+                all_tokens[index + 1].can_break_line_before &&
+                is_pure_opening_punctuation_token(all_tokens[index].rendered_text)) {
+                const float combined_group_width_in_points =
+                    compute_connected_group_width_ending_at(index) +
+                    compute_connected_group_width_starting_at(index + 1);
+                if (combined_group_width_in_points <= max_line_content_width + 0.01f) {
+                    all_tokens[index + 1].can_break_line_before = false;
+                }
+            }
+            if (index > 0 &&
+                all_tokens[index - 1].token_kind == TokenKind::Word &&
+                !all_tokens[index].is_chopped_oversized_continuation &&
+                all_tokens[index].can_break_line_before &&
+                starts_with_closing_punctuation_token(all_tokens[index].rendered_text)) {
+                const float combined_group_width_in_points =
+                    compute_connected_group_width_ending_at(index - 1) +
+                    compute_connected_group_width_starting_at(index);
+                if (combined_group_width_in_points <= max_line_content_width + 0.01f) {
+                    all_tokens[index].can_break_line_before = false;
+                }
+            }
+        }
+
         std::vector<PendingLineState> pending_lines;
         PendingLineState current_line;
         current_line.line_start_x = first_line_start_x;
@@ -1357,7 +1635,6 @@ namespace {
         while (token_index < all_tokens.size()) {
             const MeasuredToken& token = all_tokens[token_index];
 
-            // Token tham chiếu rỗng (dùng cho đoạn rỗng)
             if (token.token_kind == TokenKind::HardLineBreak && token.rendered_text.empty()) {
                 current_line.reference_tokens_for_empty_line.push_back(token);
                 ++token_index;
@@ -1375,13 +1652,25 @@ namespace {
             if (token.token_kind == TokenKind::Tab) {
                 current_line.has_tab = true;
 
-                // Tìm mốc Tab kế tiếp tính từ cursor_x
+                const bool is_toc_paragraph =
+                    normalized_paragraph.extension_attributes.get_boolean_or("is_toc_paragraph", false) ||
+                    (normalized_paragraph.style_identifier.rfind("TOC", 0) == 0 ||
+                     normalized_paragraph.style_identifier.rfind("toc", 0) == 0);
+
                 float resolved_tab_x = -1.0f;
                 TabStop::AlignmentType resolved_tab_alignment = TabStop::AlignmentType::Left;
+                TabStop::LeaderType resolved_tab_leader = TabStop::LeaderType::None;
                 for (const TabStop& candidate_tab : normalized_paragraph.sorted_tab_stops) {
                     if (candidate_tab.position_in_points > current_line.cursor_x + 0.5f) {
+                        if (is_toc_paragraph &&
+                            !current_line.has_non_marker_content() &&
+                            candidate_tab.alignment_type == TabStop::AlignmentType::Left &&
+                            candidate_tab.leader_type == TabStop::LeaderType::None) {
+                            continue;
+                        }
                         resolved_tab_x = candidate_tab.position_in_points;
                         resolved_tab_alignment = candidate_tab.alignment_type;
+                        resolved_tab_leader = candidate_tab.leader_type;
                         break;
                     }
                 }
@@ -1391,13 +1680,14 @@ namespace {
                         const float interval = normalized_paragraph.default_tab_stop_interval_in_points;
                         resolved_tab_x = (std::floor((current_line.cursor_x + 0.5f) / interval) + 1.0f) * interval;
                         resolved_tab_alignment = TabStop::AlignmentType::Left;
+                        resolved_tab_leader = TabStop::LeaderType::None;
                     } else {
                         if (!reported_missing_tab_interval_error) {
                             reported_missing_tab_interval_error = true;
                             diagnostic_tracker.record_always(
                                 DiagnosticSeverityLevel::Error,
                                 "ParagraphLayoutMeasurer",
-                                "Gap ky tu tab '\\t' khi has_valid_default_tab_stop=false va sorted_tab_stops rong; da ghi loi va nhay tab du phong 36.0f."
+                                "Encountered a tab character '\\t' with has_valid_default_tab_stop=false and no sorted tab stops; reported an error and used the 36.0f fallback tab interval."
                             );
                         }
                         current_line.line_valid = false;
@@ -1405,10 +1695,10 @@ namespace {
                         resolved_tab_x = (std::floor((current_line.cursor_x + 1e-4f) / FALLBACK_TAB_INTERVAL_IN_POINTS) + 1.0f)
                             * FALLBACK_TAB_INTERVAL_IN_POINTS;
                         resolved_tab_alignment = TabStop::AlignmentType::Left;
+                        resolved_tab_leader = TabStop::LeaderType::None;
                     }
                 }
 
-                // Gom cụm token sau tab (cho Center/Right/Decimal, hoặc kiểm tra tràn)
                 if (resolved_tab_alignment == TabStop::AlignmentType::Center ||
                     resolved_tab_alignment == TabStop::AlignmentType::Right ||
                     resolved_tab_alignment == TabStop::AlignmentType::Decimal) {
@@ -1427,7 +1717,6 @@ namespace {
                         ++segment_end_index;
                     }
 
-                    // Cắt khoảng trắng cuối phân đoạn trước khi căn Center/Right/Decimal
                     while (!segment_tokens.empty() && segment_tokens.back().token_kind == TokenKind::Space) {
                         segment_width -= segment_tokens.back().width_in_points;
                         segment_tokens.pop_back();
@@ -1447,14 +1736,24 @@ namespace {
                         segment_start_x = std::max(current_line.cursor_x, resolved_tab_x - decimal_prefix_width);
                     }
 
-                    if (segment_start_x + segment_width > right_margin_limit_x + 0.01f) {
-                        if (current_line.has_non_marker_content()) {
-                            start_new_pending_line();
-                        }
-                        // Tieu thu ngay ky tu tab tai diem ngat dong de dong moi bat dau tai mep trai tiep noi
-                        ++token_index;
+                    if (segment_start_x + segment_width > right_margin_limit_x + 0.01f &&
+                        current_line.has_non_marker_content()) {
+                        start_new_pending_line();
                         continue;
                     }
+
+                    const MeasuredToken& leader_style_token =
+                        !segment_tokens.empty() ? segment_tokens.front() : token;
+                    append_tab_leader_if_needed(
+                        current_line,
+                        resolved_tab_leader,
+                        current_line.cursor_x,
+                        segment_start_x,
+                        leader_style_token,
+                        font_metrics_provider_reference,
+                        missing_font_policy,
+                        diagnostic_tracker
+                    );
 
                     float running_x = segment_start_x;
                     for (const MeasuredToken& segment_token : segment_tokens) {
@@ -1467,19 +1766,28 @@ namespace {
                     continue;
                 }
 
-                // Tab Left / Bar: nếu vượt mép phải khi dòng đã có nội dung thì xuống dòng và tiêu thụ tab
                 if (resolved_tab_x >= right_margin_limit_x && current_line.has_non_marker_content()) {
                     start_new_pending_line();
                     ++token_index;
                     continue;
                 }
 
+                append_tab_leader_if_needed(
+                    current_line,
+                    resolved_tab_leader,
+                    current_line.cursor_x,
+                    resolved_tab_x,
+                    token,
+                    font_metrics_provider_reference,
+                    missing_font_policy,
+                    diagnostic_tracker
+                );
+
                 current_line.cursor_x = resolved_tab_x;
                 ++token_index;
                 continue;
             }
 
-            // Token Word hoặc Space
             float width_to_fit = token.width_in_points;
             if (token.token_kind == TokenKind::Word && token.can_break_line_before) {
                 std::size_t connected_group_end = token_index + 1;
@@ -1503,7 +1811,7 @@ namespace {
                     }
                 } else if (current_line.has_non_marker_content()) {
                     start_new_pending_line();
-                    continue; // đặt lại word này ở đầu dòng mới
+                    continue;
                 }
             }
 
@@ -1528,13 +1836,7 @@ namespace {
             ++token_index;
         }
 
-        if (!pending_lines.empty() || current_line.has_non_marker_content() ||
-            !current_line.reference_tokens_for_empty_line.empty() || has_list_marker) {
-            pending_lines.push_back(std::move(current_line));
-        } else {
-            // Đoạn rỗng hoàn toàn: đảm bảo vẫn có ít nhất 1 dòng trống hợp lệ
-            pending_lines.push_back(std::move(current_line));
-        }
+        pending_lines.push_back(std::move(current_line));
 
         measured_paragraph.measured_lines.reserve(pending_lines.size());
         for (std::size_t line_index = 0; line_index < pending_lines.size(); ++line_index) {

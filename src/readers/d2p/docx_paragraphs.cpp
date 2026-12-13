@@ -15,6 +15,7 @@
 #include <sstream>
 #include <string>
 #include <utility>
+#include <variant>
 #include <vector>
 
 namespace DocumentReaders {
@@ -49,6 +50,17 @@ namespace {
         bool has_field_character = false;
         std::string field_character_type = "";
     };
+
+    bool isInlinePageBreakMarkerRun(const CoreLogic::InputTextRun& text_run) {
+        const auto iterator = text_run.extension_attributes.find("is_inline_page_break");
+        if (iterator == text_run.extension_attributes.end()) {
+            return false;
+        }
+        if (const bool* flag_pointer = std::get_if<bool>(&iterator->second)) {
+            return *flag_pointer;
+        }
+        return false;
+    }
 
     std::string toLowercaseAscii(std::string input_text) {
         std::transform(
@@ -499,6 +511,17 @@ namespace {
                 );
                 inner_paragraph.text_runs = std::move(paragraph_extraction.text_runs);
 
+                if (box_information.is_floating) {
+                    inner_paragraph.text_runs.erase(
+                        std::remove_if(
+                            inner_paragraph.text_runs.begin(),
+                            inner_paragraph.text_runs.end(),
+                            isInlinePageBreakMarkerRun
+                        ),
+                        inner_paragraph.text_runs.end()
+                    );
+                }
+
                 if (!inner_paragraph.text_runs.empty()) {
                     if (box_information.is_floating) {
                         inner_paragraph.paragraph_format.extension_attributes["is_floating_textbox"] = true;
@@ -682,7 +705,8 @@ namespace {
         const DocxPackageContext& package_context,
         const CoreLogic::PageSetup& current_page_setup,
         CoreLogic::DynamicFieldType active_field_type,
-        const std::string& active_field_instruction
+        const std::string& active_field_instruction,
+        bool is_inside_toc_hyperlink
     ) {
         if (run_node.child("w:footnoteReference") || run_node.child("w:endnoteReference")) {
             return;
@@ -695,10 +719,18 @@ namespace {
 
         CoreLogic::InputTextRun current_run = base_run_style;
         if (run_properties_node && run_properties_node.child("w:rStyle")) {
+            const std::string character_style_id =
+                run_properties_node.child("w:rStyle").attribute("w:val").as_string();
             styles_definition.applyCharacterStyleBase(
                 current_run,
-                run_properties_node.child("w:rStyle").attribute("w:val").as_string()
+                character_style_id
             );
+            if (is_inside_toc_hyperlink &&
+                styles_definition.isCharacterStyleOrAncestorNamed(character_style_id, "hyperlink")) {
+                current_run.text_color = base_run_style.text_color;
+                current_run.is_underline = base_run_style.is_underline;
+                current_run.underline_style = base_run_style.underline_style;
+            }
         }
         parseRunProperties(run_properties_node, current_run, styles_definition.themeFonts());
 
@@ -819,7 +851,12 @@ namespace {
             } else if (node_local_name == "br") {
                 if (child_node.attribute("w:type").as_string() == std::string("page") ||
                     child_node.attribute("type").as_string() == std::string("page")) {
-                    extraction.contains_page_break = true;
+                    CoreLogic::InputTextRun page_break_marker_run = current_run;
+                    page_break_marker_run.text_content.clear();
+                    page_break_marker_run.dynamic_field_type = CoreLogic::DynamicFieldType::None;
+                    page_break_marker_run.dynamic_field_instruction.clear();
+                    page_break_marker_run.extension_attributes["is_inline_page_break"] = true;
+                    extraction.text_runs.push_back(std::move(page_break_marker_run));
                     continue;
                 }
                 run_piece.text_content = "\n";
@@ -840,6 +877,8 @@ namespace {
         const DocxPackageContext& package_context,
         const CoreLogic::PageSetup& current_page_setup,
         std::optional<CoreLogic::ParagraphFormat::AlignmentType> explicit_paragraph_alignment,
+        const std::string& paragraph_style_id,
+        bool is_inside_toc_hyperlink,
         CoreLogic::DynamicFieldType inherited_field_type,
         const std::string& inherited_field_instruction,
         DynamicFieldState& field_state
@@ -849,6 +888,45 @@ namespace {
         }
 
         const std::string node_local_name = getLocalXmlName(node.name());
+
+        if (node_local_name == "hyperlink") {
+            std::string anchor_name = node.attribute("w:anchor").as_string();
+            if (anchor_name.empty()) {
+                anchor_name = node.attribute("anchor").as_string();
+            }
+            std::string relationship_id = node.attribute("r:id").as_string();
+            if (relationship_id.empty()) {
+                relationship_id = node.attribute("id").as_string();
+            }
+
+            const bool is_toc_paragraph_style =
+                styles_definition.isParagraphStyleOrAncestorToc(paragraph_style_id);
+            const bool is_toc_anchor = anchor_name.rfind("_Toc", 0) == 0;
+            const bool child_is_toc_hyperlink =
+                is_inside_toc_hyperlink ||
+                (relationship_id.empty() && (is_toc_anchor || is_toc_paragraph_style));
+
+            for (pugi::xml_node child_node = node.first_child();
+                 child_node;
+                 child_node = child_node.next_sibling()) {
+                extractRunsRecursiveImplementation(
+                    child_node,
+                    extraction,
+                    styles_definition,
+                    base_run_style,
+                    image_relationships,
+                    package_context,
+                    current_page_setup,
+                    explicit_paragraph_alignment,
+                    paragraph_style_id,
+                    child_is_toc_hyperlink,
+                    inherited_field_type,
+                    inherited_field_instruction,
+                    field_state
+                );
+            }
+            return;
+        }
 
         if (node_local_name == "fldSimple") {
             std::string instruction_text = node.attribute("w:instr").as_string();
@@ -876,6 +954,8 @@ namespace {
                     package_context,
                     current_page_setup,
                     explicit_paragraph_alignment,
+                    paragraph_style_id,
+                    is_inside_toc_hyperlink,
                     effective_simple_type,
                     effective_instruction,
                     field_state
@@ -986,7 +1066,8 @@ namespace {
                 package_context,
                 current_page_setup,
                 effective_field_type,
-                effective_field_instruction
+                effective_field_instruction,
+                is_inside_toc_hyperlink
             );
             return;
         }
@@ -1006,6 +1087,8 @@ namespace {
                     package_context,
                     current_page_setup,
                     explicit_paragraph_alignment,
+                    paragraph_style_id,
+                    is_inside_toc_hyperlink,
                     inherited_field_type,
                     inherited_field_instruction,
                     field_state
@@ -1026,6 +1109,8 @@ namespace {
                     package_context,
                     current_page_setup,
                     explicit_paragraph_alignment,
+                    paragraph_style_id,
+                    is_inside_toc_hyperlink,
                     inherited_field_type,
                     inherited_field_instruction,
                     field_state
@@ -1197,6 +1282,8 @@ namespace {
                         package_context,
                         current_page_setup,
                         explicit_paragraph_alignment,
+                        paragraph_style_id,
+                        is_inside_toc_hyperlink,
                         inherited_field_type,
                         inherited_field_instruction,
                         field_state
@@ -1232,6 +1319,8 @@ namespace {
                 package_context,
                 current_page_setup,
                 explicit_paragraph_alignment,
+                paragraph_style_id,
+                is_inside_toc_hyperlink,
                 inherited_field_type,
                 inherited_field_instruction,
                 field_state
@@ -1251,7 +1340,7 @@ void extractRunsRecursive(
     const CoreLogic::PageSetup& current_page_setup
 ) {
     std::optional<CoreLogic::ParagraphFormat::AlignmentType> explicit_paragraph_alignment;
-    CoreLogic::InputTextRun effective_base_run_style = base_run_style;
+    std::string paragraph_style_id;
 
     if (node && getLocalXmlName(node.name()) == "p") {
         for (pugi::xml_node child_node = node.first_child();
@@ -1264,7 +1353,12 @@ void extractRunsRecursive(
                  property_node;
                  property_node = property_node.next_sibling()) {
                 const std::string property_name = getLocalXmlName(property_node.name());
-                if (property_name == "jc") {
+                if (property_name == "pStyle") {
+                    paragraph_style_id = property_node.attribute("w:val").as_string();
+                    if (paragraph_style_id.empty()) {
+                        paragraph_style_id = property_node.attribute("val").as_string();
+                    }
+                } else if (property_name == "jc") {
                     std::string alignment_value = property_node.attribute("w:val").as_string();
                     if (alignment_value.empty()) {
                         alignment_value = property_node.attribute("val").as_string();
@@ -1277,12 +1371,6 @@ void extractRunsRecursive(
                     } else if (lowercase_alignment == "center") {
                         explicit_paragraph_alignment = CoreLogic::ParagraphFormat::AlignmentType::Center;
                     }
-                } else if (property_name == "rPr") {
-                    parseRunProperties(
-                        property_node,
-                        effective_base_run_style,
-                        styles_definition.themeFonts()
-                    );
                 }
             }
         }
@@ -1293,11 +1381,13 @@ void extractRunsRecursive(
         node,
         extraction,
         styles_definition,
-        effective_base_run_style,
+        base_run_style,
         image_relationships,
         package_context,
         current_page_setup,
         explicit_paragraph_alignment,
+        paragraph_style_id,
+        false,
         CoreLogic::DynamicFieldType::None,
         "",
         field_state

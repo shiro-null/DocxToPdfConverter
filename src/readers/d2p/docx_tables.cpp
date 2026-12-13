@@ -264,18 +264,15 @@ namespace {
             }
         }
 
-        if (left_twips >= 0) {
-            cell.padding_left_in_points = left_twips / 20.0f;
-        }
-        if (right_twips >= 0) {
-            cell.padding_right_in_points = right_twips / 20.0f;
-        }
-        if (top_twips >= 0) {
-            cell.padding_top_in_points = top_twips / 20.0f;
-        }
-        if (bottom_twips >= 0) {
-            cell.padding_bottom_in_points = bottom_twips / 20.0f;
-        }
+        const int resolved_left_margin_in_twips = (left_twips >= 0) ? left_twips : 108;
+        const int resolved_right_margin_in_twips = (right_twips >= 0) ? right_twips : 108;
+        const int resolved_top_margin_in_twips = (top_twips >= 0) ? top_twips : 0;
+        const int resolved_bottom_margin_in_twips = (bottom_twips >= 0) ? bottom_twips : 0;
+
+        cell.padding_left_in_points = resolved_left_margin_in_twips / 20.0f;
+        cell.padding_right_in_points = resolved_right_margin_in_twips / 20.0f;
+        cell.padding_top_in_points = resolved_top_margin_in_twips / 20.0f;
+        cell.padding_bottom_in_points = resolved_bottom_margin_in_twips / 20.0f;
     }
 
     void applyTablePropertiesNode(
@@ -417,10 +414,12 @@ namespace {
         if (row_height_node) {
             row.height_in_points = row_height_node.attribute("w:val").as_int() / 20.0f;
             const std::string height_rule = row_height_node.attribute("w:hRule").as_string();
-            if (height_rule == "atLeast") {
-                row.height_rule = CoreLogic::TableRow::HeightRule::AtLeast;
-            } else if (height_rule == "exact") {
+            if (height_rule == "exact") {
                 row.height_rule = CoreLogic::TableRow::HeightRule::Exact;
+            } else if (height_rule == "auto") {
+                row.height_rule = CoreLogic::TableRow::HeightRule::Auto;
+            } else if (row.height_in_points > 0.0f) {
+                row.height_rule = CoreLogic::TableRow::HeightRule::AtLeast;
             } else {
                 row.height_rule = CoreLogic::TableRow::HeightRule::Auto;
             }

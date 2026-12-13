@@ -54,7 +54,7 @@ namespace CoreLogic {
             if (normalized_document.has_critical_errors == true || has_any_valid_section == false) {
                 LayoutLogger::get_global_logger_instance().log_critical(
                     "LayoutEngine",
-                    "Dung som quy trinh dan trang do phat hien loi nghiem trong trong Pha 1 chuan hoa dau vao."
+                    "Aborting pagination because phase 1 input normalization reported a critical error."
                 );
                 DocumentDataOutput aborted_output;
                 aborted_output.diagnostic_records = normalized_document.diagnostic_records;
@@ -81,26 +81,26 @@ namespace CoreLogic {
         } catch (const std::exception& exception_instance) {
             LayoutLogger::get_global_logger_instance().log_critical(
                 "LayoutEngine",
-                std::string("Ngoai le khong mong muon trong day chuyen 4 pha: ") + exception_instance.what()
+                std::string("Unexpected exception in the four-phase layout pipeline: ") + exception_instance.what()
             );
             DocumentDataOutput failed_output;
             LayoutDiagnosticRecord error_record;
             error_record.severity_level = DiagnosticSeverityLevel::Critical;
             error_record.component_name = "LayoutEngine";
             error_record.error_message =
-                std::string("Ngoai le khong mong muon trong day chuyen 4 pha: ") + exception_instance.what();
+                std::string("Unexpected exception in the four-phase layout pipeline: ") + exception_instance.what();
             failed_output.diagnostic_records.push_back(error_record);
             return failed_output;
         } catch (...) {
             LayoutLogger::get_global_logger_instance().log_critical(
                 "LayoutEngine",
-                "Ngoai le khong xac dinh trong day chuyen 4 pha."
+                "Unknown exception in the four-phase layout pipeline."
             );
             DocumentDataOutput failed_output;
             LayoutDiagnosticRecord error_record;
             error_record.severity_level = DiagnosticSeverityLevel::Critical;
             error_record.component_name = "LayoutEngine";
-            error_record.error_message = "Ngoai le khong xac dinh trong day chuyen 4 pha.";
+            error_record.error_message = "Unknown exception in the four-phase layout pipeline.";
             failed_output.diagnostic_records.push_back(error_record);
             return failed_output;
         }

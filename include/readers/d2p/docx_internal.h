@@ -121,6 +121,7 @@ namespace internal {
     // ===================================================================
     struct StyleDefinition {
         std::string style_id;
+        std::string style_name;
         std::string style_type;
         std::string based_on;
         pugi::xml_node paragraph_properties_node;
@@ -135,6 +136,11 @@ namespace internal {
         const ThemeFonts& themeFonts() const;
         std::string resolveEffectiveParagraphStyleId(const std::string& requested_style_id) const;
         std::string resolveEffectiveTableStyleId(const std::string& requested_style_id) const;
+        bool isCharacterStyleOrAncestorNamed(
+            const std::string& style_id,
+            const std::string& target_lowercase_name
+        ) const;
+        bool isParagraphStyleOrAncestorToc(const std::string& style_id) const;
         std::vector<StyleDefinition> collectTableStyleInheritanceChain(const std::string& requested_style_id) const;
         void resolveEffectiveNumberingProperties(
             const std::string& paragraph_style_id,

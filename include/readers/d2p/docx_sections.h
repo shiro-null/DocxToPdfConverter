@@ -21,7 +21,8 @@ void parseNodeIntoBlocks(pugi::xml_node node,
                          const std::map<std::string, std::string>& image_relationships,
                          const DocxPackageContext& ctx,
                          CoreLogic::PageSetup& current_page_setup,
-                         const std::string& region = "body");
+                         const std::string& region = "body",
+                         const std::vector<StyleDefinition>* table_style_inheritance_chain = nullptr);
 
 void appendBlocksFromContentNode(pugi::xml_node content_node,
                                  std::vector<CoreLogic::DocumentBlock>& blocks,

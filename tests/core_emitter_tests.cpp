@@ -457,6 +457,80 @@ namespace {
             "Test 7: Origin phai la HeaderBand.");
     }
 
+    void test_title_page_header_footer_flag() {
+        CoreLogic::FreeTypeHarfBuzzMetricsProvider metrics_provider;
+        CoreLogic::LayoutMeasurer measurer(metrics_provider, CoreLogic::MissingFontPolicy::SubstituteWithWarning);
+        CoreLogic::LayoutEmitter emitter(measurer);
+
+        CoreLogic::NormalizedHeaderFooterSlots slots;
+        slots.default_header = create_simple_text_band(
+            "DEFAULT_H",
+            CoreLogic::HeaderFooterReference::ReferenceType::Default,
+            false
+        );
+        slots.default_footer = create_simple_text_band(
+            "DEFAULT_F",
+            CoreLogic::HeaderFooterReference::ReferenceType::Default,
+            true
+        );
+
+        CoreLogic::PaginatedDocument document;
+        document.total_page_count = 2;
+        for (std::size_t page_num = 1; page_num <= 2; ++page_num) {
+            CoreLogic::PaginatedPage page = create_base_paginated_page(page_num, 0, page_num, 2);
+            page.page_setup.extension_attributes["different_first_page_header_footer"] = true;
+            page.section_header_footer_slots = slots;
+            document.pages.push_back(page);
+        }
+
+        const CoreLogic::DocumentDataOutput output = emitter.emit_paginated_document(document);
+        assert_condition(output.output_pages.size() == 2, "Test 13: Phai co 2 trang.");
+        assert_condition(output.output_pages[0].text_blocks.empty(),
+            "Test 13: Trang dau khong dung default header/footer neu titlePg bat va khong co band rieng.");
+        assert_condition(output.output_pages[1].text_blocks.size() == 2,
+            "Test 13: Cac trang tiep theo phai xuat default header va footer.");
+        assert_condition(output.output_pages[1].text_blocks[0].text_content == "DEFAULT_H" &&
+                         output.output_pages[1].text_blocks[1].text_content == "DEFAULT_F",
+            "Test 13: Cac band default phai duoc chon sau trang dau.");
+    }
+
+    void test_page_border_emission_and_display_mode() {
+        CoreLogic::FreeTypeHarfBuzzMetricsProvider metrics_provider;
+        CoreLogic::LayoutMeasurer measurer(metrics_provider, CoreLogic::MissingFontPolicy::ReserveBlankSpace);
+        CoreLogic::LayoutEmitter emitter(measurer);
+
+        CoreLogic::PageBorders borders;
+        borders.offset_from = CoreLogic::PageBorders::OffsetFrom::Page;
+        borders.display_mode = CoreLogic::PageBorders::DisplayMode::FirstPage;
+        borders.top = { true, true, 4.0f, 10.0f, "" };
+        borders.bottom = { true, false, 1.0f, 10.0f, "" };
+        borders.left = { true, false, 1.0f, 10.0f, "" };
+        borders.right = { true, false, 1.0f, 10.0f, "" };
+
+        CoreLogic::PaginatedDocument document;
+        document.total_page_count = 2;
+        for (std::size_t page_num = 1; page_num <= 2; ++page_num) {
+            CoreLogic::PaginatedPage page = create_base_paginated_page(page_num, 0, page_num, 2);
+            page.page_setup.borders = borders;
+            document.pages.push_back(page);
+        }
+
+        const CoreLogic::DocumentDataOutput output = emitter.emit_paginated_document(document);
+        assert_condition(output.output_pages.size() == 2, "Test 14: Phai co 2 trang.");
+        const std::vector<CoreLogic::OutputLine>& first_page_lines = output.output_pages[0].line_blocks;
+        assert_condition(first_page_lines.size() == 5,
+            "Test 14: Trang dau phai co bon canh, trong do vien tren la duong doi.");
+        assert_condition(approximately_equal(first_page_lines[0].start_coordinate_x, 10.0f) &&
+                         approximately_equal(first_page_lines[0].start_coordinate_y, 832.0f) &&
+                         approximately_equal(first_page_lines[0].end_coordinate_x, 585.0f),
+            "Test 14: Vien tren phai cach mep trang 10pt.");
+        assert_condition(approximately_equal(first_page_lines[1].start_coordinate_y, 827.4f) &&
+                         approximately_equal(first_page_lines[1].line_thickness, 1.4f),
+            "Test 14: Vien tren doi phai co duong trong voi inset va do day dung.");
+        assert_condition(output.output_pages[1].line_blocks.empty(),
+            "Test 14: Vien chi danh cho trang dau khong duoc xuat o trang tiep theo.");
+    }
+
     void test_footer_dynamic_fields_and_multi_paragraph_non_overlap() {
         CoreLogic::FreeTypeHarfBuzzMetricsProvider metrics_provider;
         CoreLogic::LayoutMeasurer measurer(metrics_provider, CoreLogic::MissingFontPolicy::SubstituteWithWarning);
@@ -823,6 +897,8 @@ int main() {
         test_nested_table_coordinate_transformation();
         test_inline_and_floating_images_and_invalid_flag();
         test_header_footer_slot_selection_first_even_default();
+        test_title_page_header_footer_flag();
+        test_page_border_emission_and_display_mode();
         test_footer_dynamic_fields_and_multi_paragraph_non_overlap();
         test_body_dynamic_field_substitution();
         test_full_four_phase_layout_engine_pipeline();
@@ -833,6 +909,6 @@ int main() {
         return 1;
     }
 
-    std::cout << "CoreEmitterTests passed (12/12).\n";
+    std::cout << "CoreEmitterTests passed (14/14).\n";
     return 0;
 }

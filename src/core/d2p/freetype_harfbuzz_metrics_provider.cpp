@@ -1,6 +1,8 @@
 #include "core/d2p/FreeTypeHarfBuzzMetricsProvider.h"
 #include "core/d2p/LayoutLogger.h"
 
+#include FT_TRUETYPE_TABLES_H
+
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -132,7 +134,7 @@ namespace CoreLogic {
             freetype_library_instance = nullptr;
             LayoutLogger::get_global_logger_instance().log_error(
                 "FreeTypeHarfBuzzMetricsProvider",
-                "Khong the khoi tao thu vien FreeType. Ma loi: " + std::to_string(init_error)
+                "Unable to initialize the FreeType library. Error code: " + std::to_string(init_error)
             );
         }
     }
@@ -152,7 +154,7 @@ namespace CoreLogic {
         std::string& output_error_message
     ) {
         if (freetype_library_instance == nullptr) {
-            output_error_message = "FreeType library chua duoc khoi tao.";
+            output_error_message = "The FreeType library has not been initialized.";
             return nullptr;
         }
 
@@ -164,7 +166,7 @@ namespace CoreLogic {
 
         auto new_entry = std::make_unique<CachedFontFaceEntry>();
         if (!read_binary_file_into_buffer(face_descriptor.font_file_path, new_entry->font_file_bytes)) {
-            output_error_message = "Khong the doc tap tin phong chu: '" + face_descriptor.font_file_path.string() + "'.";
+            output_error_message = "Unable to read font file: '" + face_descriptor.font_file_path.string() + "'.";
             return nullptr;
         }
 
@@ -177,16 +179,16 @@ namespace CoreLogic {
         );
 
         if (face_error != 0 || new_entry->freetype_face == nullptr) {
-            output_error_message = "FT_New_Memory_Face that bai cho '" +
+            output_error_message = "FT_New_Memory_Face failed for '" +
                                    face_descriptor.font_file_path.string() +
                                    "' (face_index=" + std::to_string(face_descriptor.face_index) +
-                                   ", ma loi=" + std::to_string(face_error) + ").";
+                                   ", error code=" + std::to_string(face_error) + ").";
             return nullptr;
         }
 
         new_entry->harfbuzz_font = hb_ft_font_create_referenced(new_entry->freetype_face);
         if (new_entry->harfbuzz_font == nullptr) {
-            output_error_message = "hb_ft_font_create_referenced that bai cho '" +
+            output_error_message = "hb_ft_font_create_referenced failed for '" +
                                    face_descriptor.font_file_path.string() + "'.";
             return nullptr;
         }
@@ -202,14 +204,14 @@ namespace CoreLogic {
         std::string& output_error_message
     ) {
         if (face_entry == nullptr || face_entry->freetype_face == nullptr || face_entry->harfbuzz_font == nullptr) {
-            output_error_message = "Face entry khong hop le khi cau hinh co chu.";
+            output_error_message = "Invalid face entry while configuring the font size.";
             return false;
         }
 
         const FT_F26Dot6 target_char_size_26_6 =
             static_cast<FT_F26Dot6>(std::lround(font_size_in_points * 64.0f));
         if (target_char_size_26_6 <= 0) {
-            output_error_message = "Co chu quy doi 26.6 fixed-point <= 0.";
+            output_error_message = "The converted 26.6 fixed-point font size is <= 0.";
             return false;
         }
 
@@ -222,7 +224,7 @@ namespace CoreLogic {
                 72
             );
             if (size_error != 0) {
-                output_error_message = "FT_Set_Char_Size that bai (ma loi=" + std::to_string(size_error) + ").";
+                output_error_message = "FT_Set_Char_Size failed (error code=" + std::to_string(size_error) + ").";
                 return false;
             }
             face_entry->last_configured_char_size_26_6 = target_char_size_26_6;
@@ -291,7 +293,7 @@ namespace CoreLogic {
         if (face_entry == nullptr) {
             LayoutLogger::get_global_logger_instance().log_warning(
                 "FreeTypeHarfBuzzMetricsProvider",
-                "Khong the kiem tra do phu glyph cho phong '" + font_family_name + "': " + face_error_message
+                "Unable to check glyph coverage for font '" + font_family_name + "': " + face_error_message
             );
             return false;
         }
@@ -317,7 +319,7 @@ namespace CoreLogic {
         if (!std::isfinite(font_size_in_points) || font_size_in_points <= 0.0f) {
             measurement_result.is_valid = false;
             measurement_result.diagnostic_error_message =
-                "Kich thuoc phong chu khong hop le (" + std::to_string(font_size_in_points) + " pt).";
+                "Invalid font size (" + std::to_string(font_size_in_points) + " pt).";
             return measurement_result;
         }
 
@@ -412,7 +414,7 @@ namespace CoreLogic {
         hb_buffer_t* harfbuzz_buffer = hb_buffer_create();
         if (harfbuzz_buffer == nullptr) {
             measurement_result.is_valid = false;
-            measurement_result.diagnostic_error_message = "Khong the tao hb_buffer_t de do chu.";
+            measurement_result.diagnostic_error_message = "Unable to create an hb_buffer_t for text measurement.";
             return measurement_result;
         }
 
@@ -476,7 +478,7 @@ namespace CoreLogic {
         if (!std::isfinite(font_size_in_points) || font_size_in_points <= 0.0f) {
             vertical_metrics.is_valid = false;
             vertical_metrics.diagnostic_error_message =
-                "Kich thuoc phong chu khong hop le khi truy van vertical metrics (" +
+                "Invalid font size while querying vertical metrics (" +
                 std::to_string(font_size_in_points) + " pt).";
             return vertical_metrics;
         }
@@ -512,24 +514,72 @@ namespace CoreLogic {
             return vertical_metrics;
         }
 
-        const FT_Size_Metrics& size_metrics = face_entry->freetype_face->size->metrics;
-        const float ascent_points = static_cast<float>(size_metrics.ascender) / 64.0f;
-        const float raw_descent_points = static_cast<float>(size_metrics.descender) / 64.0f;
-        const float signed_descent_points = (raw_descent_points > 0.0f) ? -raw_descent_points : raw_descent_points;
-        float line_spacing_points = static_cast<float>(size_metrics.height) / 64.0f;
-        if (line_spacing_points <= 0.0f) {
-            line_spacing_points = ascent_points - signed_descent_points;
+        FT_Face freetype_face = face_entry->freetype_face;
+        const unsigned int units_per_em = freetype_face->units_per_EM;
+        float ascent_in_points = 0.0f;
+        float signed_descent_in_points = 0.0f;
+        float line_spacing_in_points = 0.0f;
+
+        if (units_per_em > 0U) {
+            const float design_units_to_points_scale =
+                font_size_in_points / static_cast<float>(units_per_em);
+            const TT_OS2* opentype_os2_table =
+                static_cast<const TT_OS2*>(FT_Get_Sfnt_Table(freetype_face, FT_SFNT_OS2));
+
+            constexpr FT_UShort OPENTYPE_OS2_USE_TYPO_METRICS_FLAG = 0x0080U;
+            if (opentype_os2_table != nullptr &&
+                (opentype_os2_table->fsSelection & OPENTYPE_OS2_USE_TYPO_METRICS_FLAG) != 0U &&
+                (opentype_os2_table->sTypoAscender > 0 || opentype_os2_table->sTypoDescender < 0)) {
+                ascent_in_points =
+                    static_cast<float>(opentype_os2_table->sTypoAscender) * design_units_to_points_scale;
+                signed_descent_in_points =
+                    static_cast<float>(opentype_os2_table->sTypoDescender) * design_units_to_points_scale;
+                const float typographic_line_gap_in_points =
+                    static_cast<float>(opentype_os2_table->sTypoLineGap) * design_units_to_points_scale;
+                line_spacing_in_points =
+                    (ascent_in_points - signed_descent_in_points) + typographic_line_gap_in_points;
+            } else if (opentype_os2_table != nullptr &&
+                       (opentype_os2_table->usWinAscent > 0U ||
+                        opentype_os2_table->usWinDescent > 0U)) {
+                ascent_in_points =
+                    static_cast<float>(opentype_os2_table->usWinAscent) * design_units_to_points_scale;
+                signed_descent_in_points =
+                    -static_cast<float>(opentype_os2_table->usWinDescent) * design_units_to_points_scale;
+                line_spacing_in_points = ascent_in_points - signed_descent_in_points;
+            } else if (freetype_face->ascender > 0 || freetype_face->descender < 0) {
+                ascent_in_points =
+                    static_cast<float>(freetype_face->ascender) * design_units_to_points_scale;
+                signed_descent_in_points =
+                    static_cast<float>(freetype_face->descender) * design_units_to_points_scale;
+                line_spacing_in_points =
+                    static_cast<float>(freetype_face->height) * design_units_to_points_scale;
+                if (line_spacing_in_points <= 0.0f) {
+                    line_spacing_in_points = ascent_in_points - signed_descent_in_points;
+                }
+            }
         }
 
-        vertical_metrics.ascent_in_points = ascent_points;
-        vertical_metrics.descent_in_points = signed_descent_points;
-        vertical_metrics.line_spacing_in_points = line_spacing_points;
+        if (line_spacing_in_points <= 0.0f) {
+            const FT_Size_Metrics& size_metrics = freetype_face->size->metrics;
+            ascent_in_points = static_cast<float>(size_metrics.ascender) / 64.0f;
+            const float raw_descent_in_points = static_cast<float>(size_metrics.descender) / 64.0f;
+            signed_descent_in_points =
+                (raw_descent_in_points > 0.0f) ? -raw_descent_in_points : raw_descent_in_points;
+            line_spacing_in_points = static_cast<float>(size_metrics.height) / 64.0f;
+            if (line_spacing_in_points <= 0.0f) {
+                line_spacing_in_points = ascent_in_points - signed_descent_in_points;
+            }
+        }
 
-        if (ascent_points <= 0.0f || line_spacing_points <= 0.0f) {
+        vertical_metrics.ascent_in_points = ascent_in_points;
+        vertical_metrics.descent_in_points = signed_descent_in_points;
+        vertical_metrics.line_spacing_in_points = line_spacing_in_points;
+
+        if (ascent_in_points <= 0.0f || line_spacing_in_points <= 0.0f) {
             vertical_metrics.is_valid = false;
             vertical_metrics.diagnostic_error_message =
-                "Thong so vertical metrics cua phong '" +
-                resolution.face_descriptor.resolved_family_name + "' khong hop le (<= 0.0f).";
+                "Vertical metrics for font '" +
+                resolution.face_descriptor.resolved_family_name + "' are invalid (<= 0.0f).";
             return vertical_metrics;
         }
 

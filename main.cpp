@@ -278,15 +278,15 @@ namespace {
 
     void print_usage_instructions(std::ostream& output_stream) {
         output_stream
-            << "Cach su dung:\n"
-            << "  DocxToPdfConverter --real <input.docx> [tuy chon]\n"
-            << "  DocxToPdfConverter --demo [tuy chon]\n\n"
-            << "Tuy chon:\n"
-            << "  -o, --output <output.pdf>                    Duong dan tep PDF dau ra.\n"
+            << "Usage:\n"
+            << "  DocxToPdfConverter --real <input.docx> [options]\n"
+            << "  DocxToPdfConverter --demo [options]\n\n"
+            << "Options:\n"
+            << "  -o, --output <output.pdf>                    Output PDF file path.\n"
             << "  --missing-font-policy <substitute|reserve-blank>\n"
-            << "                                               Chinh sach xu ly thieu phong (mac dinh: substitute).\n"
-            << "  --log <log_file.log>                         Duong dan tep ghi nhat ky chi tiet.\n"
-            << "  -h, --help                                   Hien thi huong dan nay.\n";
+            << "                                               Missing-font policy (default: substitute).\n"
+            << "  --log <log_file.log>                         Path to the detailed log file.\n"
+            << "  -h, --help                                   Show this help message.\n";
     }
 
     void print_core_diagnostics_summary(
@@ -310,8 +310,8 @@ namespace {
             }
         }
 
-        output_stream << "[Core] Trang dau ra: " << layout_output.output_pages.size()
-                      << " | Chan doan: Info=" << information_count
+        output_stream << "[Core] Output pages: " << layout_output.output_pages.size()
+                      << " | Diagnostics: Info=" << information_count
                       << ", Warning=" << warning_count
                       << ", Error=" << error_count
                       << ", Critical=" << critical_count << "\n";
@@ -324,7 +324,7 @@ namespace {
                 continue;
             }
             if (printed_error_count >= MAXIMUM_PRINTED_ERRORS) {
-                output_stream << "  ... con nhieu loi khac trong tep nhat ky.\n";
+                output_stream << "  ... additional errors are available in the log file.\n";
                 break;
             }
             const char* severity_label =
@@ -422,7 +422,7 @@ int main(int argument_count, char* argument_values[]) {
         collect_command_line_arguments(argument_count, argument_values);
 
     if (arguments.size() < 2) {
-        console_output_stream << "Loi: Chua cung cap che do chay hoac duong dan tap tin.\n";
+        console_output_stream << "Error: No mode or file path was specified.\n";
         print_usage_instructions(console_output_stream);
         return 1;
     }
@@ -444,26 +444,26 @@ int main(int argument_count, char* argument_values[]) {
             is_demo_mode = true;
         } else if (current_flag == "--real") {
             if (argument_index + 1 >= arguments.size()) {
-                console_output_stream << "Loi: Thieu duong dan tap tin DOCX sau --real.\n";
+                console_output_stream << "Error: Missing DOCX file path after --real.\n";
                 return 1;
             }
             is_real_mode = true;
             input_docx_file_path = arguments[++argument_index].filesystem_path;
         } else if (current_flag == "-o" || current_flag == "--output") {
             if (argument_index + 1 >= arguments.size()) {
-                console_output_stream << "Loi: Thieu duong dan PDF sau " << current_flag << ".\n";
+                console_output_stream << "Error: Missing PDF path after " << current_flag << ".\n";
                 return 1;
             }
             custom_output_pdf_path = arguments[++argument_index].filesystem_path;
         } else if (current_flag == "--log") {
             if (argument_index + 1 >= arguments.size()) {
-                console_output_stream << "Loi: Thieu duong dan tep log sau --log.\n";
+                console_output_stream << "Error: Missing log file path after --log.\n";
                 return 1;
             }
             execution_log_file_path = arguments[++argument_index].filesystem_path;
         } else if (current_flag == "--missing-font-policy") {
             if (argument_index + 1 >= arguments.size()) {
-                console_output_stream << "Loi: Thieu gia tri chinh sach sau --missing-font-policy.\n";
+                console_output_stream << "Error: Missing policy value after --missing-font-policy.\n";
                 return 1;
             }
             const std::string& policy_value = arguments[++argument_index].utf8_text;
@@ -472,19 +472,19 @@ int main(int argument_count, char* argument_values[]) {
             } else if (policy_value == "reserve-blank") {
                 missing_font_policy = CoreLogic::MissingFontPolicy::ReserveBlankSpace;
             } else {
-                console_output_stream << "Loi: Gia tri --missing-font-policy khong hop le: " << policy_value
-                                      << " (chi ho tro 'substitute' hoac 'reserve-blank').\n";
+                console_output_stream << "Error: Invalid --missing-font-policy value: " << policy_value
+                                      << " (supported values: 'substitute' and 'reserve-blank').\n";
                 return 1;
             }
         } else {
-            console_output_stream << "Loi: Tham so khong hop le: " << current_flag << "\n";
+            console_output_stream << "Error: Invalid argument: " << current_flag << "\n";
             print_usage_instructions(console_output_stream);
             return 1;
         }
     }
 
     if (is_demo_mode == is_real_mode) {
-        console_output_stream << "Loi: Can chon dung mot che do la --demo hoac --real <input.docx>.\n";
+        console_output_stream << "Error: Choose exactly one mode: --demo or --real <input.docx>.\n";
         print_usage_instructions(console_output_stream);
         return 1;
     }
@@ -496,7 +496,7 @@ int main(int argument_count, char* argument_values[]) {
     StreamRedirectorGuard stream_redirector_guard(log_file_candidates);
     if (stream_redirector_guard.is_redirected_successfully() == true) {
         execution_log_file_path = stream_redirector_guard.active_log_file_path();
-        console_output_stream << "[Thong tin] Nhat ky tinh toan chi tiet duoc ghi tai: "
+        console_output_stream << "[Info] Detailed log file: "
                               << execution_log_file_path.u8string() << "\n";
     }
 
@@ -510,7 +510,7 @@ int main(int argument_count, char* argument_values[]) {
         const std::chrono::steady_clock::time_point total_start_time_point =
             std::chrono::steady_clock::now();
 
-        console_output_stream << "Dang chay che do kiem thu ban demo...\n";
+        console_output_stream << "Running demo mode...\n";
         const std::filesystem::path demo_output_pdf_path = custom_output_pdf_path.empty()
             ? (std::filesystem::current_path() / "demo_output.pdf")
             : custom_output_pdf_path;
@@ -532,7 +532,7 @@ int main(int argument_count, char* argument_values[]) {
                 std::chrono::steady_clock::now();
             DocumentWriters::PdfWriter pdf_writer;
             if (pdf_writer.write(final_layout_output, demo_output_pdf_path) == false) {
-                console_output_stream << "Loi: Khong the ghi tap tin PDF demo xuong dia.\n";
+                console_output_stream << "Error: Failed to write the demo PDF file.\n";
                 return 1;
             }
             const std::chrono::steady_clock::time_point writer_end_time_point =
@@ -545,9 +545,9 @@ int main(int argument_count, char* argument_values[]) {
             const double total_elapsed_milliseconds =
                 calculate_elapsed_milliseconds(total_start_time_point, writer_end_time_point);
 
-            console_output_stream << "Tap tin PDF demo da duoc luu thanh cong tai: "
+            console_output_stream << "Demo PDF written successfully: "
                                   << demo_output_pdf_path.u8string() << "\n";
-            console_output_stream << "[Thoi gian] Dan trang Core: "
+            console_output_stream << "[Timing] Core layout: "
                                   << format_milliseconds_value(layout_elapsed_milliseconds)
                                   << " | Xuat PDF: "
                                   << format_milliseconds_value(writer_elapsed_milliseconds)
@@ -555,14 +555,14 @@ int main(int argument_count, char* argument_values[]) {
                                   << format_milliseconds_value(total_elapsed_milliseconds) << "\n";
             return 0;
         } catch (const std::exception& error_exception) {
-            console_output_stream << "Loi he thong trong che do demo: " << error_exception.what() << "\n";
+            console_output_stream << "System error in demo mode: " << error_exception.what() << "\n";
             return 1;
         }
     }
 
     std::error_code input_exists_error;
     if (!std::filesystem::is_regular_file(input_docx_file_path, input_exists_error)) {
-        console_output_stream << "Loi: Khong tim thay tap tin DOCX hop le tai: "
+        console_output_stream << "Error: No valid DOCX file found at: "
                               << input_docx_file_path.u8string() << "\n";
         return 1;
     }
@@ -578,7 +578,7 @@ int main(int argument_count, char* argument_values[]) {
             std::chrono::steady_clock::now();
 
         console_output_stream << "==================================================\n";
-        console_output_stream << "GIAI DOAN 1 & 2: DOC TIEP NHAN TAP TIN DOCX\n";
+        console_output_stream << "PHASES 1 & 2: READ DOCX INPUT\n";
         console_output_stream << "==================================================\n";
 
         const std::chrono::steady_clock::time_point reader_start_time_point =
@@ -604,20 +604,20 @@ int main(int argument_count, char* argument_values[]) {
             false
         );
         if (reader_reported_fatal_error == true) {
-            console_output_stream << "Loi Giai Doan 1 & 2: Tap tin DOCX dau vao bi hong hoac khong hop le.\n";
+            console_output_stream << "Error in phases 1 & 2: The input DOCX is corrupt or invalid.\n";
             return 1;
         }
 
         if (input_document_data.document_blocks.empty() == true) {
-            console_output_stream << "Canh bao: Khong doc duoc khoi noi dung nao tu tap tin XML!\n";
+            console_output_stream << "Warning: No content blocks could be read from the XML document.\n";
         } else {
-            console_output_stream << "Da tiep nhan thanh cong "
+            console_output_stream << "Successfully read "
                                   << input_document_data.document_blocks.size()
-                                  << " khoi noi dung tu Reader.\n";
+                                  << " content blocks from the reader.\n";
         }
 
         console_output_stream << "==================================================\n";
-        console_output_stream << "GIAI DOAN 3: TINH TOAN TOA DO VA DAN TRANG CORE\n";
+        console_output_stream << "PHASE 3: CORE LAYOUT AND PAGINATION\n";
         console_output_stream << "==================================================\n";
 
         const std::chrono::steady_clock::time_point layout_start_time_point =
@@ -638,19 +638,19 @@ int main(int argument_count, char* argument_values[]) {
             }
         }
         if (core_reported_critical_error == true) {
-            console_output_stream << "Loi Giai Doan 3: Qua trinh dan trang gap loi nghiem trong, huy xuat PDF.\n";
+            console_output_stream << "Error in phase 3: Core layout failed critically; PDF export aborted.\n";
             return 1;
         }
 
         console_output_stream << "==================================================\n";
-        console_output_stream << "GIAI DOAN 4: KET XUAT TAP TIN PDF (PODOFO)\n";
+        console_output_stream << "PHASE 4: WRITE PDF (PODOFO)\n";
         console_output_stream << "==================================================\n";
 
         const std::chrono::steady_clock::time_point writer_start_time_point =
             std::chrono::steady_clock::now();
         DocumentWriters::PdfWriter pdf_writer;
         if (pdf_writer.write(final_layout_output, final_output_pdf_path) == false) {
-            console_output_stream << "Loi Giai Doan 4: Khong the tao tap tin PDF qua backend PoDoFo.\n";
+            console_output_stream << "Error in phase 4: The PoDoFo backend could not create the PDF.\n";
             return 1;
         }
         const std::chrono::steady_clock::time_point writer_end_time_point =
@@ -665,19 +665,19 @@ int main(int argument_count, char* argument_values[]) {
         const double total_elapsed_milliseconds =
             calculate_elapsed_milliseconds(total_start_time_point, writer_end_time_point);
 
-        console_output_stream << "Tap tin PDF da duoc luu thanh cong tai: "
+        console_output_stream << "PDF written successfully: "
                               << final_output_pdf_path.u8string() << "\n";
-        console_output_stream << "[Thoi gian] Doc DOCX: "
+        console_output_stream << "[Timing] Read DOCX: "
                               << format_milliseconds_value(reader_elapsed_milliseconds)
-                              << " | Dan trang Core: "
+                              << " | Core layout: "
                               << format_milliseconds_value(layout_elapsed_milliseconds)
                               << " | Xuat PDF: "
                               << format_milliseconds_value(writer_elapsed_milliseconds)
-                              << " | Tong cong: "
+                              << " | Total: "
                               << format_milliseconds_value(total_elapsed_milliseconds) << "\n";
         return 0;
     } catch (const std::exception& error_exception) {
-        console_output_stream << "Loi he thong: " << error_exception.what() << "\n";
+        console_output_stream << "System error: " << error_exception.what() << "\n";
         return 1;
     }
 }
