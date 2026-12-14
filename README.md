@@ -1,8 +1,8 @@
-# DocxToPdfConverter (`tool_pdf`) - Beta 0.2
+# DocxToPdfConverter (`tool_pdf`) - Beta 0.2.1
 
 An offline **C++17** command-line converter that transforms Microsoft Word (`.docx`) documents directly into PDF (`.pdf`) by parsing OpenXML (ECMA-376), shaping and measuring text with FreeType/HarfBuzz, computing 2D pagination and layout, and serializing PDF output with PoDoFo—without requiring Microsoft Word or LibreOffice.
 
-> **Prebuilt Releases (Beta 0.2):** [**GitHub Releases (Latest)**](https://github.com/shiro-null/covert_pdf/releases/latest) *(rolling `latest-beta` tag)*
+> **Prebuilt Releases (Beta 0.2.1):** [**GitHub Releases (Latest)**](https://github.com/shiro-null/covert_pdf/releases/latest) *(rolling `latest-beta` tag)*
 > - **Windows (x64):** `DocxToPdfConverter-windows-x64.zip` (includes `DocxToPdfConverter.exe`, runtime DLLs, and `assets/fonts/`)
 > - **Linux (x64):** `DocxToPdfConverter-linux-x64.tar.gz` (includes `DocxToPdfConverter` and `assets/fonts/`)
 
@@ -185,17 +185,17 @@ tool_pdf/
 
 ---
 
-## 4. Feature Support & Known Limitations (Beta 0.2)
+## 4. Feature Support & Known Limitations (Beta 0.2.1)
 
 ### Well Supported
-* Full Vietnamese UTF-8 typography, style inheritance (`docDefaults`, `basedOn`, theme fonts), indentation, tab stops (`w:tabs`, `w:defaultTabStop`), line/paragraph spacing, `contextualSpacing`, alignments (`Left`, `Center`, `Right`, `Justify`), paragraph borders (`w:pBdr`), shading (`w:shd`), highlights, underlines, strikethrough, superscript/subscript, and `smallCaps`/`allCaps`.
-* Multi-page tables: repeated headers (`w:tblHeader`), horizontal merges (`w:gridSpan`), vertical merges (`w:vMerge`) across page breaks, `w:cantSplit`, table style inheritance (`w:tblStyle`, `basedOn`, default table style for `w:tblBorders`, `w:tblCellMar`, and style `w:tcPr`), direct `w:tblBorders`/`w:tcBorders` (including `w:start`/`w:end` and default `0.5pt` thickness when `w:sz` is omitted), cell shading, and nested tables.
-* Multi-section documents mixing `Portrait` and `Landscape` orientations, per-section `default`/`first`/`even` Headers and Footers, and dynamic page fields (`<w:fldChar>` and `<w:fldSimple>`: `PAGE`, `NUMPAGES`, `SECTIONPAGES`).
+* Full Vietnamese UTF-8 typography, canonical style inheritance (`w:name`, `docDefaults`, `basedOn`, theme fonts), indentation, tab stops (`w:tabs`, `w:defaultTabStop`) with leaders (`Dot`, `MiddleDot`, `Hyphen`, `Underscore`), line/paragraph spacing (including `w:beforeAutospacing`/`w:afterAutospacing` and block margin collapsing), `contextualSpacing`, alignments (`Left`, `Center`, `Right`, `Justify`), paragraph borders (`w:pBdr`), shading (`w:shd`), highlights, underlines, strikethrough, superscript/subscript, and `smallCaps`/`allCaps`.
+* Multi-page tables: repeated headers (`w:tblHeader`), horizontal merges (`w:gridSpan`), vertical merges (`w:vMerge`) across page breaks, `w:cantSplit`, table style inheritance (`w:tblStyle`, `basedOn`, default table style for `w:tblBorders`, `w:tblCellMar`, and style `w:tcPr`), default cell margins (`108 twips` left/right), `<w:trHeight>` (`exact` / `atLeast` / `auto`), direct `w:tblBorders`/`w:tcBorders` (including `w:start`/`w:end` and default `0.5pt` thickness when `w:sz` is omitted), cell shading, and nested tables.
+* Multi-section documents mixing `Portrait` and `Landscape` orientations, section page borders (`w:pgBorders` with single/double lines, `offsetFrom`, and `firstPage`/`notFirstPage` modes), per-section `default`/`first`/`even` Headers and Footers (including strict `titlePg` handling), and dynamic page fields (`<w:fldChar>` and `<w:fldSimple>`: `PAGE`, `NUMPAGES`, `SECTIONPAGES`).
 * Structured document tags (`<w:sdt>`), CustomXML `<w:dataBinding>` value lookup, `<w14:checkbox>` state rendering, placeholder filtering, and hidden text (`<w:vanish>`) skipping.
 * Legacy symbol-to-Unicode remapping for **Symbol**, **Wingdings**, **Wingdings 2**, **Wingdings 3**, and **Webdings** (in `<w:t>`, `<w:sym>`, and list bullets).
 * Inline and floating images (PNG/JPEG with rotation) and **Floating TextBoxes** (`<wp:anchor>` + `<w:txbxContent>`, `<wps:bodyPr>`/`<a:bodyPr>` insets, `<wp:align>`, and VML `<v:textbox>`).
-* **OMML math (`<m:oMath>` / `<m:oMathPara>`)** with 2D layout for fractions, superscripts/subscripts, radicals, n-ary operators and limits, delimiters, matrices/equation arrays, accents, bars, and function applications. Display formulas support paragraph alignment; math font and default limit/justification settings are read from the DOCX, with STIX Two Math as the fallback font.
-* Concurrency-safe execution (isolated temp directories, atomic font cache and PDF writes) with Zip Slip / Zip Bomb / XML entity protections.
+* **OMML math (`<m:oMath>` / `<m:oMathPara>`)** with 2D layout for fractions, superscripts/subscripts, radicals, n-ary operators and limits, delimiters, matrices/equation arrays, accents, bars, and function applications, plus operator-level line wrapping and proportional scaling inside narrow containers such as table cells. Display formulas support paragraph alignment; math font and default limit/justification settings are read from the DOCX, with STIX Two Math as the fallback font.
+* Concurrency-safe execution (isolated temp directories, atomic font cache and PDF writes, UTF-8 Windows writer paths) with Zip Slip / Zip Bomb / XML entity protections.
 
 ### Known Limitations
 * **OMML Math:** Support covers the implemented structures listed above, not every OMML element or Word-specific layout detail. Unrecognized structures may be flattened to their contained runs, and some stretchable symbols are approximated with vector geometry rather than font-provided constructions.
@@ -205,3 +205,24 @@ tool_pdf/
 * **Footnotes, Endnotes & Hyperlinks:** Footnote/endnote regions are not rendered (`w:footnoteReference`/`w:endnoteReference` skipped), and hyperlinks render as static text without clickable PDF link annotations.
 * **Conditional Table Formatting (`<w:tblStylePr>`) & Border Colors:** Base table style `w:tblPr`/`w:tcPr` inheritance is supported, but conditional style overrides (`firstRow`, `band1Horz`, etc.) are not evaluated; table and paragraph border strokes currently render in black while preserving stroke thickness.
 * **Uncovered Glyphs & Invisible Control Codepoints (`ZWSP`, `NBSP`, `SoftHyphen`):** Under `substitute` policy, Core splits words and falls back across available fonts when glyphs are missing; however, characters absent from every installed/bundled font (such as certain CJK glyphs or 4-byte color emojis) or invisible control characters may still trigger a PoDoFo warning and be skipped while preserving layout flow.
+
+---
+
+## 5. Changelog — Beta 0.2.1
+
+### Reader (`DocumentReaders`)
+* **Canonical Style Names & TOC Hyperlink Colors:** Parsed `<w:name>` in `StylesDefinition` and added `basedOn` hierarchy helpers (`isCharacterStyleOrAncestorNamed`, `isParagraphStyleOrAncestorToc`) so numeric style IDs from OnlyOffice and localized Word resolve canonically; suppressed default `Hyperlink` blue color/underline inside TOC entries (`_Toc*` anchors / TOC paragraph styles) while keeping explicit direct run overrides, and isolated `w:pPr/w:rPr` paragraph-mark formatting from leaking into normal runs.
+* **Table Inheritance, Cell Padding & Row Heights:** Always prepended the document's default table style chain when absent from `basedOn`, applied OOXML default cell padding (`108 twips` = `5.4pt` left/right, `0pt` top/bottom) when omitted, and treated `<w:trHeight>` with omitted `w:hRule` and `w:val > 0` as `AtLeast`.
+* **Spacing, Inline Page Breaks & Image-Only Paragraphs:** Added `w:beforeAutospacing` / `w:afterAutospacing` resolution (`14.0pt` HTML auto-spacing when enabled, `0.0pt` when disabled), split paragraphs at inline `<w:br w:type="page"/>` runs into clean sequential segments (stripping page-break markers inside floating textboxes), and emitted image-only paragraphs directly as aligned `InputImage` blocks with spacing/break attributes intact.
+* **Section Page Borders:** Parsed `<w:pgBorders>` (`w:offsetFrom`, `w:display`, `w:zOrder`, and per-edge styles, double lines, thickness, spacing, and color) into `PageSetup::borders`.
+
+### Core Layout & Math Engine (`CoreLogic`)
+* **OpenType Vertical Metrics:** Updated `FreeTypeHarfBuzzMetricsProvider` to resolve font ascent, descent, and line spacing using `OS/2` typographic metrics when `USE_TYPO_METRICS` (`0x0080`) is enabled, otherwise `OS/2` Windows metrics (`usWinAscent + usWinDescent`), falling back to FreeType face/size metrics.
+* **Constrained OMML Math Layout:** Added `measure_and_serialize_constrained_math_box` to wrap top-level formula sequences at relational/binary operators when exceeding container width and uniformly scale oversized segments (`>= 0.05x`) inside tight containers such as table cells.
+* **Tab Leaders, Punctuation Wrapping & Table Cell Viewports:** Added dot/middle-dot/hyphen/underscore tab leader rendering (`is_tab_leader_fragment`), suppressed unjustified stretching on leader fragments, skipped unused left stops in TOC lines so leaders span cleanly to the right page number, enforced opening/closing punctuation attachment rules across tokens, and introduced `LayoutViewportSandbox` to clamp negative horizontal indents and enforce cell bounds (emitting a warning if cell content still overflows rightward).
+* **Pagination & Header/Footer Fidelity:** Applied OOXML vertical margin collapsing (`max(previous_space_after, current_space_before)`) consistently across body pages, table cells, and `keep_with_next` chains (including inline images and `row_span` clusters), prevented blank pages from empty trailing page-break paragraphs on overflow pages, enforced strict `different_first_page_header_footer` (`titlePg`) selection without falling back to the `default` band on page 1, and emitted single/double page borders (`emit_page_borders_to_output_page`).
+
+### Writer, Diagnostics, Tests & CI
+* **Windows UTF-8 Paths in Writer:** Switched `PdfSerializer`, `ContentStreamComposer`, and `FontResourceResolver` from `.string()` to `.u8string()` when passing file paths to PoDoFo (`Save`, `load_image`, `GetOrCreateFont`) so output, image, and font directories with Unicode/Vietnamese characters work reliably on Windows.
+* **Unified English Diagnostics & Expanded Tests:** Standardized CLI (`main.cpp`), Reader, Core, and test diagnostics to English; added step-by-step progress flushes in `WriterTests`; added assertions for tab leaders, TOC tabs, and OS/2 font vertical metrics in `CoreMeasurerTests`; and expanded `CoreEmitterTests` (`14/14` cases) for `titlePg` and page borders.
+* **GitHub Actions CI Fixes:** Pinned Windows builds to `windows-2022` (`Visual Studio 17 2022`), split `vcpkg` binary cache `restore`/`save` steps keyed per `runner_image` so caches save cleanly across builds, set a 60-minute job timeout with a 60-second per-test CTest timeout, and updated the automated release notes to English.
